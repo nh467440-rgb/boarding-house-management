@@ -1,0 +1,213 @@
+/* =========================
+   ADMIN - THÔNG TIN NHÀ TRỌ
+   Đồng bộ giao diện House88
+========================= */
+
+.setting-form-page {
+    padding: 28px;
+    background: #F8FAFC;
+    min-height: calc(100vh - 72px);
+}
+
+.setting-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 22px;
+}
+
+.setting-header h1 {
+    margin: 0 0 8px;
+    color: #1F2937;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+}
+
+.setting-header p {
+    margin: 0;
+    color: #6B7280;
+    font-size: 14px;
+    line-height: 1.6;
+    max-width: 720px;
+}
+
+.btn-back,
+.btn-save {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 16px;
+    border-radius: 12px;
+    border: 0;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: 0.18s ease;
+    white-space: nowrap;
+}
+
+.btn-back {
+    background: #FFFFFF;
+    color: #2563EB;
+    border: 1px solid #DBEAFE;
+    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.08);
+}
+
+.btn-back:hover {
+    background: #EFF6FF;
+    color: #1D4ED8;
+    transform: translateY(-1px);
+}
+
+.alert {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 700;
+    border: 1px solid transparent;
+}
+
+.alert-success {
+    color: #166534;
+    background: #DCFCE7;
+    border-color: #BBF7D0;
+}
+
+.setting-card {
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 22px;
+    padding: 24px;
+    box-shadow: 0 16px 36px rgba(15, 23, 42, 0.06);
+}
+
+.h88-form-card {
+    max-width: 980px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-group.full {
+    grid-column: 1 / -1;
+}
+
+.form-group label {
+    color: #1F2937;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.form-group input,
+.form-group textarea {
+    width: 100%;
+    border: 1px solid #E5E7EB;
+    border-radius: 14px;
+    background: #FFFFFF;
+    color: #1F2937;
+    font-size: 14px;
+    outline: none;
+    transition: 0.18s ease;
+}
+
+.form-group input {
+    height: 46px;
+    padding: 0 14px;
+}
+
+.form-group textarea {
+    min-height: 112px;
+    padding: 13px 14px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+    color: #9CA3AF;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+    border-color: #2563EB;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+}
+
+.text-danger {
+    color: #EF4444 !important;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #E5E7EB;
+}
+
+.btn-save {
+    min-height: 46px;
+    padding: 0 20px;
+    background: #2563EB;
+    color: #FFFFFF;
+    box-shadow: 0 12px 22px rgba(37, 99, 235, 0.22);
+}
+
+.btn-save:hover {
+    background: #1D4ED8;
+    color: #FFFFFF;
+    transform: translateY(-1px);
+}
+
+@media (max-width: 992px) {
+    .setting-form-page {
+        padding: 20px;
+    }
+
+    .setting-header {
+        flex-direction: column;
+    }
+
+    .btn-back {
+        width: 100%;
+    }
+}
+
+@media (max-width: 768px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .setting-card {
+        padding: 18px;
+        border-radius: 18px;
+    }
+
+    .form-actions {
+        justify-content: stretch;
+    }
+
+    .btn-save {
+        width: 100%;
+    }
+}

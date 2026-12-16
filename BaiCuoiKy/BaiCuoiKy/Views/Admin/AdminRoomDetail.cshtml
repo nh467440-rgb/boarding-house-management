@@ -1,0 +1,456 @@
+@model BaiCuoiKy.Models.Tro
+@using BaiCuoiKy.Models
+
+@{
+    ViewData["Title"] = "Chi tiết phòng - Admin";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.ActiveSection = "rooms";
+
+    var khachThue = ViewBag.KhachThue as BaiCuoiKy.Models.KhachThue;
+
+    string trangThaiText = Model.TrangThai switch
+    {
+        TrangThaiPhong.DangTrong => "Đang trống",
+        TrangThaiPhong.DangXuLy => "Đang xử lý",
+        TrangThaiPhong.DaChoThue => "Đã cho thuê",
+        _ => Model.TrangThai.ToString()
+    };
+
+    string trangThaiClass = Model.TrangThai switch
+    {
+        TrangThaiPhong.DangTrong => "success",
+        TrangThaiPhong.DangXuLy => "warning",
+        TrangThaiPhong.DaChoThue => "danger",
+        _ => "info"
+    };
+
+    var mainImage = Model.AnhPhongs != null && Model.AnhPhongs.Any()
+        ? Model.AnhPhongs.FirstOrDefault(x => x.IsMain) ?? Model.AnhPhongs.First()
+        : null;
+
+    var mainImageUrl = mainImage != null
+        ? RoomImageUrl(mainImage.Url)
+        : RoomImageUrl(null);
+}
+
+
+@functions {
+    private string RoomImageUrl(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url))
+        {
+            return Url.Content("~/images/Tro.png");
+        }
+
+        url = url.Trim().Replace("\\", "/");
+
+        if (url.StartsWith("wwwroot/", StringComparison.OrdinalIgnoreCase))
+        {
+            url = url.Substring("wwwroot/".Length);
+        }
+
+        if (url.StartsWith("http", StringComparison.OrdinalIgnoreCase) || url.StartsWith("/"))
+        {
+            return url;
+        }
+
+        if (url.StartsWith("images/", StringComparison.OrdinalIgnoreCase))
+        {
+            return Url.Content("~/" + url);
+        }
+
+        return Url.Content("~/images/" + url.TrimStart('/'));
+    }
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-room-detail.css" asp-append-version="true" />
+}
+
+<div class="admin-room-detail-page">
+
+    <div class="admin-room-header">
+        <div>
+            <p class="admin-room-label">House88 Admin</p>
+            <h1 class="admin-room-title">
+                <i class="fa-solid fa-house-chimney admin-room-title-icon"></i>
+                Chi tiết phòng trọ
+            </h1>
+            <p class="admin-room-subtitle">
+                Xem thông tin quản trị của phòng, khách đang thuê, dịch vụ và trạng thái vận hành.
+            </p>
+        </div>
+
+        <div class="admin-room-actions">
+            <a asp-controller="Admin"
+               asp-action="RoomStatus"
+               class="btn admin-room-btn-secondary">
+                <i class="fa-solid fa-grip me-2"></i>
+                Sơ đồ phòng
+            </a>
+
+            <a asp-controller="Tro"
+               asp-action="Edit"
+               asp-route-id="@Model.Id"
+               class="btn admin-room-btn-warning">
+                <i class="fa-solid fa-pen-to-square me-2"></i>
+                Sửa phòng
+            </a>
+
+            <a asp-controller="Admin"
+               asp-action="Dashboard"
+               asp-route-section="rooms"
+               class="btn admin-room-btn-primary">
+                <i class="fa-solid fa-list me-2"></i>
+                Danh sách phòng
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="admin-room-alert success">
+            <i class="fa-solid fa-circle-check"></i>
+            <span>@TempData["Success"]</span>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="admin-room-alert danger">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span>@TempData["Error"]</span>
+        </div>
+    }
+
+    <div class="admin-room-summary-grid">
+        <div class="admin-room-stat-card">
+            <div class="admin-room-stat-icon primary">
+                <i class="fa-solid fa-door-open"></i>
+            </div>
+            <div>
+                <span>Mã phòng</span>
+                <strong>@Model.MaPhong</strong>
+            </div>
+        </div>
+
+        <div class="admin-room-stat-card">
+            <div class="admin-room-stat-icon success">
+                <i class="fa-solid fa-money-bill-wave"></i>
+            </div>
+            <div>
+                <span>Giá thuê</span>
+                <strong>@String.Format("{0:N0}", Model.Gia)</strong>
+                <small>VNĐ / tháng</small>
+            </div>
+        </div>
+
+        <div class="admin-room-stat-card">
+            <div class="admin-room-stat-icon warning">
+                <i class="fa-solid fa-wallet"></i>
+            </div>
+            <div>
+                <span>Tiền cọc</span>
+                <strong>@String.Format("{0:N0}", Model.TienCoc)</strong>
+                <small>VNĐ</small>
+            </div>
+        </div>
+
+        <div class="admin-room-stat-card">
+            <div class="admin-room-stat-icon danger">
+                <i class="fa-solid fa-circle-info"></i>
+            </div>
+            <div>
+                <span>Trạng thái</span>
+                <strong class="status-text @trangThaiClass">@trangThaiText</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-room-layout">
+
+        <div class="admin-room-main">
+
+            <div class="admin-room-card">
+                <div class="admin-room-card-header">
+                    <div>
+                        <h2>Thông tin phòng</h2>
+                        <p>Thông tin cơ bản của phòng đang được quản lý trong hệ thống.</p>
+                    </div>
+
+                    <span class="admin-room-badge @trangThaiClass">
+                        @trangThaiText
+                    </span>
+                </div>
+
+                <div class="admin-room-info-content">
+                    <div class="admin-room-image-box">
+                        <img src="@mainImageUrl" alt="Ảnh phòng @Model.TieuDe" />
+                    </div>
+
+                    <div class="admin-room-info-list">
+                        <div class="admin-room-info-item">
+                            <span>Tên phòng / tiêu đề</span>
+                            <strong>@Model.TieuDe</strong>
+                        </div>
+
+                        <div class="admin-room-info-item">
+                            <span>Mã phòng</span>
+                            <strong>@Model.MaPhong</strong>
+                        </div>
+
+                        <div class="admin-room-info-item">
+                            <span>Danh mục</span>
+                            <strong>@(Model.Category?.TenDanhMuc ?? "Chưa phân loại")</strong>
+                        </div>
+
+                        <div class="admin-room-info-item">
+                            <span>Diện tích</span>
+                            <strong>@Model.DienTich m²</strong>
+                        </div>
+
+                        <div class="admin-room-info-item">
+                            <span>Ngày đăng</span>
+                            <strong>@Model.NgayDang.ToString("dd/MM/yyyy HH:mm")</strong>
+                        </div>
+
+                        <div class="admin-room-info-item">
+                            <span>Lượt xem</span>
+                            <strong>@Model.ViewCount</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-room-card">
+                <div class="admin-room-card-header">
+                    <div>
+                        <h2>Mô tả phòng</h2>
+                        <p>Nội dung mô tả do Admin hoặc chủ phòng nhập.</p>
+                    </div>
+                </div>
+
+                <div class="admin-room-description">
+                    @if (!string.IsNullOrWhiteSpace(Model.MoTa))
+                    {
+                        @Html.Raw(Model.MoTa)
+                    }
+                    else
+                    {
+                        <span class="admin-room-muted">Chưa có mô tả cho phòng này.</span>
+                    }
+                </div>
+            </div>
+
+            <div class="admin-room-card">
+                <div class="admin-room-card-header">
+                    <div>
+                        <h2>Dịch vụ đi kèm</h2>
+                        <p>Các dịch vụ đang được áp dụng cho phòng.</p>
+                    </div>
+                </div>
+
+                @if (Model.TroDichVus != null && Model.TroDichVus.Any())
+                {
+                    <div class="admin-service-list">
+                        @foreach (var item in Model.TroDichVus)
+                        {
+                            <div class="admin-service-item">
+                                <div class="admin-service-icon">
+                                    <i class="fa-solid fa-check"></i>
+                                </div>
+
+                                <div>
+                                    <strong>@item.DichVu.TenDichVu</strong>
+                                    <span>
+                                        @String.Format("{0:N0}", item.DichVu.DonGia) VNĐ / @item.DichVu.DonViTinh
+                                    </span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="admin-room-empty">
+                        <i class="fa-solid fa-concierge-bell"></i>
+                        <p>Phòng này chưa gán dịch vụ nào.</p>
+                    </div>
+                }
+            </div>
+
+            <div class="admin-room-card">
+                <div class="admin-room-card-header">
+                    <div>
+                        <h2>Hình ảnh phòng</h2>
+                        <p>Danh sách ảnh đang hiển thị cho phòng.</p>
+                    </div>
+                </div>
+
+                @if (Model.AnhPhongs != null && Model.AnhPhongs.Any())
+                {
+                    <div class="admin-room-gallery">
+                        @foreach (var anh in Model.AnhPhongs)
+                        {
+                            var imageUrl = RoomImageUrl(anh.Url);
+
+                            <div class="admin-room-gallery-item">
+                                <img src="@imageUrl" alt="Ảnh phòng" />
+
+                                @if (anh.IsMain)
+                                {
+                                    <span>Ảnh đại diện</span>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="admin-room-empty">
+                        <i class="fa-solid fa-image"></i>
+                        <p>Phòng này chưa có hình ảnh.</p>
+                    </div>
+                }
+            </div>
+
+        </div>
+
+        <div class="admin-room-sidebar">
+
+            <div class="admin-room-card">
+                <div class="admin-room-card-header compact">
+                    <div>
+                        <h2>Khách đang thuê</h2>
+                        <p>Thông tin khách liên kết với phòng.</p>
+                    </div>
+                </div>
+
+                @if (khachThue != null)
+                {
+                    <div class="admin-tenant-box">
+                        <div class="admin-tenant-avatar">
+                            @(string.IsNullOrWhiteSpace(khachThue.HoTen) ? "K" : khachThue.HoTen.Substring(0, 1).ToUpper())
+                        </div>
+
+                        <h3>@khachThue.HoTen</h3>
+                        <p>@khachThue.MaKhachThue</p>
+
+                        <div class="admin-tenant-info">
+                            <div>
+                                <i class="fa-solid fa-id-card"></i>
+                                <span>@khachThue.SoCCCD</span>
+                            </div>
+
+                            <div>
+                                <i class="fa-solid fa-phone"></i>
+                                <span>@khachThue.SoDienThoai</span>
+                            </div>
+
+                            <div>
+                                <i class="fa-solid fa-envelope"></i>
+                                <span>@khachThue.Email</span>
+                            </div>
+
+                            <div>
+                                <i class="fa-solid fa-calendar-days"></i>
+                                <span>Vào ở: @khachThue.NgayVaoO.ToString("dd/MM/yyyy")</span>
+                            </div>
+                        </div>
+
+                        <a asp-controller="Admin"
+                           asp-action="EditKhachThue"
+                           asp-route-id="@khachThue.Id"
+                           class="btn admin-room-btn-primary w-100 mt-3">
+                            <i class="fa-solid fa-user-pen me-2"></i>
+                            Sửa khách thuê
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <div class="admin-room-empty">
+                        <i class="fa-solid fa-user-plus"></i>
+                        <p>Phòng này hiện chưa có khách thuê.</p>
+
+                        @if (Model.TrangThai == TrangThaiPhong.DangTrong)
+                        {
+                            <a asp-controller="Admin"
+                               asp-action="CreateKhachThue"
+                               class="btn admin-room-btn-primary mt-2">
+                                <i class="fa-solid fa-user-plus me-2"></i>
+                                Thêm khách thuê
+                            </a>
+                        }
+                    </div>
+                }
+            </div>
+
+            <div class="admin-room-card">
+                <div class="admin-room-card-header compact">
+                    <div>
+                        <h2>Thao tác nhanh</h2>
+                        <p>Các chức năng quản trị phòng.</p>
+                    </div>
+                </div>
+
+                <div class="admin-quick-actions">
+                    <a asp-controller="Tro"
+                       asp-action="Edit"
+                       asp-route-id="@Model.Id"
+                       class="admin-quick-action warning">
+                        <i class="fa-solid fa-pen"></i>
+                        <span>Sửa thông tin phòng</span>
+                    </a>
+
+                    <a asp-controller="Admin"
+                       asp-action="RoomStatus"
+                       class="admin-quick-action primary">
+                        <i class="fa-solid fa-grip"></i>
+                        <span>Xem sơ đồ phòng</span>
+                    </a>
+
+                    <a asp-controller="Admin"
+                       asp-action="KhachThues"
+                       class="admin-quick-action success">
+                        <i class="fa-solid fa-users"></i>
+                        <span>Quản lý khách thuê</span>
+                    </a>
+
+                    <a asp-controller="Admin"
+                       asp-action="Dashboard"
+                       asp-route-section="bookings"
+                       class="admin-quick-action info">
+                        <i class="fa-solid fa-calendar-check"></i>
+                        <span>Xem đặt phòng</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="admin-room-card">
+                <div class="admin-room-card-header compact">
+                    <div>
+                        <h2>Ghi chú quản trị</h2>
+                        <p>Thông tin hỗ trợ Admin kiểm tra.</p>
+                    </div>
+                </div>
+
+                <div class="admin-note-box">
+                    <p>
+                        <i class="fa-solid fa-circle-info"></i>
+                        Nếu phòng có khách nhưng không hiện thông tin khách thuê, hãy kiểm tra bảng
+                        <strong>KhachThues</strong> có đúng <strong>TroId</strong> chưa.
+                    </p>
+
+                    <p>
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        Nếu phòng đã cho thuê nhưng không có khách, trạng thái phòng có thể đang bị cập nhật thủ công.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

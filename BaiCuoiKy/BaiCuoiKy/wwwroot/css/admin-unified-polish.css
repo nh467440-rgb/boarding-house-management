@@ -1,0 +1,708 @@
+/* =========================================================
+   HOUSE88 ADMIN UNIFIED POLISH
+   File này được load sau CSS riêng từng trang để đồng bộ giao diện.
+========================================================= */
+:root {
+    --h88-primary: #2563EB;
+    --h88-primary-dark: #1D4ED8;
+    --h88-success: #22C55E;
+    --h88-warning: #F59E0B;
+    --h88-danger: #EF4444;
+    --h88-info: #3B82F6;
+    --h88-bg: #F8FAFC;
+    --h88-card: #FFFFFF;
+    --h88-border: #E5E7EB;
+    --h88-border-strong: #CBD5E1;
+    --h88-text: #1F2937;
+    --h88-muted: #6B7280;
+    --h88-soft-blue: #EFF6FF;
+    --h88-shadow: 0 14px 34px rgba(15, 23, 42, .07);
+    --h88-radius: 18px;
+}
+
+/* Sidebar + brand */
+.admin-sidebar {
+    background: linear-gradient(180deg, #0F172A 0%, #111827 100%) !important;
+}
+
+.admin-sidebar-top {
+    padding: 18px 14px 18px !important;
+    overflow-y: auto;
+}
+
+.admin-logo-area {
+    padding: 0 0 16px !important;
+    margin-bottom: 8px;
+    border-bottom: 1px solid rgba(203, 213, 225, .14);
+}
+
+.admin-brand-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 64px;
+    padding: 11px 12px;
+    border-radius: 18px;
+    background: rgba(37, 99, 235, .14);
+    border: 1px solid rgba(96, 165, 250, .22);
+    color: #FFFFFF !important;
+    text-decoration: none !important;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .12);
+}
+
+.admin-brand-card:hover {
+    background: rgba(37, 99, 235, .2);
+    transform: translateY(-1px);
+}
+
+.admin-brand-mark {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 42px;
+    background: linear-gradient(135deg, var(--h88-primary), var(--h88-primary-dark));
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: -.04em;
+}
+
+.admin-brand-text {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+}
+
+.admin-brand-text strong {
+    display: block;
+    color: #FFFFFF;
+    font-size: 17px;
+    font-weight: 900;
+    line-height: 1.1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.admin-brand-text small {
+    display: block;
+    color: #CBD5E1;
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.admin-nav-menu {
+    display: grid !important;
+    gap: 6px !important;
+}
+
+.admin-nav-item {
+    min-height: 43px !important;
+    height: auto !important;
+    padding: 10px 12px !important;
+    border-radius: 13px !important;
+    font-size: 13.5px !important;
+    font-weight: 800 !important;
+}
+
+.admin-nav-item i {
+    width: 20px !important;
+    flex: 0 0 20px;
+}
+
+.admin-nav-item.active {
+    background: linear-gradient(135deg, var(--h88-primary), var(--h88-primary-dark)) !important;
+    box-shadow: 0 10px 22px rgba(37, 99, 235, .28) !important;
+}
+
+.admin-topbar {
+    min-height: 70px !important;
+    border-bottom: 1px solid var(--h88-border) !important;
+    background: rgba(255, 255, 255, .94) !important;
+    backdrop-filter: blur(12px);
+}
+
+.admin-topbar-title span {
+    color: var(--h88-primary) !important;
+    font-size: 12px !important;
+    font-weight: 900 !important;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+}
+
+.admin-topbar-title strong {
+    color: #111827 !important;
+    font-size: 17px !important;
+    font-weight: 900 !important;
+}
+
+/* Page spacing + cards */
+.admin-page-header,
+.hoadon-page-header,
+.thutien-page-header,
+.history-header,
+.repair-page-header,
+.chat-admin-header,
+.dichvu-header,
+.contract-page-header {
+    align-items: center !important;
+    gap: 14px !important;
+}
+
+.admin-card,
+.hoadon-card,
+.thutien-card,
+.thutien-filter-card,
+.money-card,
+.history-card,
+.history-filter-card,
+.repair-card,
+.chat-admin-card,
+.dichvu-card,
+.contract-card,
+.tenant-table-card,
+.admin-table-container,
+.admin-table-wrapper,
+.table-wrapper,
+.hoadon-table-wrapper,
+.table-responsive {
+    border-radius: var(--h88-radius) !important;
+    border-color: var(--h88-border) !important;
+    box-shadow: var(--h88-shadow) !important;
+}
+
+.admin-card-header,
+.hoadon-card-header,
+.thutien-card-header,
+.history-card-header,
+.repair-card-header,
+.chat-card-header {
+    background: #FFFFFF !important;
+    border-bottom: 1px solid var(--h88-border) !important;
+}
+
+/* Forms */
+.form-control,
+.form-select,
+input.form-control,
+select.form-control,
+textarea.form-control,
+.tenant-form-control,
+.create-form-control,
+.hoadon-form-control,
+.thutien-filter-grid .form-control,
+.history-filter-grid .form-control,
+.dashboard-chart-filter-grid .form-control,
+.dashboard-report-filter-grid .form-control {
+    min-height: 42px !important;
+    border-radius: 12px !important;
+    border: 1px solid #D1D5DB !important;
+    color: var(--h88-text) !important;
+    background-color: #FFFFFF !important;
+    box-shadow: none !important;
+}
+
+.form-control:focus,
+.form-select:focus,
+input.form-control:focus,
+select.form-control:focus,
+textarea.form-control:focus,
+.tenant-form-control:focus,
+.create-form-control:focus,
+.hoadon-form-control:focus {
+    border-color: var(--h88-primary) !important;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, .12) !important;
+}
+
+label,
+.form-label,
+.filter-group label,
+.history-filter-grid label,
+.thutien-filter-grid label,
+.dashboard-chart-filter-grid label,
+.dashboard-report-filter-grid label {
+    font-weight: 800 !important;
+    color: #374151 !important;
+}
+
+/* Buttons: đồng bộ nút chính/nút phụ/nút nhỏ */
+.btn,
+.admin-btn,
+.btn-house88-action,
+.btn-nav-soft,
+.btn-contact,
+.action-btn,
+.table-actions a,
+.table-actions button,
+.table-action-group a,
+.table-action-group button,
+.contract-table-actions a,
+.contract-table-actions button,
+.repair-action-btn,
+.chat-send-btn,
+.qr-toggle-btn {
+    min-height: 40px !important;
+    border-radius: 12px !important;
+    padding: 9px 14px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    font-weight: 800 !important;
+    line-height: 1.2 !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+    transition: .18s ease !important;
+}
+
+.btn-sm,
+.btn.btn-sm,
+.table-action-group .btn-sm,
+.contract-table-actions .btn-sm {
+    min-height: 34px !important;
+    padding: 7px 10px !important;
+    border-radius: 10px !important;
+    font-size: 12.5px !important;
+}
+
+.btn-primary,
+.admin-btn-primary,
+.btn-house88-primary {
+    background: var(--h88-primary) !important;
+    border-color: var(--h88-primary) !important;
+    color: #FFFFFF !important;
+}
+
+.btn-primary:hover,
+.admin-btn-primary:hover,
+.btn-house88-primary:hover {
+    background: var(--h88-primary-dark) !important;
+    border-color: var(--h88-primary-dark) !important;
+    color: #FFFFFF !important;
+    transform: translateY(-1px);
+}
+
+.btn-secondary,
+.btn-light,
+.admin-btn-outline,
+.btn-house88-secondary {
+    background: #FFFFFF !important;
+    border: 1px solid var(--h88-border-strong) !important;
+    color: #374151 !important;
+}
+
+.btn-secondary:hover,
+.btn-light:hover,
+.admin-btn-outline:hover,
+.btn-house88-secondary:hover {
+    background: var(--h88-soft-blue) !important;
+    border-color: var(--h88-primary) !important;
+    color: var(--h88-primary) !important;
+}
+
+.btn-success,
+.admin-btn-success,
+.btn-house88-excel {
+    background: #16A34A !important;
+    border-color: #16A34A !important;
+    color: #FFFFFF !important;
+}
+
+.btn-warning,
+.admin-btn-warning {
+    background: var(--h88-warning) !important;
+    border-color: var(--h88-warning) !important;
+    color: #FFFFFF !important;
+}
+
+.btn-danger,
+.admin-btn-danger {
+    background: var(--h88-danger) !important;
+    border-color: var(--h88-danger) !important;
+    color: #FFFFFF !important;
+}
+
+/* Tabs/layer buttons */
+.history-tabs,
+.finance-hub-tabs,
+.room-hub-actions,
+.hoadon-tabs,
+.payment-tabs,
+.tab-actions,
+.layer-tabs,
+.nav-tabs {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    align-items: center !important;
+    padding: 8px !important;
+    border: 1px solid var(--h88-border) !important;
+    background: #FFFFFF !important;
+    border-radius: 18px !important;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, .05) !important;
+    margin-bottom: 16px !important;
+}
+
+.history-tabs a,
+.finance-hub-tabs a,
+.room-hub-actions a,
+.hoadon-tabs a,
+.payment-tabs a,
+.tab-actions a,
+.layer-tabs a,
+.nav-tabs .nav-link,
+.compact-room-status-links a {
+    min-height: 40px !important;
+    padding: 9px 14px !important;
+    border-radius: 12px !important;
+    border: 1px solid transparent !important;
+    background: #F8FAFC !important;
+    color: #475569 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    font-size: 13.5px !important;
+    font-weight: 900 !important;
+    text-decoration: none !important;
+}
+
+.history-tabs a.active,
+.finance-hub-tabs a.active,
+.room-hub-actions a.active,
+.hoadon-tabs a.active,
+.payment-tabs a.active,
+.tab-actions a.active,
+.layer-tabs a.active,
+.nav-tabs .nav-link.active,
+.compact-room-status-links a:hover {
+    background: var(--h88-primary) !important;
+    border-color: var(--h88-primary) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 10px 22px rgba(37, 99, 235, .22) !important;
+}
+
+/* Tables: đồng bộ toàn bộ bảng quản trị/khách thuê */
+.admin-table-wrapper,
+.tenant-table-wrapper,
+.hoadon-table-wrapper,
+.table-wrapper,
+.table-wrap,
+.admin-table-container,
+.table-responsive {
+    width: 100% !important;
+    overflow-x: auto !important;
+    background: #FFFFFF !important;
+    border: 1px solid var(--h88-border) !important;
+}
+
+.admin-table,
+.tenant-table,
+.hoadon-table,
+.thutien-table,
+.history-table,
+.khach-table,
+.booking-table,
+.booking-flow-table,
+.clean-table,
+.table:not(.contract-info-table):not(.hoadon-info-table) {
+    width: 100% !important;
+    min-width: 820px;
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+    background: #FFFFFF !important;
+    margin: 0 !important;
+}
+
+.admin-table thead,
+.tenant-table thead,
+.hoadon-table thead,
+.thutien-table thead,
+.history-table thead,
+.khach-table thead,
+.booking-table thead,
+.booking-flow-table thead,
+.clean-table thead,
+.table:not(.contract-info-table):not(.hoadon-info-table) thead {
+    background: #F8FAFC !important;
+}
+
+.admin-table th,
+.tenant-table th,
+.hoadon-table th,
+.thutien-table th,
+.history-table th,
+.khach-table th,
+.booking-table th,
+.booking-flow-table th,
+.clean-table th,
+.table:not(.contract-info-table):not(.hoadon-info-table) th {
+    padding: 13px 16px !important;
+    border-bottom: 1px solid var(--h88-border) !important;
+    color: #64748B !important;
+    font-size: 12px !important;
+    font-weight: 900 !important;
+    text-transform: uppercase !important;
+    letter-spacing: .045em !important;
+    background: #F8FAFC !important;
+    vertical-align: middle !important;
+}
+
+.admin-table td,
+.tenant-table td,
+.hoadon-table td,
+.thutien-table td,
+.history-table td,
+.khach-table td,
+.booking-table td,
+.booking-flow-table td,
+.clean-table td,
+.table:not(.contract-info-table):not(.hoadon-info-table) td {
+    padding: 14px 16px !important;
+    border-bottom: 1px solid #F1F5F9 !important;
+    color: #334155 !important;
+    vertical-align: middle !important;
+    background: #FFFFFF !important;
+}
+
+.admin-table tbody tr,
+.tenant-table tbody tr,
+.hoadon-table tbody tr,
+.thutien-table tbody tr,
+.history-table tbody tr,
+.khach-table tbody tr,
+.booking-table tbody tr,
+.booking-flow-table tbody tr,
+.clean-table tbody tr,
+.table:not(.contract-info-table):not(.hoadon-info-table) tbody tr {
+    transition: background .15s ease;
+}
+
+.admin-table tbody tr:hover td,
+.tenant-table tbody tr:hover td,
+.hoadon-table tbody tr:hover td,
+.thutien-table tbody tr:hover td,
+.history-table tbody tr:hover td,
+.khach-table tbody tr:hover td,
+.booking-table tbody tr:hover td,
+.booking-flow-table tbody tr:hover td,
+.clean-table tbody tr:hover td,
+.table:not(.contract-info-table):not(.hoadon-info-table) tbody tr:hover td {
+    background: #F8FAFC !important;
+}
+
+.admin-table tbody tr:last-child td,
+.tenant-table tbody tr:last-child td,
+.hoadon-table tbody tr:last-child td,
+.thutien-table tbody tr:last-child td,
+.history-table tbody tr:last-child td,
+.khach-table tbody tr:last-child td,
+.booking-table tbody tr:last-child td,
+.booking-flow-table tbody tr:last-child td,
+.clean-table tbody tr:last-child td,
+.table:not(.contract-info-table):not(.hoadon-info-table) tbody tr:last-child td {
+    border-bottom: none !important;
+}
+
+/* Badges */
+.status-badge,
+.badge,
+.admin-badge,
+.hoadon-status,
+.contract-status,
+.repair-status,
+.chat-status,
+.booking-status {
+    min-height: 28px !important;
+    padding: 6px 10px !important;
+    border-radius: 999px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    font-size: 12px !important;
+    font-weight: 900 !important;
+    line-height: 1 !important;
+}
+
+/* Table actions không bị mỗi trang một kiểu */
+.table-actions,
+.table-action-group,
+.contract-table-actions,
+.hoadon-action-group,
+.repair-actions,
+.chat-actions {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 8px !important;
+    flex-wrap: wrap !important;
+}
+
+.table-actions form,
+.table-action-group form,
+.contract-table-actions form,
+.hoadon-action-group form,
+.repair-actions form {
+    margin: 0 !important;
+}
+
+/* Dashboard gọn hơn */
+.dashboard-main-stats,
+.stats-grid {
+    gap: 14px !important;
+}
+
+.stat-card,
+.thutien-stat-card,
+.revenue-mini-card {
+    border-radius: 18px !important;
+    border: 1px solid var(--h88-border) !important;
+    box-shadow: var(--h88-shadow) !important;
+}
+
+.stat-card:hover,
+.thutien-stat-card:hover,
+.revenue-mini-card:hover {
+    border-color: #BFDBFE !important;
+    transform: translateY(-2px);
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+    .admin-brand-text small {
+        display: none;
+    }
+
+    .history-tabs,
+    .finance-hub-tabs,
+    .room-hub-actions,
+    .hoadon-tabs,
+    .payment-tabs,
+    .tab-actions,
+    .layer-tabs,
+    .nav-tabs {
+        align-items: stretch !important;
+    }
+
+    .history-tabs a,
+    .finance-hub-tabs a,
+    .room-hub-actions a,
+    .hoadon-tabs a,
+    .payment-tabs a,
+    .tab-actions a,
+    .layer-tabs a,
+    .nav-tabs .nav-link {
+        flex: 1 1 180px !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .admin-sidebar-top {
+        padding-top: 76px !important;
+    }
+
+    .admin-topbar-title span,
+    .admin-topbar-title strong {
+        max-width: 190px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        display: block;
+    }
+
+    .btn,
+    .admin-btn,
+    .btn-house88-action {
+        min-height: 38px !important;
+    }
+}
+
+
+/* =========================================================
+   Đồng bộ vị trí nút chuyển layer/tab giữa RoomStatus, Thu tiền, Lịch sử
+   - Không đặt cụm nút ở mép phải header nữa.
+   - Tất cả nằm dưới tiêu đề, căn trái, cùng kích thước và màu.
+========================================================= */
+.admin-layer-tabs,
+.history-tabs.admin-layer-tabs,
+.finance-hub-tabs.admin-layer-tabs,
+.room-status-layer-tabs.room-hub-actions {
+    width: 100% !important;
+    max-width: none !important;
+    display: flex !important;
+    justify-content: flex-start !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    padding: 8px !important;
+    margin: 0 0 16px 0 !important;
+    border: 1px solid var(--h88-border) !important;
+    border-radius: 18px !important;
+    background: #FFFFFF !important;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, .05) !important;
+}
+
+.admin-layer-tabs a,
+.history-tabs.admin-layer-tabs a,
+.finance-hub-tabs.admin-layer-tabs a,
+.room-status-layer-tabs.room-hub-actions a {
+    min-height: 40px !important;
+    padding: 9px 14px !important;
+    border-radius: 12px !important;
+    border: 1px solid transparent !important;
+    background: #F8FAFC !important;
+    color: #475569 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    font-size: 13.5px !important;
+    font-weight: 900 !important;
+    line-height: 1.1 !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+    box-shadow: none !important;
+}
+
+.admin-layer-tabs a.active,
+.admin-layer-tabs a:hover,
+.history-tabs.admin-layer-tabs a.active,
+.history-tabs.admin-layer-tabs a:hover,
+.finance-hub-tabs.admin-layer-tabs a.active,
+.finance-hub-tabs.admin-layer-tabs a:hover,
+.room-status-layer-tabs.room-hub-actions a.active,
+.room-status-layer-tabs.room-hub-actions a:hover {
+    background: var(--h88-primary) !important;
+    border-color: var(--h88-primary) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 10px 22px rgba(37, 99, 235, .22) !important;
+    transform: translateY(-1px);
+}
+
+.room-status-header,
+.thutien-page-header,
+.history-header.compact-history-header {
+    margin-bottom: 14px !important;
+}
+
+.room-status-header {
+    display: block !important;
+}
+
+.room-status-layer-tabs + .room-stat-grid {
+    margin-top: 0 !important;
+}
+
+@media (max-width: 768px) {
+    .admin-layer-tabs a,
+    .history-tabs.admin-layer-tabs a,
+    .finance-hub-tabs.admin-layer-tabs a,
+    .room-status-layer-tabs.room-hub-actions a {
+        flex: 1 1 160px !important;
+    }
+}

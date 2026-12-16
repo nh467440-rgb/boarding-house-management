@@ -1,0 +1,225 @@
+@model BaiCuoiKy.Models.ViewModel.LichSuTongHopViewModel
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Lịch sử";
+    ViewBag.ActiveSection = "khach-lichsu";
+    var isThanhToan = Model.Tab == "thanhtoan";
+    var danhSachPhong = ViewBag.DanhSachPhong as IEnumerable<dynamic> ?? new List<dynamic>();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/history-tabs.css" asp-append-version="true" />
+}
+
+<div class="history-page bank-history-page">
+    <div class="history-header compact-history-header">
+        <div>
+            <span class="eyebrow">Theo dõi vòng đời phòng và giao dịch</span>
+            <h1>Lịch sử</h1>
+            <p>Chọn tab để xem toàn bộ lượt vào/ra của từng phòng hoặc dòng giao dịch thanh toán giống lịch sử ngân hàng.</p>
+        </div>
+    </div>
+
+    <div class="history-tabs admin-layer-tabs">
+        <a asp-controller="KhachLichSu" asp-action="Index" asp-route-tab="phong" asp-route-troId="@Model.TroId" asp-route-thang="@Model.Thang" asp-route-nam="@Model.Nam" asp-route-tuKhoa="@Model.TuKhoa" class="@(isThanhToan ? "" : "active")">
+            <i class="fa-solid fa-door-open"></i> Lịch sử phòng
+        </a>
+        <a asp-controller="KhachLichSu" asp-action="Index" asp-route-tab="thanhtoan" asp-route-troId="@Model.TroId" asp-route-thang="@Model.Thang" asp-route-nam="@Model.Nam" asp-route-tuKhoa="@Model.TuKhoa" class="@(isThanhToan ? "active" : "")">
+            <i class="fa-solid fa-receipt"></i> Lịch sử thanh toán
+        </a>
+    </div>
+
+    <form method="get" class="history-filter-card">
+        <input type="hidden" name="tab" value="@Model.Tab" />
+        <div class="history-filter-grid">
+            <div>
+                <label>Phòng</label>
+                <select name="troId" class="form-control">
+                    <option value="">Tất cả phòng</option>
+                    @foreach (var phong in danhSachPhong)
+                    {
+                        <option value="@phong.Id" selected="@(Model.TroId == phong.Id)">@phong.MaPhong - @phong.TieuDe</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label>Tháng</label>
+                <select name="thang" class="form-control">
+                    <option value="">Cả năm</option>
+                    @for (var i = 1; i <= 12; i++)
+                    {
+                        <option value="@i" selected="@(Model.Thang == i)">Tháng @i</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label>Năm</label>
+                <input type="number" name="nam" class="form-control" min="2020" max="2100" value="@Model.Nam" />
+            </div>
+            <div>
+                <label>Tìm kiếm</label>
+                <input type="text" name="tuKhoa" class="form-control" value="@Model.TuKhoa" placeholder="Tên khách, mã phòng, ghi chú..." />
+            </div>
+            <div class="history-filter-actions">
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-filter"></i> Lọc</button>
+                <a asp-controller="KhachLichSu" asp-action="Index" asp-route-tab="@Model.Tab" class="btn btn-secondary"><i class="fa-solid fa-rotate-left"></i> Xóa lọc</a>
+            </div>
+        </div>
+    </form>
+
+    @if (!isThanhToan)
+    {
+        <section class="history-card">
+            <div class="history-card-head">
+                <div>
+                    <h2>Lịch sử phòng</h2>
+                    <p>Xem cùng một phòng qua nhiều tháng: khách nào vào, khách nào rời, thời điểm và hợp đồng liên quan.</p>
+                </div>
+                <span>@Model.LichSuPhong.Count lượt vào/ra</span>
+            </div>
+
+            @if (Model.LichSuPhong.Any())
+            {
+                <div class="room-timeline-list">
+                    @foreach (var roomGroup in Model.LichSuPhong.GroupBy(x => new { x.TroId, x.MaPhong, x.TenPhong }).OrderBy(g => g.Key.MaPhong))
+                    {
+                        <div class="room-timeline-card">
+                            <div class="room-timeline-title">
+                                <div>
+                                    <strong>@roomGroup.Key.MaPhong</strong>
+                                    <span>@roomGroup.Key.TenPhong</span>
+                                </div>
+                                <a asp-controller="Khachthue" asp-action="HoaDons">Xem hóa đơn</a>
+                            </div>
+
+                            <div class="timeline">
+                                @foreach (var item in roomGroup.OrderByDescending(x => x.ThoiDiemSuKien))
+                                {
+                                    <div class="timeline-item @(item.NgayKetThuc.HasValue && item.TrangThai == "DaKetThuc" ? "out" : "in")">
+                                        <div class="timeline-dot"><i class="fa-solid @(item.NgayKetThuc.HasValue && item.TrangThai == "DaKetThuc" ? "fa-right-from-bracket" : "fa-right-to-bracket")"></i></div>
+                                        <div class="timeline-content">
+                                            <div class="timeline-topline">
+                                                <strong>@item.KhachThue</strong>
+                                                <span>@(item.NgayKetThuc.HasValue && item.TrangThai == "DaKetThuc" ? "Rời phòng" : "Vào phòng")</span>
+                                            </div>
+                                            <p>
+                                                Vào: <b>@item.NgayBatDau.ToString("dd/MM/yyyy")</b>
+                                                · Ra: <b>@(item.NgayKetThuc?.ToString("dd/MM/yyyy") ?? "Đang thuê")</b>
+                                                · HĐ: <b>@item.SoHopDong</b>
+                                            </p>
+                                            <div class="timeline-meta">
+                                                <span>@item.TrangThai</span>
+                                                <span>Giá @item.GiaThue.ToString("N0") đ/tháng</span>
+                                                <span>Cọc @item.TienCoc.ToString("N0") đ</span>
+                                                @if (!string.IsNullOrWhiteSpace(item.SoDienThoai))
+                                                {
+                                                    <span>@item.SoDienThoai</span>
+                                                }
+                                            </div>
+                                            @if (!string.IsNullOrWhiteSpace(item.GhiChu))
+                                            {
+                                                <div class="timeline-note">@item.GhiChu</div>
+                                            }
+                                            <a asp-controller="Khachthue" asp-action="MyContract" class="timeline-link">Xem hợp đồng</a>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="empty-cell big-empty">Chưa có lịch sử phòng theo bộ lọc hiện tại.</div>
+            }
+        </section>
+    }
+    else
+    {
+        <section class="history-card">
+            <div class="history-card-head">
+                <div>
+                    <h2>Lịch sử thanh toán</h2>
+                    <p>Mỗi dòng là một giao dịch đã được xác nhận, có mã giao dịch, nội dung chuyển khoản và QR đối chiếu.</p>
+                </div>
+                <span>@Model.LichSuThanhToan.Count giao dịch</span>
+            </div>
+
+            @if (Model.LichSuThanhToan.Any())
+            {
+                <div class="bank-transaction-list">
+                    @foreach (var item in Model.LichSuThanhToan)
+                    {
+                        <div class="bank-transaction-card">
+                            <div class="bank-main">
+                                <div class="bank-icon"><i class="fa-solid fa-arrow-down-long"></i></div>
+                                <div>
+                                    <div class="bank-title">
+                                        <strong>@item.KhachThue</strong>
+                                        <span>@item.MaGiaoDich</span>
+                                    </div>
+                                    <p>Phòng @item.MaPhong · @item.LoaiHienThi @(item.HoaDonId.HasValue ? "#" + item.HoaDonId.Value : "#" + item.YeuCauSuaChuaId) · Kỳ @item.Thang/@item.Nam</p>
+                                    <div class="bank-meta">
+                                        <span><i class="fa-regular fa-clock"></i> @item.NgayThanhToan.ToString("dd/MM/yyyy HH:mm")</span>
+                                        <span><i class="fa-solid fa-wallet"></i> @item.PhuongThuc</span>
+                                        <span><i class="fa-solid fa-user-check"></i> @item.NguoiXacNhan</span>
+                                    </div>
+                                    <div class="bank-transfer-note">
+                                        Nội dung CK: <b>@item.NoiDungChuyenKhoan</b>
+                                    </div>
+                                    @if (!string.IsNullOrWhiteSpace(item.GhiChu))
+                                    {
+                                        <div class="bank-note">@item.GhiChu</div>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="bank-amount-block">
+                                <strong>+@item.SoTien.ToString("N0") đ</strong>
+                                @if (item.HoaDonId.HasValue)
+                                {
+                                    <a asp-controller="Khachthue" asp-action="HoaDonDetails" asp-route-id="@item.HoaDonId">Xem hóa đơn</a>
+                                }
+                                else
+                                {
+                                    <a asp-controller="Khachthue" asp-action="YeuCauSuaChua">Xem sửa chữa</a>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(item.QrThanhToanUrl))
+                                {
+                                    <button type="button" class="qr-toggle-btn" data-qr-target="qr-@item.LichSuId">QR giao dịch</button>
+                                }
+                            </div>
+
+                            @if (!string.IsNullOrWhiteSpace(item.QrThanhToanUrl))
+                            {
+                                <div class="history-qr-box" id="qr-@item.LichSuId">
+                                    <img src="@item.QrThanhToanUrl" alt="QR đối chiếu @item.LoaiHienThi" />
+                                    <div>
+                                        <b>QR đối chiếu giao dịch</b>
+                                        <span>@item.SoTien.ToString("N0") đ · @item.NoiDungChuyenKhoan</span>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="empty-cell big-empty">Chưa có giao dịch thanh toán theo bộ lọc hiện tại.</div>
+            }
+        </section>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.qr-toggle-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                const target = document.getElementById(btn.dataset.qrTarget);
+                if (target) target.classList.toggle('show');
+            });
+        });
+    </script>
+}

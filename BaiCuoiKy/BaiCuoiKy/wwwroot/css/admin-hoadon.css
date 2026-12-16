@@ -1,0 +1,914 @@
+﻿:root {
+    --primary: #2563EB;
+    --primary-hover: #1D4ED8;
+    --success: #22C55E;
+    --warning: #F59E0B;
+    --danger: #EF4444;
+    --info: #3B82F6;
+    --background: #F8FAFC;
+    --card: #FFFFFF;
+    --border: #E5E7EB;
+    --text-main: #1F2937;
+    --text-muted: #6B7280;
+    --table-hover: #EFF6FF;
+    --shadow-card: 0 2px 10px rgba(15, 23, 42, .08);
+}
+
+body {
+    font-family: 'Inter', 'Roboto', sans-serif;
+    background: var(--background);
+    color: var(--text-main);
+}
+
+.hoadon-page {
+    padding: 24px;
+    background: var(--background);
+    min-height: 100vh;
+}
+
+/* HEADER */
+.hoadon-page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.hoadon-page-title {
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--text-main);
+    margin: 0 0 6px;
+    letter-spacing: -0.04em;
+}
+
+.hoadon-page-subtitle {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin: 0;
+}
+
+/* ALERT */
+.alert {
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    border: 1px solid transparent;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.alert-success {
+    background: #DCFCE7;
+    border-color: #BBF7D0;
+    color: #166534;
+}
+
+.alert-info {
+    background: #DBEAFE;
+    border-color: #BFDBFE;
+    color: #1E40AF;
+}
+
+/* STATS */
+.hoadon-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.hoadon-stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow-card);
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 98px;
+}
+
+.hoadon-stat-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+}
+
+.stat-total {
+    background: #DBEAFE;
+    color: var(--primary);
+}
+
+.stat-paid {
+    background: #DCFCE7;
+    color: #16A34A;
+}
+
+.stat-unpaid {
+    background: #FEF3C7;
+    color: #D97706;
+}
+
+.stat-overdue {
+    background: #FEE2E2;
+    color: #DC2626;
+}
+
+.hoadon-stat-info h3 {
+    margin: 0 0 4px;
+    font-size: 28px;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--text-main);
+}
+
+.hoadon-stat-info p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--text-muted);
+    font-weight: 700;
+}
+
+.hoadon-revenue-card {
+    background: linear-gradient(135deg, #2563EB, #1D4ED8);
+    color: #FFFFFF;
+    border-radius: 14px;
+    box-shadow: var(--shadow-card);
+    padding: 18px 20px;
+    margin-bottom: 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+    .hoadon-revenue-card span {
+        display: block;
+        font-size: 14px;
+        font-weight: 700;
+        opacity: .9;
+        margin-bottom: 5px;
+    }
+
+    .hoadon-revenue-card strong {
+        display: block;
+        font-size: 26px;
+        font-weight: 900;
+    }
+
+.hoadon-revenue-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, .18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+}
+
+/* CARD */
+.hoadon-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    margin-bottom: 22px;
+}
+
+.hoadon-card-header {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+    background: #FFFFFF;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
+.compact-header {
+    padding: 16px 20px;
+}
+
+.hoadon-card-title-group {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.hoadon-card-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: #DBEAFE;
+    color: var(--primary);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 19px;
+    flex-shrink: 0;
+}
+
+.hoadon-card-title-group h3 {
+    font-size: 20px;
+    color: var(--text-main);
+    font-weight: 900;
+    margin: 0 0 4px;
+}
+
+.hoadon-card-title-group p {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin: 0;
+}
+
+.hoadon-card-body {
+    padding: 20px;
+}
+
+.table-card-body {
+    padding: 0;
+}
+
+/* FILTER */
+.filter-card {
+    margin-bottom: 22px;
+}
+
+.hoadon-filter-grid {
+    display: grid;
+    grid-template-columns: .7fr .8fr 1.2fr auto;
+    gap: 12px;
+    align-items: end;
+}
+
+.filter-group {
+    min-width: 0;
+}
+
+.filter-actions {
+    display: flex;
+    align-items: end;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+/* FORM */
+.hoadon-form-grid,
+.hoadon-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.form-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 900;
+    color: var(--text-main);
+    margin-bottom: 7px;
+}
+
+.form-control {
+    width: 100%;
+    min-height: 42px;
+    border: 1px solid #CBD5E1;
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 14px;
+    color: var(--text-main);
+    background: #FFFFFF;
+    outline: none;
+    transition: all .2s ease;
+}
+
+    .form-control:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, .12);
+    }
+
+textarea.form-control {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.form-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 22px;
+}
+
+.mb-3 {
+    margin-bottom: 18px;
+}
+
+.mt-3 {
+    margin-top: 16px;
+}
+
+.mt-4 {
+    margin-top: 24px;
+}
+
+.text-danger {
+    color: var(--danger) !important;
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 6px;
+    display: block;
+}
+
+.text-primary {
+    color: var(--primary) !important;
+}
+
+.text-muted {
+    color: var(--text-muted) !important;
+}
+
+/* BUTTONS */
+.btn {
+    border-radius: 10px;
+    font-weight: 900;
+    font-size: 13px;
+    padding: 9px 14px;
+    border: 1px solid transparent;
+    transition: all .2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.btn-sm {
+    padding: 7px 10px;
+    font-size: 12px;
+    border-radius: 9px;
+}
+
+.btn-primary {
+    background: var(--primary) !important;
+    border-color: var(--primary) !important;
+    color: #FFFFFF !important;
+}
+
+    .btn-primary:hover {
+        background: var(--primary-hover) !important;
+        border-color: var(--primary-hover) !important;
+        color: #FFFFFF !important;
+        transform: translateY(-1px);
+    }
+
+.btn-secondary {
+    background: #FFFFFF !important;
+    border-color: #CBD5E1 !important;
+    color: #374151 !important;
+}
+
+    .btn-secondary:hover {
+        background: #F8FAFC !important;
+        color: var(--primary) !important;
+        border-color: var(--primary) !important;
+    }
+
+.btn-success {
+    background: var(--success) !important;
+    border-color: var(--success) !important;
+    color: #FFFFFF !important;
+}
+
+    .btn-success:hover {
+        background: #16A34A !important;
+        color: #FFFFFF !important;
+    }
+
+.btn-warning {
+    background: var(--warning) !important;
+    border-color: var(--warning) !important;
+    color: #FFFFFF !important;
+}
+
+.btn-danger {
+    background: var(--danger) !important;
+    border-color: var(--danger) !important;
+    color: #FFFFFF !important;
+}
+
+.btn-outline-primary {
+    background: #FFFFFF !important;
+    color: var(--primary) !important;
+    border-color: var(--primary) !important;
+}
+
+    .btn-outline-primary:hover {
+        background: var(--primary) !important;
+        color: #FFFFFF !important;
+    }
+
+.btn-outline-danger {
+    background: #FFFFFF !important;
+    color: var(--danger) !important;
+    border-color: var(--danger) !important;
+}
+
+    .btn-outline-danger:hover {
+        background: var(--danger) !important;
+        color: #FFFFFF !important;
+    }
+
+/* TABLE */
+.hoadon-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.hoadon-table {
+    width: 100%;
+    min-width: 1250px;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+    .hoadon-table thead {
+        background: var(--background);
+    }
+
+    .hoadon-table th {
+        padding: 13px 11px;
+        font-size: 11px;
+        font-weight: 900;
+        color: #374151;
+        text-align: left;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+    }
+
+    .hoadon-table td {
+        padding: 14px 11px;
+        font-size: 13px;
+        color: var(--text-main);
+        border-bottom: 1px solid var(--border);
+        vertical-align: middle;
+    }
+
+    .hoadon-table tbody tr {
+        background: #FFFFFF;
+        transition: background .2s ease;
+    }
+
+        .hoadon-table tbody tr:hover {
+            background: var(--table-hover);
+        }
+
+    .hoadon-table strong {
+        display: block;
+        color: var(--text-main);
+        font-weight: 900;
+        line-height: 1.35;
+    }
+
+    .hoadon-table small {
+        display: block;
+        margin-top: 3px;
+        color: var(--text-muted);
+        font-size: 12px;
+    }
+
+/* TABLE COLUMNS */
+.col-id {
+    width: 60px;
+}
+
+.col-user {
+    width: 240px;
+}
+
+.col-room {
+    width: 180px;
+}
+
+.col-period {
+    width: 90px;
+    white-space: nowrap;
+}
+
+.col-money {
+    width: 105px;
+    white-space: nowrap;
+}
+
+.col-total {
+    width: 125px;
+    white-space: nowrap;
+    color: var(--primary) !important;
+}
+
+    .col-total strong {
+        color: var(--primary);
+    }
+
+.col-status {
+    width: 140px;
+}
+
+.col-actions {
+    width: 170px;
+}
+
+/* USER / ROOM CELLS */
+.invoice-user-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+}
+
+.invoice-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #DBEAFE;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.invoice-user-info {
+    min-width: 0;
+    max-width: 180px;
+    overflow: hidden;
+}
+
+    .invoice-user-info strong,
+    .invoice-user-info small {
+        display: block;
+        max-width: 180px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+.col-room strong {
+    max-width: 160px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.invoice-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+    .invoice-actions form {
+        margin: 0;
+    }
+
+/* BADGE */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 900;
+    line-height: 1;
+    white-space: nowrap;
+    border: 1px solid transparent;
+}
+
+.badge-paid {
+    background: #DCFCE7;
+    color: #166534;
+    border-color: #BBF7D0;
+}
+
+.badge-unpaid {
+    background: #FEF3C7;
+    color: #92400E;
+    border-color: #FDE68A;
+}
+
+.badge-overdue {
+    background: #FEE2E2;
+    color: #991B1B;
+    border-color: #FECACA;
+}
+
+/* DETAIL / CREATE PAGES */
+.hoadon-detail-box {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+}
+
+    .hoadon-detail-box h5,
+    .hoadon-summary h5 {
+        font-size: 18px;
+        font-weight: 800;
+        color: var(--text-main);
+        margin: 0 0 14px;
+    }
+
+.hoadon-info-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+    .hoadon-info-table th,
+    .hoadon-info-table td {
+        padding: 12px 0;
+        border-bottom: 1px solid var(--border);
+        font-size: 14px;
+        vertical-align: top;
+    }
+
+    .hoadon-info-table th {
+        width: 40%;
+        color: var(--text-muted);
+        font-weight: 800;
+    }
+
+    .hoadon-info-table td {
+        color: var(--text-main);
+        font-weight: 600;
+    }
+
+    .hoadon-info-table tr:last-child th,
+    .hoadon-info-table tr:last-child td {
+        border-bottom: none;
+    }
+
+.hoadon-summary {
+    margin-top: 22px;
+    background: #F8FAFC;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+}
+
+.hoadon-total-row th,
+.hoadon-total-row td {
+    font-size: 18px;
+    color: var(--primary);
+}
+
+.hoadon-preview-box {
+    margin-top: 18px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+    .hoadon-preview-box > div {
+        padding: 14px;
+        border-radius: 12px;
+        background: #F8FAFC;
+        border: 1px solid #E5E7EB;
+    }
+
+    .hoadon-preview-box span {
+        display: block;
+        color: #6B7280;
+        font-size: 14px;
+        margin-bottom: 6px;
+    }
+
+    .hoadon-preview-box strong {
+        color: #1F2937;
+        font-size: 20px;
+        font-weight: 800;
+    }
+
+/* EMPTY */
+.hoadon-empty {
+    text-align: center;
+    padding: 46px 20px;
+    color: var(--text-muted);
+}
+
+    .hoadon-empty i {
+        display: block;
+        font-size: 48px;
+        color: #CBD5E1;
+        margin-bottom: 14px;
+    }
+
+    .hoadon-empty h4 {
+        font-size: 20px;
+        color: var(--text-main);
+        margin: 0 0 8px;
+        font-weight: 900;
+    }
+
+    .hoadon-empty p {
+        font-size: 14px;
+        margin: 0;
+    }
+
+/* RESPONSIVE */
+@media (max-width: 1200px) {
+    .hoadon-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .hoadon-filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .filter-actions {
+        grid-column: span 2;
+    }
+}
+
+@media (max-width: 992px) {
+    .hoadon-page-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .hoadon-form-grid,
+    .hoadon-detail-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .hoadon-page {
+        padding: 16px;
+    }
+
+    .hoadon-page-title {
+        font-size: 24px;
+    }
+
+    .hoadon-stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hoadon-revenue-card {
+        align-items: flex-start;
+        gap: 14px;
+    }
+
+    .hoadon-card-header {
+        padding: 18px;
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .hoadon-card-body {
+        padding: 18px;
+    }
+
+    .table-card-body {
+        padding: 0;
+    }
+
+    .hoadon-card-title-group h3 {
+        font-size: 18px;
+    }
+
+    .hoadon-filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .filter-actions {
+        grid-column: span 1;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+        .filter-actions .btn {
+            width: 100%;
+        }
+
+    .form-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+        .form-actions .btn,
+        .form-actions form,
+        .form-actions button {
+            width: 100%;
+        }
+}
+
+/* ===== INVOICE STATS CLICKABLE + MONEY SUMMARY ===== */
+.hoadon-stat-link {
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hoadon-stat-link:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 18px 38px rgba(15, 23, 42, 0.12);
+}
+
+.hoadon-money-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.hoadon-revenue-card small {
+    display: block;
+    margin-top: 6px;
+    color: #6B7280;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.debt-card .hoadon-revenue-icon {
+    background: #FEF2F2;
+    color: #EF4444;
+}
+
+@media (max-width: 768px) {
+    .hoadon-money-summary {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* FIX THẺ THỐNG KÊ HÓA ĐƠN: LUÔN 1 DÒNG, CO DÃN GỌN */
+.hoadon-stats-grid {
+    grid-template-columns: repeat(5, minmax(145px, 1fr));
+    gap: 12px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    scrollbar-width: thin;
+}
+
+.hoadon-stat-card {
+    min-width: 145px;
+    min-height: 82px;
+    padding: 13px 12px;
+    gap: 10px;
+}
+
+.hoadon-stat-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    font-size: 18px;
+}
+
+.hoadon-stat-info h3 {
+    font-size: 20px;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.hoadon-stat-info p {
+    font-size: 12px;
+    line-height: 1.25;
+    margin-top: 5px;
+}
+
+@media (max-width: 900px) {
+    .hoadon-stats-grid {
+        grid-template-columns: repeat(5, minmax(145px, 145px));
+    }
+}
+
+.btn-success {
+    background: #22C55E;
+    border-color: #22C55E;
+    color: #FFFFFF;
+}
+
+.btn-success:hover {
+    background: #16A34A;
+    border-color: #16A34A;
+    color: #FFFFFF;
+}

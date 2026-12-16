@@ -1,0 +1,146 @@
+@model BaiCuoiKy.Models.HoaDon
+@using BaiCuoiKy.Models
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Chi tiết hóa đơn";
+
+    var caiDat = ViewBag.CaiDatThanhToan as CaiDatThanhToan;
+    var qrThanhToan = ViewBag.QrThanhToan as string;
+    var noiDung = ViewBag.NoiDungChuyenKhoan as string;
+    var trangThaiHienThi = ViewBag.TrangThaiHienThi as string ?? Model.TrangThai;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/khachthue-portal.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/payment-upgrade.css" asp-append-version="true" />
+}
+
+<div class="khach-page">
+    <div class="khach-header">
+        <div>
+            <h1 class="khach-title">Chi tiết hóa đơn tháng @Model.Thang/@Model.Nam</h1>
+            <p class="khach-subtitle">Chi tiết tiền phòng, điện, nước, dịch vụ và mã QR thanh toán.</p>
+        </div>
+        <div class="invoice-actions">
+            <a asp-controller="Khachthue" asp-action="InHoaDon" asp-route-id="@Model.Id" target="_blank" class="khach-btn">
+                <i class="fa-solid fa-print"></i> In hóa đơn
+            </a>
+            <a asp-controller="Khachthue" asp-action="HoaDons" class="khach-btn">
+                <i class="fa-solid fa-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success"><i class="fa-solid fa-circle-check"></i> @TempData["Success"]</div>
+    }
+
+    <div class="khach-two-col">
+        <div class="khach-card">
+            <h2 class="khach-section-title">Thông tin hóa đơn</h2>
+            <div class="khach-info-list">
+                <div class="khach-info-row"><span>Phòng</span><strong>@(Model.Tro?.MaPhong) - @(Model.Tro?.TieuDe)</strong></div>
+                <div class="khach-info-row"><span>Kỳ hóa đơn</span><strong>@Model.Thang/@Model.Nam</strong></div>
+                <div class="khach-info-row"><span>Từ ngày</span><strong>@Model.TuNgay.ToString("dd/MM/yyyy")</strong></div>
+                <div class="khach-info-row"><span>Đến ngày</span><strong>@Model.DenNgay.ToString("dd/MM/yyyy")</strong></div>
+                <div class="khach-info-row"><span>Ngày lập</span><strong>@Model.NgayLap.ToString("dd/MM/yyyy")</strong></div>
+                <div class="khach-info-row"><span>Trạng thái</span><strong>@trangThaiHienThi</strong></div>
+                @if (Model.NgayKhachGuiXacNhan.HasValue)
+                {
+                    <div class="khach-info-row"><span>Ngày gửi xác nhận</span><strong>@Model.NgayKhachGuiXacNhan.Value.ToString("dd/MM/yyyy HH:mm")</strong></div>
+                }
+            </div>
+        </div>
+
+        <div class="khach-card">
+            <h2 class="khach-section-title">Khoản tiền</h2>
+            <div class="khach-info-list">
+                <div class="khach-info-row"><span>Tiền phòng</span><strong>@Model.TienPhong.ToString("N0") đ</strong></div>
+                <div class="khach-info-row"><span>Tiền điện</span><strong>@Model.TienDien.ToString("N0") đ</strong></div>
+                <div class="khach-info-row"><span>Tiền nước</span><strong>@Model.TienNuoc.ToString("N0") đ</strong></div>
+                <div class="khach-info-row"><span>Dịch vụ khác</span><strong>@Model.TienDichVuKhac.ToString("N0") đ</strong></div>
+                <div class="khach-info-row"><span>Tổng tiền</span><strong>@Model.TongTien.ToString("N0") đ</strong></div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.TrangThai != "DaThanhToan")
+    {
+        <div class="khach-card" style="margin-top:20px;">
+            <h2 class="khach-section-title"><i class="fa-solid fa-qrcode"></i> Quét mã thanh toán</h2>
+            @if (caiDat != null && !string.IsNullOrWhiteSpace(qrThanhToan))
+            {
+                <div class="qr-box">
+                    <img src="@qrThanhToan" alt="QR thanh toán hóa đơn" />
+                    <div class="qr-info">
+                        <p><strong>Ngân hàng:</strong> @caiDat.TenNganHang (@caiDat.MaNganHang)</p>
+                        <p><strong>Số tài khoản:</strong> @caiDat.SoTaiKhoan</p>
+                        <p><strong>Chủ tài khoản:</strong> @caiDat.TenChuTaiKhoan</p>
+                        <p><strong>Số tiền:</strong> @Model.TongTien.ToString("N0") đ</p>
+                        <p><strong>Nội dung chuyển khoản:</strong> @noiDung</p>
+                    </div>
+                </div>
+
+                @if (Model.TrangThai == "ChoXacNhan")
+                {
+                    <div class="payment-note warning">Bạn đã gửi xác nhận thanh toán. Vui lòng chờ Admin kiểm tra và xác nhận.</div>
+                }
+                else
+                {
+                    <form asp-controller="Khachthue" asp-action="GuiXacNhanThanhToanHoaDon" asp-route-id="@Model.Id" method="post" style="margin-top:16px;">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-success" data-confirm="Bạn xác nhận đã chuyển khoản đúng số tiền và nội dung hóa đơn này?" data-confirm-title="Xác nhận đã thanh toán" data-confirm-ok="Xác nhận">
+                            <i class="fa-solid fa-check"></i> Tôi đã thanh toán
+                        </button>
+                    </form>
+                }
+            }
+            else
+            {
+                <div class="payment-note warning">Admin chưa cấu hình tài khoản nhận tiền nên QR thanh toán chưa hiển thị.</div>
+            }
+        </div>
+    }
+
+    @if (Model.ChiSoDienNuoc != null)
+    {
+        <div class="khach-card" style="margin-top: 20px;">
+            <h2 class="khach-section-title">Chỉ số điện nước</h2>
+            <div class="khach-info-list">
+                <div class="khach-info-row"><span>Điện cũ / mới</span><strong>@Model.ChiSoDienNuoc.ChiSoDienCu → @Model.ChiSoDienNuoc.ChiSoDienMoi</strong></div>
+                <div class="khach-info-row"><span>Điện tiêu thụ</span><strong>@Model.ChiSoDienNuoc.DienTieuThu kWh</strong></div>
+                <div class="khach-info-row"><span>Nước cũ / mới</span><strong>@Model.ChiSoDienNuoc.ChiSoNuocCu → @Model.ChiSoDienNuoc.ChiSoNuocMoi</strong></div>
+                <div class="khach-info-row"><span>Nước tiêu thụ</span><strong>@Model.ChiSoDienNuoc.NuocTieuThu m³</strong></div>
+            </div>
+        </div>
+    }
+
+    <div class="khach-card" style="margin-top: 20px;">
+        <h2 class="khach-section-title"><i class="fa-solid fa-clock-rotate-left"></i> Lịch sử thanh toán</h2>
+        @if (Model.LichSuThanhToans != null && Model.LichSuThanhToans.Any())
+        {
+            <div style="overflow-x:auto;">
+                <table class="khach-table">
+                    <thead><tr><th>Ngày thanh toán</th><th>Số tiền</th><th>Phương thức</th><th>Người xác nhận</th><th>Ghi chú</th></tr></thead>
+                    <tbody>
+                        @foreach (var item in Model.LichSuThanhToans.OrderByDescending(x => x.NgayThanhToan))
+                        {
+                            <tr>
+                                <td>@item.NgayThanhToan.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>@item.SoTien.ToString("N0") đ</td>
+                                <td>@(item.PhuongThuc == "TienMat" ? "Tiền mặt" : "Chuyển khoản")</td>
+                                <td>@(item.NguoiXacNhan?.FullName ?? item.NguoiXacNhan?.Email ?? "Admin")</td>
+                                <td>@item.GhiChu</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="payment-note">Chưa có lịch sử thanh toán.</div>
+        }
+    </div>
+</div>

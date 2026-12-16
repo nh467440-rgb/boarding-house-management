@@ -1,0 +1,87 @@
+@model BaiCuoiKy.Models.CaiDatThanhToan
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Cài đặt thanh toán";
+    ViewBag.ActiveSection = "hoadon";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-hoadon.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/payment-upgrade.css" asp-append-version="true" />
+}
+
+<div class="hoadon-page">
+    <div class="hoadon-page-header">
+        <div>
+            <h1 class="hoadon-page-title">Cài đặt tài khoản nhận tiền</h1>
+            <p class="hoadon-page-subtitle">Thông tin này dùng để tạo QR thanh toán tự động theo từng hóa đơn.</p>
+        </div>
+        <a asp-controller="AdminHoaDon" asp-action="Index" class="btn btn-secondary">
+            <i class="fa-solid fa-arrow-left"></i> Quay lại
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success"><i class="fa-solid fa-circle-check"></i> @TempData["Success"]</div>
+    }
+
+    <div class="hoadon-card">
+        <div class="hoadon-card-body">
+            <form asp-action="CaiDatThanhToan" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                <div class="payment-form-grid">
+                    <div class="form-group">
+                        <label asp-for="TenNganHang">Tên ngân hàng</label>
+                        <input asp-for="TenNganHang" class="form-control" placeholder="Ví dụ: Vietcombank" />
+                        <span asp-validation-for="TenNganHang" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="MaNganHang">Mã ngân hàng VietQR</label>
+                        <input asp-for="MaNganHang" class="form-control" placeholder="Ví dụ: VCB, ACB, MB, BIDV" />
+                        <span asp-validation-for="MaNganHang" class="text-danger"></span>
+                        <small class="form-hint">Dùng mã ngân hàng theo VietQR, ví dụ VCB, MB, TCB, ACB, BIDV.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="SoTaiKhoan">Số tài khoản</label>
+                        <input asp-for="SoTaiKhoan" class="form-control" placeholder="Nhập số tài khoản nhận tiền" />
+                        <span asp-validation-for="SoTaiKhoan" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="TenChuTaiKhoan">Tên chủ tài khoản</label>
+                        <input asp-for="TenChuTaiKhoan" class="form-control" placeholder="Ví dụ: TRAN THI HOAI" />
+                        <span asp-validation-for="TenChuTaiKhoan" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top:16px;">
+                    <label asp-for="GhiChu">Ghi chú</label>
+                    <textarea asp-for="GhiChu" class="form-control" rows="3" placeholder="Ghi chú nội bộ nếu có"></textarea>
+                </div>
+
+                <div class="payment-note" style="margin-top:16px;">
+                    QR sẽ tự có số tiền bằng <strong>Tổng tiền hóa đơn</strong> và nội dung chuyển khoản dạng <strong>HD + mã hóa đơn + phòng + tháng/năm</strong>.
+                </div>
+
+                <div class="form-actions" style="margin-top:20px;">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa-solid fa-floppy-disk"></i> Lưu cài đặt
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary"><i class="fa-solid fa-arrow-left"></i> Hủy</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

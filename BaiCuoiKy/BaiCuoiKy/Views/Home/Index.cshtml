@@ -1,0 +1,306 @@
+@using BaiCuoiKy.Models
+@model IEnumerable<BaiCuoiKy.Models.Tro>
+
+@{
+    ViewData["Title"] = "Trang Chủ - House88";
+}
+
+
+@functions {
+    private string RoomImageUrl(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url))
+        {
+            return Url.Content("~/images/Tro.png");
+        }
+
+        url = url.Trim().Replace("\\", "/");
+
+        if (url.StartsWith("wwwroot/", StringComparison.OrdinalIgnoreCase))
+        {
+            url = url.Substring("wwwroot/".Length);
+        }
+
+        if (url.StartsWith("http", StringComparison.OrdinalIgnoreCase) || url.StartsWith("/"))
+        {
+            return url;
+        }
+
+        if (url.StartsWith("images/", StringComparison.OrdinalIgnoreCase))
+        {
+            return Url.Content("~/" + url);
+        }
+
+        return Url.Content("~/images/" + url.TrimStart('/'));
+    }
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/House88.css" asp-append-version="true" />
+}
+
+<div class="home-page">
+
+    <!-- HERO -->
+    <section class="home-hero">
+        <div class="home-hero__decor home-hero__decor--one"></div>
+        <div class="home-hero__decor home-hero__decor--two"></div>
+
+        <div class="container home-hero__inner">
+            <div class="home-hero__content">
+                <div class="home-badge">
+                    <span></span>
+                    Nền tảng tìm kiếm phòng trọ hiện đại
+                </div>
+
+                <h1 class="home-hero__title">
+                    Tìm phòng trọ phù hợp với nhu cầu của bạn
+                </h1>
+
+                <p class="home-hero__desc">
+                    House88 giúp bạn tìm kiếm phòng trọ nhanh chóng, an toàn, minh bạch và dễ dàng theo khu vực, loại phòng và mức giá.
+                </p>
+
+                <div class="home-hero__stats">
+                    <div class="home-stat">
+                        <strong>98%</strong>
+                        <span>Khách hàng hài lòng</span>
+                    </div>
+                    <div class="home-stat">
+                        <strong>24/7</strong>
+                        <span>Hỗ trợ người thuê</span>
+                    </div>
+                    <div class="home-stat">
+                        <strong>100%</strong>
+                        <span>Thông tin rõ ràng</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="home-search-card">
+                <div class="home-search-card__header">
+                    <h2>Tìm phòng ngay</h2>
+                    <p>Lọc nhanh phòng trọ theo nhu cầu của bạn</p>
+                </div>
+
+                <form asp-controller="Home" asp-action="Search" method="get" class="home-search-form">
+
+                    <div class="form-group">
+                        <label>Khu vực</label>
+                        <div class="form-control-icon">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <select name="khuvuc">
+                                <option value="">Tất cả khu vực</option>
+                                @if (ViewBag.KhuVucs != null)
+                                {
+                                    foreach (var k in ViewBag.KhuVucs)
+                                    {
+                                        <option value="@k">@k</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Loại hình</label>
+                        <div class="form-control-icon">
+                            <i class="fas fa-home"></i>
+                            <select name="categoryId">
+                                <option value="">Tất cả loại hình</option>
+                                @if (ViewBag.Categories != null)
+                                {
+                                    foreach (var c in ViewBag.Categories)
+                                    {
+                                        <option value="@c.Id">@c.TenDanhMuc</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Mức giá</label>
+                        <div class="form-control-icon">
+                            <i class="fas fa-coins"></i>
+                            <select name="gia">
+                                <option value="">Tất cả mức giá</option>
+                                <option value="0-1000000">Dưới 1 triệu</option>
+                                <option value="1000000-2000000">1 - 2 triệu</option>
+                                <option value="2000000-4000000">2 - 4 triệu</option>
+                                <option value="4000000-max">Trên 4 triệu</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Từ khóa</label>
+                        <div class="form-control-icon">
+                            <i class="fas fa-search"></i>
+                            <input type="text" name="tukhoa" placeholder="Nhập tên đường, phường, khu vực..." />
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary-full">
+                        <i class="fas fa-search"></i>
+                        Tìm kiếm phòng
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- ROOMS -->
+    <section class="rooms-section">
+        <div class="container">
+            <div class="section-heading">
+                <div class="section-label">
+                    <span></span>
+                    Dành cho bạn
+                </div>
+                <h2>Phòng trọ nổi bật</h2>
+                <p>Danh sách phòng trọ được cập nhật mới, đầy đủ thông tin và dễ dàng đặt lịch xem phòng.</p>
+            </div>
+
+            <div class="room-grid">
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        var img = RoomImageUrl(item.AnhPhongs?.FirstOrDefault(a => a.IsMain)?.Url
+                            ?? item.AnhPhongs?.FirstOrDefault()?.Url);
+
+                        <a href="@Url.Action("Details", "Tro", new { id = item.Id })" class="room-card">
+                            <div class="room-card__image">
+                                <img src="@img" alt="@item.TieuDe" loading="lazy" />
+
+                            </div>
+
+                            <div class="room-card__body">
+                                <div class="room-card__price">
+                                    @String.Format("{0:N0}", item.Gia)
+                                    <span>VNĐ/tháng</span>
+                                </div>
+
+                                <h3>@item.TieuDe</h3>
+
+                            </div>
+
+                            <div class="room-card__footer">
+                                <span>Xem chi tiết</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </div>
+                        </a>
+                    }
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <div class="empty-state__icon">
+                            <i class="fas fa-house-circle-xmark"></i>
+                        </div>
+                        <h3>Chưa có phòng nào</h3>
+                        <p>Hiện tại hệ thống chưa có phòng trọ được đăng tải.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+
+    <!-- PROCESS -->
+    <section class="process-section">
+        <div class="container">
+            <div class="section-heading">
+                <div class="section-label">
+                    <span></span>
+                    Quy trình
+                </div>
+                <h2>Thuê phòng dễ dàng</h2>
+                <p>Chỉ với 4 bước đơn giản, người thuê có thể tìm và đặt phòng nhanh chóng.</p>
+            </div>
+
+            <div class="process-grid">
+                <div class="process-card">
+                    <div class="process-card__number">01</div>
+                    <div class="process-card__icon">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <h3>Tìm kiếm</h3>
+                    <p>Lọc phòng theo khu vực, loại hình, mức giá và từ khóa mong muốn.</p>
+                </div>
+
+                <div class="process-card">
+                    <div class="process-card__number">02</div>
+                    <div class="process-card__icon">
+                        <i class="far fa-comment-dots"></i>
+                    </div>
+                    <h3>Liên hệ</h3>
+                    <p>Xem thông tin chi tiết, liên hệ chủ phòng và đặt lịch xem phòng.</p>
+                </div>
+
+                <div class="process-card">
+                    <div class="process-card__number">03</div>
+                    <div class="process-card__icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3>Xác nhận</h3>
+                    <p>Kiểm tra thông tin phòng, giá thuê, tiện ích và điều kiện thuê.</p>
+                </div>
+
+                <div class="process-card">
+                    <div class="process-card__number">04</div>
+                    <div class="process-card__icon">
+                        <i class="fas fa-key"></i>
+                    </div>
+                    <h3>Nhận phòng</h3>
+                    <p>Hoàn tất đặt phòng, thanh toán cọc và nhận phòng theo lịch hẹn.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- WHY -->
+    <section class="why-section">
+        <div class="container">
+            <div class="section-heading">
+                <div class="section-label">
+                    <span></span>
+                    House88
+                </div>
+                <h2>Vì sao chọn House88?</h2>
+                <p>Nền tảng hỗ trợ người thuê tìm phòng nhanh, rõ ràng và thuận tiện.</p>
+            </div>
+
+            <div class="why-grid">
+                <div class="why-card">
+                    <div class="why-card__icon why-card__icon--success">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h3>Thông tin rõ ràng</h3>
+                    <p>Phòng trọ được hiển thị đầy đủ giá, địa chỉ và hình ảnh.</p>
+                </div>
+
+                <div class="why-card">
+                    <div class="why-card__icon why-card__icon--primary">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <h3>Tìm kiếm nhanh</h3>
+                    <p>Bộ lọc giúp người thuê dễ dàng tìm phòng phù hợp.</p>
+                </div>
+
+                <div class="why-card">
+                    <div class="why-card__icon why-card__icon--warning">
+                        <i class="fas fa-headset"></i>
+                    </div>
+                    <h3>Hỗ trợ tiện lợi</h3>
+                    <p>Giao diện dễ dùng, phù hợp với cả người thuê và quản trị viên.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+@section Scripts {
+    <script src="~/js/Index.js" asp-append-version="true"></script>
+}

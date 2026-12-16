@@ -1,0 +1,53 @@
+﻿@model BaiCuoiKy.Models.HopDong
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Hợp đồng của tôi";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/khachthue-portal.css" asp-append-version="true" />
+}
+
+<div class="khach-page">
+    <div class="khach-header">
+        <div>
+            <h1 class="khach-title">Hợp đồng của tôi</h1>
+            <p class="khach-subtitle">Thông tin hợp đồng thuê phòng đang liên kết với tài khoản của bạn.</p>
+        </div>
+    </div>
+
+    @if (Model == null)
+    {
+        <div class="khach-card khach-empty">
+            <i class="fa-solid fa-file-circle-xmark"></i>
+            <h3>Chưa có hợp đồng</h3>
+            <p>Admin chưa tạo hợp đồng cho tài khoản này.</p>
+        </div>
+    }
+    else
+    {
+        <div class="khach-card">
+            <h2 class="khach-section-title">Hợp đồng @Model.SoHopDong</h2>
+
+            <div class="khach-info-list">
+                <div class="khach-info-row"><span>Phòng thuê</span><strong>@(Model.Tro?.MaPhong) - @(Model.Tro?.TieuDe)</strong></div>
+                <div class="khach-info-row"><span>Khách thuê</span><strong>@(Model.KhachThue?.HoTen ?? "Chưa có thông tin")</strong></div>
+                <div class="khach-info-row"><span>Ngày bắt đầu</span><strong>@Model.NgayBatDau.ToString("dd/MM/yyyy")</strong></div>
+                <div class="khach-info-row"><span>Ngày kết thúc</span><strong>@(Model.NgayKetThuc?.ToString("dd/MM/yyyy") ?? "Không xác định")</strong></div>
+                <div class="khach-info-row"><span>Giá thuê hằng tháng</span><strong>@Model.GiaThueHangThang.ToString("N0") đ</strong></div>
+                <div class="khach-info-row"><span>Tiền cọc yêu cầu</span><strong>@Model.TienCoc.ToString("N0") đ</strong></div>
+                <div class="khach-info-row"><span>Tiền cọc đã thu</span><strong>@Model.TienCocDaThu.ToString("N0") đ</strong></div>
+                <div class="khach-info-row"><span>Trạng thái cọc</span><strong>@Model.TrangThaiCoc</strong></div>
+                <div class="khach-info-row"><span>Trạng thái hợp đồng</span><strong>@Model.TrangThai</strong></div>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(Model.DieuKhoan))
+            {
+                <div style="margin-top: 18px;">
+                    <h2 class="khach-section-title">Điều khoản</h2>
+                    <p style="line-height: 1.7; color: #374151; white-space: pre-line;">@Model.DieuKhoan</p>
+                </div>
+            }
+        </div>
+    }
+</div>

@@ -1,0 +1,90 @@
+@model BaiCuoiKy.Models.ThongTinNhaTro
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Thông tin nhà trọ";
+    ViewBag.ActiveSection = "settings";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-thongtin-nhatro.css" asp-append-version="true" />
+}
+
+<div class="setting-form-page">
+    <div class="setting-header">
+        <div>
+            <h1>Thông tin nhà trọ</h1>
+            <p>Thông tin này sẽ được hiển thị trên hóa đơn in và các trang cài đặt hệ thống.</p>
+        </div>
+        <a asp-controller="Admin" asp-action="Dashboard" asp-route-section="settings" class="btn-back">
+            <i class="fa-solid fa-arrow-left"></i> Quay lại cài đặt
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            <i class="fa-solid fa-circle-check"></i>
+            @TempData["Success"]
+        </div>
+    }
+
+    <form asp-action="ThongTinNhaTro" asp-controller="Admin" method="post" class="setting-card h88-form-card">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="DangSuDung" />
+        <input type="hidden" asp-for="NgayCapNhat" />
+
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="form-grid">
+            <div class="form-group">
+                <label asp-for="TenNhaTro">Tên nhà trọ</label>
+                <input asp-for="TenNhaTro" placeholder="Ví dụ: Nhà trọ House88" />
+                <span asp-validation-for="TenNhaTro" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="TenChuTro">Tên chủ trọ</label>
+                <input asp-for="TenChuTro" placeholder="Nhập tên chủ trọ" />
+                <span asp-validation-for="TenChuTro" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="SoDienThoai">Số điện thoại</label>
+                <input asp-for="SoDienThoai" placeholder="Ví dụ: 0901234567" />
+                <span asp-validation-for="SoDienThoai" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Email">Email</label>
+                <input asp-for="Email" placeholder="Ví dụ: house88@gmail.com" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <div class="form-group full">
+                <label asp-for="DiaChi">Địa chỉ nhà trọ</label>
+                <input asp-for="DiaChi" placeholder="Nhập địa chỉ đầy đủ" />
+                <span asp-validation-for="DiaChi" class="text-danger"></span>
+            </div>
+
+            <div class="form-group full">
+                <label asp-for="GhiChuHoaDon">Ghi chú hiển thị trên hóa đơn</label>
+                <textarea asp-for="GhiChuHoaDon" rows="4" placeholder="Ví dụ: Vui lòng thanh toán đúng hạn. Cảm ơn quý khách."></textarea>
+                <span asp-validation-for="GhiChuHoaDon" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-save">
+                <i class="fa-solid fa-floppy-disk"></i>
+                Lưu thông tin
+            </button>
+        </div>
+    </form>
+</div>
+
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

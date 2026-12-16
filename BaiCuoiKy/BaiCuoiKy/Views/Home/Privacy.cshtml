@@ -1,0 +1,151 @@
+@using Microsoft.EntityFrameworkCore
+@inject BaiCuoiKy.Models.AppDbContext Db
+@{
+    var thongTin = await Db.ThongTinNhaTros.AsNoTracking().FirstOrDefaultAsync(t => t.DangSuDung);
+    var tenNhaTro = thongTin?.TenNhaTro ?? "House88";
+    var tenChuTro = thongTin?.TenChuTro ?? "Chủ nhà trọ";
+    var soDienThoai = thongTin?.SoDienThoai ?? "";
+    var email = thongTin?.Email ?? "";
+    var diaChi = thongTin?.DiaChi ?? "";
+    ViewData["Title"] = "Quy định sử dụng - " + tenNhaTro;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Privacy.css" asp-append-version="true" />
+}
+
+<div class="privacy-page">
+    <section class="privacy-hero">
+        <div class="privacy-hero__decor privacy-hero__decor--one"></div>
+        <div class="privacy-hero__decor privacy-hero__decor--two"></div>
+        <div class="container privacy-hero__inner">
+            <div class="privacy-badge"><span></span> Quy định thuê phòng</div>
+            <h1>Chính sách & quy định sử dụng</h1>
+            <p>
+                Trang này mô tả cách @tenNhaTro tiếp nhận yêu cầu thuê phòng, xử lý tiền cọc,
+                quản lý hợp đồng, hóa đơn và bảo vệ thông tin khách thuê trong hệ thống.
+            </p>
+        </div>
+    </section>
+
+    <section class="privacy-content">
+        <div class="container">
+            <div class="privacy-layout">
+                <aside class="privacy-sidebar">
+                    <div class="privacy-sidebar__card">
+                        <h3>Nội dung chính</h3>
+                        <a href="#intro" class="privacy-nav-link"><i class="fas fa-house"></i> Giới thiệu</a>
+                        <a href="#booking" class="privacy-nav-link"><i class="fas fa-qrcode"></i> Yêu cầu thuê & đặt cọc</a>
+                        <a href="#account" class="privacy-nav-link"><i class="fas fa-user-lock"></i> Tài khoản khách thuê</a>
+                        <a href="#invoice" class="privacy-nav-link"><i class="fas fa-file-invoice-dollar"></i> Hợp đồng & hóa đơn</a>
+                        <a href="#data" class="privacy-nav-link"><i class="fas fa-shield-halved"></i> Bảo mật dữ liệu</a>
+                        <a href="#contact" class="privacy-nav-link"><i class="fas fa-phone"></i> Liên hệ</a>
+                    </div>
+
+                    <div class="privacy-help-card">
+                        <div class="privacy-help-card__icon"><i class="fas fa-circle-info"></i></div>
+                        <h4>Thông tin được lấy từ cài đặt</h4>
+                        <p>Tên nhà trọ, chủ trọ, số điện thoại, email và địa chỉ đều dùng dữ liệu Admin đã cấu hình.</p>
+                    </div>
+                </aside>
+
+                <main class="privacy-main">
+                    <div class="privacy-card" id="intro">
+                        <div class="privacy-card__icon privacy-card__icon--primary"><i class="fas fa-house-user"></i></div>
+                        <div class="privacy-card__body">
+                            <h2>Giới thiệu</h2>
+                            <p>
+                                <strong>@tenNhaTro</strong> là hệ thống quản lý phòng trọ trên nền web, hỗ trợ khách xem phòng,
+                                gửi yêu cầu thuê phòng, theo dõi thông tin phòng đang thuê, hợp đồng và hóa đơn.
+                                Admin dùng hệ thống để quản lý phòng, khách thuê, hợp đồng, dịch vụ, chỉ số điện nước và thu tiền.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="privacy-card" id="booking">
+                        <div class="privacy-card__icon privacy-card__icon--info"><i class="fas fa-qrcode"></i></div>
+                        <div class="privacy-card__body">
+                            <h2>1. Quy trình yêu cầu thuê phòng và đặt cọc</h2>
+                            <p>Khi khách chọn thuê phòng, hệ thống sẽ hiển thị thông tin tiền cọc và mã QR chuyển khoản theo cài đặt của Admin.</p>
+                            <ul class="privacy-list">
+                                <li><i class="fas fa-check"></i><span>Khách cần chuyển khoản tiền cọc đúng số tiền và đúng nội dung được hiển thị trên màn hình.</span></li>
+                                <li><i class="fas fa-check"></i><span>Sau khi xác nhận đã chuyển khoản, yêu cầu thuê phòng sẽ chuyển sang trạng thái chờ Admin duyệt.</span></li>
+                                <li><i class="fas fa-check"></i><span>Admin chỉ duyệt khi đã kiểm tra tiền cọc thực tế trong tài khoản ngân hàng.</span></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="privacy-card" id="account">
+                        <div class="privacy-card__icon privacy-card__icon--success"><i class="fas fa-user-lock"></i></div>
+                        <div class="privacy-card__body">
+                            <h2>2. Tài khoản khách thuê</h2>
+                            <p>
+                                Khách có thể tự đăng ký để gửi yêu cầu thuê phòng. Trường hợp khách không quen thao tác,
+                                Admin có thể tạo tài khoản và gắn sẵn thông tin khách thuê, phòng thuê, hợp đồng cho khách.
+                            </p>
+                            <ul class="privacy-list">
+                                <li><i class="fas fa-check"></i><span>Khách thuê cần bảo mật tài khoản và đổi mật khẩu sau khi được cấp tài khoản mặc định.</span></li>
+                                <li><i class="fas fa-check"></i><span>Thông tin cá nhân được dùng để quản lý hợp đồng, hóa đơn và liên hệ khi cần thiết.</span></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="privacy-card" id="invoice">
+                        <div class="privacy-card__icon privacy-card__icon--warning"><i class="fas fa-file-invoice-dollar"></i></div>
+                        <div class="privacy-card__body">
+                            <h2>3. Hợp đồng, hóa đơn và thanh toán</h2>
+                            <p>
+                                Sau khi yêu cầu thuê phòng được duyệt hoặc Admin thêm khách thuê trực tiếp,
+                                hệ thống sẽ ghi nhận thông tin khách thuê, phòng đang thuê, hợp đồng và tiền cọc đã thu.
+                            </p>
+                            <ul class="privacy-list">
+                                <li><i class="fas fa-check"></i><span>Tiền phòng được tính theo kỳ ở thực tế, không mặc định luôn tính từ ngày 01 nếu khách vào giữa tháng.</span></li>
+                                <li><i class="fas fa-check"></i><span>Hóa đơn gồm tiền phòng, điện, nước, dịch vụ và các ghi chú phát sinh nếu có.</span></li>
+                                <li><i class="fas fa-check"></i><span>Khách bấm “Tôi đã thanh toán” để gửi xác nhận; Admin kiểm tra rồi chuyển hóa đơn sang “Đã thanh toán”.</span></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="privacy-card" id="data">
+                        <div class="privacy-card__icon privacy-card__icon--danger"><i class="fas fa-shield-halved"></i></div>
+                        <div class="privacy-card__body">
+                            <h2>4. Bảo mật và sử dụng dữ liệu</h2>
+                            <p>
+                                Hệ thống chỉ sử dụng dữ liệu khách thuê cho mục đích quản lý phòng trọ, xác nhận thuê phòng,
+                                lập hợp đồng, lập hóa đơn, thống kê thu tiền và liên hệ khi cần thiết.
+                            </p>
+                            <ul class="privacy-list">
+                                <li><i class="fas fa-check"></i><span>Không công khai CCCD, số điện thoại, email hoặc thông tin hợp đồng của khách thuê cho người không có quyền.</span></li>
+                                <li><i class="fas fa-check"></i><span>Admin chịu trách nhiệm cập nhật chính xác thông tin nhà trọ, tài khoản thanh toán và dữ liệu hợp đồng.</span></li>
+                                <li><i class="fas fa-check"></i><span>Khách thuê có thể liên hệ chủ trọ để yêu cầu kiểm tra hoặc cập nhật thông tin cá nhân.</span></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="privacy-card" id="contact">
+                        <div class="privacy-card__icon privacy-card__icon--primary"><i class="fas fa-headset"></i></div>
+                        <div class="privacy-card__body">
+                            <h2>5. Thông tin liên hệ</h2>
+                            <p>Nếu cần hỗ trợ về phòng thuê, tiền cọc, hợp đồng hoặc hóa đơn, vui lòng liên hệ thông tin bên dưới.</p>
+                            <ul class="privacy-list">
+                                <li><i class="fas fa-user"></i><span>Chủ trọ: <strong>@tenChuTro</strong></span></li>
+                                @if (!string.IsNullOrWhiteSpace(soDienThoai))
+                                {
+                                    <li><i class="fas fa-phone"></i><span>Số điện thoại: <strong>@soDienThoai</strong></span></li>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(email))
+                                {
+                                    <li><i class="fas fa-envelope"></i><span>Email: <strong>@email</strong></span></li>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(diaChi))
+                                {
+                                    <li><i class="fas fa-location-dot"></i><span>Địa chỉ: <strong>@diaChi</strong></span></li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+    </section>
+</div>

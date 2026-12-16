@@ -1,0 +1,108 @@
+@model BaiCuoiKy.Models.KhachThue
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Phòng đang thuê";
+    var phong = Model?.Tro;
+    var anhChinh = phong?.AnhPhongs?.FirstOrDefault(a => a.IsMain)?.Url
+                  ?? phong?.AnhPhongs?.FirstOrDefault()?.Url;
+}
+
+
+@functions {
+    private string RoomImageUrl(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url))
+        {
+            return Url.Content("~/images/Tro.png");
+        }
+
+        url = url.Trim().Replace("\\", "/");
+
+        if (url.StartsWith("wwwroot/", StringComparison.OrdinalIgnoreCase))
+        {
+            url = url.Substring("wwwroot/".Length);
+        }
+
+        if (url.StartsWith("http", StringComparison.OrdinalIgnoreCase) || url.StartsWith("/"))
+        {
+            return url;
+        }
+
+        if (url.StartsWith("images/", StringComparison.OrdinalIgnoreCase))
+        {
+            return Url.Content("~/" + url);
+        }
+
+        return Url.Content("~/images/" + url.TrimStart('/'));
+    }
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/khachthue-portal.css" asp-append-version="true" />
+}
+
+<div class="khach-page">
+    <div class="khach-header">
+        <div>
+            <h1 class="khach-title">Phòng đang thuê</h1>
+            <p class="khach-subtitle">Thông tin phòng và dịch vụ đang áp dụng cho tài khoản của bạn.</p>
+        </div>
+    </div>
+
+    @if (Model == null || phong == null)
+    {
+        <div class="khach-card khach-empty">
+            <i class="fa-solid fa-door-closed"></i>
+            <h3>Chưa có phòng đang thuê</h3>
+            <p>Tài khoản này chưa được Admin gán vào phòng nào.</p>
+        </div>
+    }
+    else
+    {
+        <div class="khach-two-col">
+            <div class="khach-card">
+                @if (!string.IsNullOrWhiteSpace(anhChinh))
+                {
+                    <img class="khach-room-image" src="@RoomImageUrl(anhChinh)" alt="Ảnh phòng" />
+                }
+
+                <h2 class="khach-section-title">@phong.MaPhong - @phong.TieuDe</h2>
+                <div class="khach-info-list">
+                    <div class="khach-info-row"><span>Danh mục</span><strong>@(phong.Category?.TenDanhMuc ?? "Chưa phân loại")</strong></div>
+                    <div class="khach-info-row"><span>Diện tích</span><strong>@phong.DienTich m²</strong></div>
+                    <div class="khach-info-row"><span>Giá thuê</span><strong>@phong.Gia.ToString("N0") đ/tháng</strong></div>
+                    <div class="khach-info-row"><span>Tiền cọc</span><strong>@phong.TienCoc.ToString("N0") đ</strong></div>
+                    <div class="khach-info-row"><span>Ngày vào ở</span><strong>@Model.NgayVaoO.ToString("dd/MM/yyyy")</strong></div>
+                </div>
+            </div>
+
+            <div class="khach-card">
+                <h2 class="khach-section-title">Dịch vụ đang dùng</h2>
+
+                @if (phong.TroDichVus != null && phong.TroDichVus.Any())
+                {
+                    <div class="khach-service-list">
+                        @foreach (var dv in phong.TroDichVus)
+                        {
+                            <div class="khach-service-item">
+                                <i class="fa-solid fa-check"></i>
+                                @(dv.DichVu?.TenDichVu ?? "Dịch vụ")
+                                @if (dv.DichVu != null)
+                                {
+                                    <span> - @dv.DichVu.DonGia.ToString("N0") đ/@dv.DichVu.DonViTinh</span>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="khach-empty">
+                        <i class="fa-solid fa-bolt"></i>
+                        <p>Phòng này chưa gán dịch vụ.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>

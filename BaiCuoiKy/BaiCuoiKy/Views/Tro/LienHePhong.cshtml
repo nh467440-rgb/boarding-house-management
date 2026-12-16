@@ -1,0 +1,71 @@
+@model BaiCuoiKy.Models.ViewModel.YeuCauLienHeViewModel
+@{
+    ViewData["Title"] = "Liên hệ tư vấn phòng - House88";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/booking-flow.css" asp-append-version="true" />
+}
+
+<div class="booking-flow-page">
+    <div class="booking-flow-card small">
+        <div class="booking-flow-header">
+            <div>
+                <span class="booking-flow-eyebrow">Liên hệ thêm</span>
+                <h1>@Model.MaPhong - @Model.TieuDe</h1>
+                <p>Gửi nội dung cần tư vấn, Admin sẽ tiếp nhận trong hệ thống và phản hồi lại bạn.</p>
+            </div>
+            <a asp-controller="Tro" asp-action="Details" asp-route-id="@Model.TroId" class="btn-flow-back">
+                <i class="fa-solid fa-arrow-left"></i> Quay lại
+            </a>
+        </div>
+
+        <form asp-action="LienHePhong" method="post" class="booking-flow-form">
+            @Html.AntiForgeryToken()
+            <input asp-for="TroId" type="hidden" />
+            <input asp-for="MaPhong" type="hidden" />
+            <input asp-for="TieuDe" type="hidden" />
+            <input asp-for="Gia" type="hidden" />
+
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label>Họ tên</label>
+                    <input asp-for="HoTen" class="form-control" />
+                    <span asp-validation-for="HoTen" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input asp-for="Email" class="form-control" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label>Số điện thoại</label>
+                    <input asp-for="SoDienThoai" class="form-control" />
+                    <span asp-validation-for="SoDienThoai" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label>Phòng quan tâm</label>
+                    <input value="@Model.MaPhong - @Model.TieuDe" class="form-control" readonly />
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Nội dung cần tư vấn</label>
+                <textarea asp-for="NoiDung" rows="5" class="form-control"></textarea>
+                <span asp-validation-for="NoiDung" class="text-danger"></span>
+            </div>
+
+            <div class="booking-flow-actions">
+                <button type="submit" class="btn-flow-primary">
+                    <i class="fa-solid fa-comments"></i> Gửi yêu cầu liên hệ
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

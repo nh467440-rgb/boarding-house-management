@@ -1,0 +1,361 @@
+@{
+    Layout = "_AdminLayout";
+    ViewBag.Title = "Quản lý phòng trọ";
+    ViewBag.ActiveSection = "rooms";
+    var rooms = ViewBag.Rooms as List<Tro> ?? new List<Tro>();
+}
+
+@model dynamic
+
+@functions {
+    public string FormatPrice(decimal? price)
+    {
+        return price.HasValue ? price.Value.ToString("N0") : "0";
+    }
+
+    public string FormatDate(DateTime? date)
+    {
+        return date.HasValue ? date.Value.ToString("dd/MM/yyyy") : "Chưa cập nhật";
+    }
+
+    private string RoomImageUrl(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url))
+        {
+            return Url.Content("~/images/Tro.png");
+        }
+
+        url = url.Trim().Replace("\\", "/");
+
+        if (url.StartsWith("wwwroot/", StringComparison.OrdinalIgnoreCase))
+        {
+            url = url.Substring("wwwroot/".Length);
+        }
+
+        if (url.StartsWith("http", StringComparison.OrdinalIgnoreCase) || url.StartsWith("/"))
+        {
+            return url;
+        }
+
+        if (url.StartsWith("images/", StringComparison.OrdinalIgnoreCase))
+        {
+            return Url.Content("~/" + url);
+        }
+
+        return Url.Content("~/images/" + url.TrimStart('/'));
+    }
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Admin-Rooms.css" asp-append-version="true" />
+}
+
+<div class="admin-rooms-page">
+
+    <div class="admin-page-header">
+        <div>
+            <h1 class="admin-page-title">Quản lý phòng trọ</h1>
+            <p class="admin-page-subtitle">Danh sách tất cả phòng trọ trên hệ thống</p>
+        </div>
+
+        <a href="@Url.Action("Create", "Tro")" class="admin-btn admin-btn-primary">
+            <i class="fas fa-plus"></i>
+            <span>Thêm phòng trọ</span>
+        </a>
+    </div>
+
+    <div class="admin-filter-section">
+        <form method="get" action="">
+            <input type="hidden" name="section" value="rooms" />
+
+            <div class="filter-grid">
+                <div class="filter-group filter-search">
+                    <label>Tìm kiếm</label>
+                    <input type="text"
+                           name="searchKeyword"
+                           value="@ViewBag.SearchKeyword"
+                           class="admin-input"
+                           placeholder="Tên phòng, tiêu đề..." />
+                </div>
+
+                <div class="filter-group">
+                    <label>Trạng thái</label>
+                    <select name="status" class="admin-input">
+                        <option value="">-- Tất cả trạng thái --</option>
+                        <option value="0" selected="@(ViewBag.Status?.ToString() == "0")">Đang trống</option>
+                        <option value="1" selected="@(ViewBag.Status?.ToString() == "1")">Đang xử lý</option>
+                        <option value="2" selected="@(ViewBag.Status?.ToString() == "2")">Đã cho thuê</option>
+                        <option value="3" selected="@(ViewBag.Status?.ToString() == "3")">Nháp</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>Danh mục</label>
+                    <select name="categoryId" class="admin-input">
+                        <option value="">-- Tất cả danh mục --</option>
+
+                        @if (ViewBag.Categories != null)
+                        {
+                            foreach (var cat in ViewBag.Categories)
+                            {
+                                <option value="@cat.Id" selected="@(ViewBag.CategoryId?.ToString() == cat.Id.ToString())">
+                                    @cat.TenDanhMuc
+                                </option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>Giá từ</label>
+                    <input type="number"
+                           name="minPrice"
+                           value="@ViewBag.MinPrice"
+                           class="admin-input"
+                           placeholder="Tối thiểu..."
+                           min="0" />
+                </div>
+
+                <div class="filter-group">
+                    <label>Đến giá</label>
+                    <input type="number"
+                           name="maxPrice"
+                           value="@ViewBag.MaxPrice"
+                           class="admin-input"
+                           placeholder="Tối đa..."
+                           min="0" />
+                </div>
+
+                <div class="filter-group admin-filter-actions">
+                    <button type="submit" class="admin-btn admin-btn-primary">
+                        <i class="fas fa-search"></i>
+                        Lọc
+                    </button>
+
+                    <a href="?section=rooms" class="admin-btn admin-btn-outline">
+                        <i class="fas fa-sync"></i>
+                        Khôi phục
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="admin-card">
+        <div class="admin-card-header">
+            <div class="admin-card-title-group">
+                <div class="admin-card-icon admin-card-icon-primary">
+                    <i class="fas fa-building"></i>
+                </div>
+
+                <div>
+                    <h3>Danh sách phòng trọ</h3>
+                    <p>Quản lý thông tin, trạng thái và thao tác với từng phòng</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-card-body">
+            <div class="admin-table-wrapper">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th class="col-id">ID</th>
+                            <th class="col-room">Tên phòng / Tiêu đề</th>
+                            <th class="col-price">Giá</th>
+                            <th class="col-owner">Chủ trọ</th>
+                            <th class="col-status">Trạng thái</th>
+                            <th class="col-date">Ngày đăng</th>
+                            <th class="col-actions text-center">Thao tác</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @if (rooms != null && rooms.Any())
+                        {
+                            foreach (var tro in rooms)
+                            {
+                                <tr>
+                                    <td class="col-id">
+                                        <strong>#@tro.Id</strong>
+                                    </td>
+
+                                    <td class="col-room">
+                                        <div class="admin-room-cell">
+                                            @if (tro.AnhPhongs != null && tro.AnhPhongs.Any())
+                                            {
+                                                <img src="@RoomImageUrl(tro.AnhPhongs.FirstOrDefault(a => a.IsMain)?.Url ?? tro.AnhPhongs.First().Url)"
+                                                     alt="@tro.TieuDe"
+                                                     class="admin-room-thumbnail" />
+                                            }
+                                            else
+                                            {
+                                                <div class="admin-room-thumbnail-placeholder">
+                                                    <i class="fas fa-image"></i>
+                                                </div>
+                                            }
+
+                                            <div class="admin-room-info">
+                                                <strong class="admin-room-name">@tro.TieuDe</strong>
+                                                <span class="admin-sub-text">Mã phòng: #@tro.Id</span>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <td class="col-price">
+                                        <span class="admin-price">@FormatPrice(tro.Gia) VNĐ/tháng</span>
+                                    </td>
+
+                                    <td class="col-owner">
+                                        <div class="admin-owner-info">
+                                            <i class="fas fa-user-circle"></i>
+                                            <span>@(tro.User?.FullName ?? tro.User?.UserName ?? "Không xác định")</span>
+                                        </div>
+                                    </td>
+
+                                    <td class="col-status">
+                                        @if (tro.TrangThai == TrangThaiPhong.DangTrong)
+                                        {
+                                            <span class="admin-badge admin-badge-success">
+                                                <i class="fas fa-circle"></i>
+                                                Đang trống
+                                            </span>
+                                        }
+                                        else if (tro.TrangThai == TrangThaiPhong.DangXuLy)
+                                        {
+                                            <span class="admin-badge admin-badge-warning">
+                                                <i class="fas fa-circle"></i>
+                                                Đang xử lý
+                                            </span>
+                                        }
+                                        else if (tro.TrangThai == TrangThaiPhong.DaChoThue)
+                                        {
+                                            <span class="admin-badge admin-badge-primary">
+                                                <i class="fas fa-circle"></i>
+                                                Đã cho thuê
+                                            </span>
+                                        }
+                                        else if (tro.TrangThai == TrangThaiPhong.Nhap)
+                                        {
+                                            <span class="admin-badge admin-badge-muted">
+                                                <i class="fas fa-circle"></i>
+                                                Nháp
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td class="col-date">
+                                        <span class="admin-date">@FormatDate(tro.NgayDang)</span>
+                                    </td>
+
+                                    <td class="col-actions text-center">
+                                        <div class="admin-actions-box">
+
+                                            <div class="admin-main-actions">
+                                                <a href="@Url.Action("RoomDetail", "Admin", new { id = tro.Id })"
+                                                   class="admin-action-btn admin-action-view"
+                                                   title="Xem chi tiết">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+
+                                                <a href="@Url.Action("Edit", "Tro", new { id = tro.Id })"
+                                                   class="admin-action-btn admin-action-edit"
+                                                   title="Sửa">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+
+                                                <button type="button"
+                                                        class="admin-action-btn admin-action-delete"
+                                                        onclick="confirmDelete(@tro.Id, '@tro.TieuDe')"
+                                                        title="Xóa">
+                                                    <i class="fas fa-trash-alt"></i>
+                                                </button>
+                                            </div>
+
+                                            <div class="admin-status-actions">
+                                                <form method="post" action="@Url.Action("ChangeRoomStatus", "Admin")">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@tro.Id" />
+                                                    <input type="hidden" name="status" value="0" />
+                                                    <button type="submit" class="status-btn status-empty">
+                                                        Trống
+                                                    </button>
+                                                </form>
+
+                                                <form method="post" action="@Url.Action("ChangeRoomStatus", "Admin")">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@tro.Id" />
+                                                    <input type="hidden" name="status" value="1" />
+                                                    <button type="submit" class="status-btn status-processing">
+                                                        Xử lý
+                                                    </button>
+                                                </form>
+
+                                                <form method="post" action="@Url.Action("ChangeRoomStatus", "Admin")">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@tro.Id" />
+                                                    <input type="hidden" name="status" value="2" />
+                                                    <button type="submit" class="status-btn status-rented">
+                                                        Đã thuê
+                                                    </button>
+                                                </form>
+
+                                                <form method="post" action="@Url.Action("ChangeRoomStatus", "Admin")">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@tro.Id" />
+                                                    <input type="hidden" name="status" value="3" />
+                                                    <button type="submit" class="status-btn status-draft">
+                                                        Nháp
+                                                    </button>
+                                                </form>
+                                            </div>
+
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="7" class="admin-empty-state">
+                                    <i class="fas fa-building"></i>
+                                    <p>Chưa có phòng trọ nào</p>
+
+                                    <a href="@Url.Action("Create", "Tro")" class="admin-btn admin-btn-outline">
+                                        Thêm phòng trọ đầu tiên
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <form id="deleteForm" method="post" action="@Url.Action("Delete", "Tro")" style="display: none;">
+        <input type="hidden" name="id" id="deleteRoomId" />
+        @Html.AntiForgeryToken()
+    </form>
+
+</div>
+
+@section Scripts {
+    <script src="~/js/Admin-Rooms.js"></script>
+
+    <script>
+        function confirmDelete(id, title) {
+            House88Confirm.show({
+                title: 'Ngừng sử dụng phòng',
+                message: `Bạn có chắc muốn ngừng sử dụng phòng "${title}" không? Phòng sẽ được ẩn thay vì xóa thật để giữ lịch sử hợp đồng và hóa đơn.`,
+                okText: 'Ngừng sử dụng',
+                type: 'danger'
+            }).then(function (ok) {
+                if (!ok) return;
+                document.getElementById('deleteRoomId').value = id;
+                document.getElementById('deleteForm').submit();
+            });
+        }
+    </script>
+}

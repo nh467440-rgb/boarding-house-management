@@ -1,0 +1,151 @@
+@{
+    var adminName = ViewBag.UserName ?? User.Identity?.Name ?? "Quản trị viên";
+}
+
+<!-- Nút tròn nổi kích hoạt AI Chat -->
+<button id="aiChatBubbleBtn" class="ai-floating-btn" type="button" title="Trợ lý AI Phân Tích Dữ Liệu House88">
+    <img src="~/images/ai.jpg" alt="AI Chat" class="ai-avatar-icon" />
+    <span class="ai-online-badge"></span>
+</button>
+
+<!-- Khung chat popup thu nhỏ -->
+<div id="aiChatWidgetWindow" class="ai-widget-window">
+    <div class="ai-widget-header">
+        <div class="ai-header-info">
+            <img src="~/images/ai.jpg" alt="AI" class="ai-header-thumb" />
+            <div>
+                <strong>Trợ Lý AI Phân Tích House88</strong>
+                <small>Truy vấn PostgreSQL & Báo cáo quản trị</small>
+            </div>
+        </div>
+        <button type="button" class="ai-widget-close" id="aiChatCloseBtn">&times;</button>
+    </div>
+
+    <div class="ai-widget-body" id="aiWidgetMessages">
+        <div class="ai-msg bot">
+            Xin chào <strong>@adminName</strong>! Tôi là **Trợ lý AI Phân tích Dữ liệu House88**.
+            <br /><br />
+            Tôi trực tiếp truy vấn dữ liệu từ PostgreSQL để phân tích tình hình kinh doanh, so sánh doanh thu các tháng, đánh giá thứ tự ưu tiên xử lý nợ và hiệu suất phòng.
+        </div>
+    </div>
+
+    <!-- Thanh gợi ý câu hỏi phân tích nhanh -->
+    <div class="ai-quick-suggestions" style="display:flex; gap:6px; padding:6px 12px; background:#f1f5f9; overflow-x:auto; border-top:1px solid #e2e8f0; white-space:nowrap; font-size:12px;">
+        <button type="button" class="ai-chip-btn" data-query="Vì sao doanh thu tháng này thấp hơn tháng trước?" style="background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:3px 10px; cursor:pointer; color:#1e293b;">📈 So sánh doanh thu</button>
+        <button type="button" class="ai-chip-btn" data-query="Khoản nợ nào cần ưu tiên xử lý?" style="background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:3px 10px; cursor:pointer; color:#1e293b;">🔥 Khoản nợ ưu tiên</button>
+        <button type="button" class="ai-chip-btn" data-query="Tình hình kinh doanh nhà trọ hiện tại như thế nào?" style="background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:3px 10px; cursor:pointer; color:#1e293b;">🏢 Tình hình kinh doanh</button>
+        <button type="button" class="ai-chip-btn" data-query="Có phòng nào trống không?" style="background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:3px 10px; cursor:pointer; color:#1e293b;">🏠 Phòng trống</button>
+        <button type="button" class="ai-chip-btn" data-query="Ai đang thuê phòng?" style="background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:3px 10px; cursor:pointer; color:#1e293b;">👥 Khách thuê</button>
+    </div>
+
+    <div class="ai-widget-footer">
+        <input type="text" id="aiWidgetInput" placeholder="Nhập câu hỏi phân tích dữ liệu..." autocomplete="off" />
+        <button type="button" id="aiWidgetSendBtn" title="Gửi câu hỏi">
+            <i class="fa-solid fa-paper-plane"></i>
+        </button>
+    </div>
+</div>
+
+<script>
+    (function () {
+        let aiConversationId = 0;
+
+        document.getElementById('aiChatBubbleBtn')?.addEventListener('click', function () {
+            const widget = document.getElementById('aiChatWidgetWindow');
+            widget.classList.toggle('active');
+            if (widget.classList.contains('active')) {
+                document.getElementById('aiWidgetInput')?.focus();
+            }
+        });
+
+        document.getElementById('aiChatCloseBtn')?.addEventListener('click', function () {
+            document.getElementById('aiChatWidgetWindow')?.classList.remove('active');
+        });
+
+        // Xử lý các nút câu hỏi gợi ý nhanh
+        document.querySelectorAll('.ai-chip-btn').forEach(btn => {
+            btn.addEventListener('click', function () {
+                const query = this.getAttribute('data-query');
+                if (query) {
+                    const input = document.getElementById('aiWidgetInput');
+                    if (input) {
+                        input.value = query;
+                        sendAiMessage();
+                    }
+                }
+            });
+        });
+
+        function formatAiText(text) {
+            if (!text) return '';
+            let escaped = text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+            escaped = escaped.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            escaped = escaped.replace(/\*(.*?)\*/g, '<em>$1</em>');
+            escaped = escaped.replace(/`([^`]+)`/g, '<code style="background:rgba(0,0,0,0.06);padding:2px 4px;border-radius:4px;font-size:12px;">$1</code>');
+            return escaped;
+        }
+
+        async function sendAiMessage() {
+            const input = document.getElementById('aiWidgetInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            appendAiBubble(text, 'user');
+            input.value = '';
+
+            const loadingBubble = appendAiBubble('Đang truy vấn dữ liệu PostgreSQL và phân tích...', 'bot');
+
+            try {
+                const res = await fetch('/api/AiChat/send', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        conversationId: aiConversationId,
+                        message: text
+                    })
+                });
+
+                const textData = await res.text();
+
+                if (!res.ok) {
+                    throw new Error(`(Mã ${res.status}) ${textData}`);
+                }
+
+                const data = JSON.parse(textData);
+                aiConversationId = data.conversationId;
+                loadingBubble.innerHTML = formatAiText(data.reply);
+            } catch (err) {
+                loadingBubble.textContent = 'Lỗi: ' + err.message;
+                loadingBubble.style.color = 'red';
+            } finally {
+                const body = document.getElementById('aiWidgetMessages');
+                body.scrollTop = body.scrollHeight;
+            }
+        }
+
+        function appendAiBubble(text, sender) {
+            const body = document.getElementById('aiWidgetMessages');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `ai-msg ${sender}`;
+            if (sender === 'user') {
+                msgDiv.textContent = text;
+            } else {
+                msgDiv.innerHTML = formatAiText(text);
+            }
+            body.appendChild(msgDiv);
+            body.scrollTop = body.scrollHeight;
+            return msgDiv;
+        }
+
+        document.getElementById('aiWidgetSendBtn')?.addEventListener('click', sendAiMessage);
+        document.getElementById('aiWidgetInput')?.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                sendAiMessage();
+            }
+        });
+    })();
+</script>

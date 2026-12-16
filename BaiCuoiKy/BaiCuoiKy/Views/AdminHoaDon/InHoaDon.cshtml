@@ -1,0 +1,93 @@
+@model BaiCuoiKy.Models.HoaDon
+@using BaiCuoiKy.Models
+@{
+    Layout = null;
+    var khachThue = ViewBag.KhachThue as KhachThue;
+    var caiDat = ViewBag.CaiDatThanhToan as CaiDatThanhToan;
+    var thongTin = ViewBag.ThongTinNhaTro as ThongTinNhaTro;
+    var trangThai = ViewBag.TrangThaiHienThi as string ?? Model.TrangThai;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <title>In hóa đơn #@Model.Id</title>
+    <style>
+        body { font-family: Arial, sans-serif; color:#111827; margin:0; padding:24px; background:#f3f4f6; }
+        .invoice-print { max-width:850px; margin:0 auto; background:white; padding:32px; border-radius:14px; box-shadow:0 10px 30px rgba(15,23,42,.08); }
+        .top { display:flex; justify-content:space-between; gap:20px; border-bottom:2px solid #111827; padding-bottom:18px; margin-bottom:20px; }
+        h1 { margin:0; font-size:28px; }
+        h2 { font-size:18px; margin:22px 0 10px; color:#1f2937; }
+        .muted { color:#6b7280; font-size:14px; }
+        table { width:100%; border-collapse:collapse; margin-top:8px; }
+        th, td { padding:10px 12px; border:1px solid #e5e7eb; text-align:left; font-size:14px; }
+        th { background:#f9fafb; width:32%; }
+        .money td:last-child, .money th:last-child { text-align:right; }
+        .total td, .total th { font-size:18px; font-weight:bold; background:#f3f4f6; }
+        .status { display:inline-block; padding:7px 12px; border-radius:999px; background:#eef2ff; font-weight:bold; }
+        .actions { max-width:850px; margin:0 auto 16px; text-align:right; }
+        button { padding:10px 16px; border:0; border-radius:8px; cursor:pointer; background:#2563eb; color:white; font-weight:bold; }
+        @@media print { body { background:white; padding:0; } .invoice-print { box-shadow:none; border-radius:0; max-width:none; } .actions { display:none; } }
+    </style>
+</head>
+<body>
+    <div class="actions"><button onclick="window.print()">In hóa đơn</button></div>
+
+    <div class="invoice-print">
+        <div class="top">
+            <div>
+                <h1>HÓA ĐƠN TIỀN PHÒNG</h1>
+                <div class="muted">Mã hóa đơn: #@Model.Id - Kỳ @Model.Thang/@Model.Nam</div>
+            </div>
+            <div>
+                <strong>@(thongTin?.TenNhaTro ?? "House88")</strong><br />
+                <span class="muted">@(thongTin?.DiaChi ?? "Hệ thống quản lý phòng trọ")</span><br />
+                <span class="status">@trangThai</span>
+            </div>
+        </div>
+
+        <h2>Thông tin nhà trọ</h2>
+        <table>
+            <tr><th>Tên nhà trọ</th><td>@(thongTin?.TenNhaTro ?? "House88")</td></tr>
+            <tr><th>Chủ trọ</th><td>@(thongTin?.TenChuTro ?? "Chưa cấu hình")</td></tr>
+            <tr><th>Số điện thoại</th><td>@(thongTin?.SoDienThoai ?? "Chưa cấu hình")</td></tr>
+            <tr><th>Email</th><td>@(string.IsNullOrWhiteSpace(thongTin?.Email) ? "Chưa cấu hình" : thongTin.Email)</td></tr>
+            <tr><th>Địa chỉ</th><td>@(thongTin?.DiaChi ?? "Chưa cấu hình")</td></tr>
+            <tr><th>Tài khoản nhận tiền</th><td>@(caiDat == null ? "Chưa cấu hình" : $"{caiDat.TenChuTaiKhoan} - {caiDat.SoTaiKhoan} - {caiDat.TenNganHang}")</td></tr>
+        </table>
+
+        <h2>Thông tin khách thuê</h2>
+        <table>
+            <tr><th>Họ tên</th><td>@(khachThue?.HoTen ?? Model.User?.FullName ?? Model.User?.Email ?? "Chưa có")</td></tr>
+            <tr><th>Số điện thoại</th><td>@(khachThue?.SoDienThoai ?? Model.User?.PhoneNumber ?? "Chưa có")</td></tr>
+            <tr><th>Email</th><td>@(khachThue?.Email ?? Model.User?.Email ?? "Chưa có")</td></tr>
+        </table>
+
+        <h2>Thông tin phòng</h2>
+        <table>
+            <tr><th>Phòng</th><td>@(Model.Tro?.MaPhong) - @(Model.Tro?.TieuDe)</td></tr>
+            <tr><th>Thời gian tính tiền</th><td>@Model.TuNgay.ToString("dd/MM/yyyy") - @Model.DenNgay.ToString("dd/MM/yyyy")</td></tr>
+            <tr><th>Ngày lập</th><td>@Model.NgayLap.ToString("dd/MM/yyyy HH:mm")</td></tr>
+        </table>
+
+        <h2>Chi tiết tiền</h2>
+        <table class="money">
+            <tr><th>Tiền phòng</th><td>@Model.TienPhong.ToString("N0") đ</td></tr>
+            <tr><th>Tiền điện</th><td>@Model.TienDien.ToString("N0") đ</td></tr>
+            <tr><th>Tiền nước</th><td>@Model.TienNuoc.ToString("N0") đ</td></tr>
+            <tr><th>Dịch vụ</th><td>@Model.TienDichVuKhac.ToString("N0") đ</td></tr>
+            <tr class="total"><th>Tổng tiền</th><td>@Model.TongTien.ToString("N0") đ</td></tr>
+        </table>
+
+        <h2>Trạng thái thanh toán</h2>
+        <table>
+            <tr><th>Trạng thái</th><td>@trangThai</td></tr>
+            <tr><th>Ngày thanh toán</th><td>@(Model.NgayThanhToan?.ToString("dd/MM/yyyy HH:mm") ?? "Chưa thanh toán")</td></tr>
+            <tr><th>Ghi chú hóa đơn</th><td>@(string.IsNullOrWhiteSpace(Model.GhiChu) ? "Không có" : Model.GhiChu)</td></tr>
+            <tr><th>Ghi chú nhà trọ</th><td>@(string.IsNullOrWhiteSpace(thongTin?.GhiChuHoaDon) ? "Không có" : thongTin.GhiChuHoaDon)</td></tr>
+        </table>
+    </div>
+
+    <script>window.onload = function () { setTimeout(function(){ window.print(); }, 300); }</script>
+</body>
+</html>

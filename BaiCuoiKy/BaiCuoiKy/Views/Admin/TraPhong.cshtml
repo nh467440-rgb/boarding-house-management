@@ -1,0 +1,191 @@
+﻿@model BaiCuoiKy.Models.ViewModel.TraPhongViewModel
+
+@{
+    ViewData["Title"] = "Trả phòng";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/khachthue-admin.css" asp-append-version="true" />
+}
+
+<div class="tenant-page">
+    <div class="tenant-page-header">
+        <div>
+            <p class="tenant-label">House88 Admin</p>
+            <h1 class="tenant-title">
+                <i class="fa-solid fa-right-from-bracket tenant-title-icon"></i>
+                Trả phòng
+            </h1>
+            <p class="tenant-subtitle">
+                Kiểm tra công nợ, xử lý tiền cọc và kết thúc hợp đồng thuê phòng.
+            </p>
+        </div>
+
+        <a asp-controller="Admin" asp-action="RoomStatus" class="btn tenant-btn-secondary">
+            <i class="fa-solid fa-arrow-left me-2"></i>
+            Quay lại sơ đồ phòng
+        </a>
+    </div>
+
+    <div class="tenant-form-card">
+        <div class="tenant-form-header">
+            <div class="tenant-form-icon warning">
+                <i class="fa-solid fa-file-circle-check"></i>
+            </div>
+            <div>
+                <h2>Xác nhận trả phòng</h2>
+                <p>Khách thuê: <strong>@Model.HoTen</strong> - Phòng <strong>@Model.MaPhong</strong></p>
+            </div>
+        </div>
+
+        <form asp-controller="Admin" asp-action="TraPhong" method="post" id="checkoutForm">
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" asp-for="KhachThueId" />
+            <input type="hidden" asp-for="TroId" />
+            <input type="hidden" asp-for="HopDongId" />
+
+            <input type="hidden" id="TienCocDaThuValue" value="@Model.TienCocDaThu" />
+            <input type="hidden" id="TongNoValue" value="@Model.TongHoaDonChuaThanhToan" />
+
+            <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+            <div class="tenant-section-title">
+                <i class="fa-solid fa-user"></i>
+                <span>Thông tin khách thuê</span>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <label class="tenant-form-label">Họ tên</label>
+                    <input value="@Model.HoTen" class="tenant-form-control" readonly />
+                </div>
+
+                <div class="col-md-6">
+                    <label class="tenant-form-label">Số điện thoại</label>
+                    <input value="@Model.SoDienThoai" class="tenant-form-control" readonly />
+                </div>
+
+                <div class="col-md-6">
+                    <label class="tenant-form-label">Email</label>
+                    <input value="@Model.Email" class="tenant-form-control" readonly />
+                </div>
+
+                <div class="col-md-6">
+                    <label class="tenant-form-label">Phòng</label>
+                    <input value="@Model.MaPhong - @Model.TenPhong" class="tenant-form-control" readonly />
+                </div>
+
+                <div class="col-md-6">
+                    <label class="tenant-form-label">Ngày vào ở</label>
+                    <input value="@Model.NgayVaoO.ToString("dd/MM/yyyy")" class="tenant-form-control" readonly />
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="NgayTraPhong" class="tenant-form-label">Ngày trả phòng</label>
+                    <input asp-for="NgayTraPhong" type="date" class="tenant-form-control" />
+                    <span asp-validation-for="NgayTraPhong" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="tenant-section-title mt-4">
+                <i class="fa-solid fa-wallet"></i>
+                <span>Xử lý tiền cọc và công nợ</span>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <label class="tenant-form-label">Tiền cọc đã thu</label>
+                    <input value="@Model.TienCocDaThu.ToString("N0") đ" class="tenant-form-control" readonly />
+                </div>
+
+                <div class="col-md-6">
+                    <label class="tenant-form-label">Tổng hóa đơn chưa thanh toán</label>
+                    <input value="@Model.TongHoaDonChuaThanhToan.ToString("N0") đ" class="tenant-form-control" readonly />
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="TienKhauTruCoc" class="tenant-form-label">Phí khấu trừ cọc</label>
+                    <input asp-for="TienKhauTruCoc"
+                           type="number"
+                           min="0"
+                           step="1"
+                           class="tenant-form-control"
+                           id="TienKhauTruCoc" />
+                    <span asp-validation-for="TienKhauTruCoc" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="tenant-form-label">Tiền hoàn cọc dự kiến</label>
+                    <input id="TienHoanCocPreview"
+                           value="@Model.TienHoanCoc.ToString("N0") đ"
+                           class="tenant-form-control"
+                           readonly />
+                </div>
+
+                <div class="col-md-6">
+                    <label class="tenant-form-label">Khách còn phải trả thêm</label>
+                    <input id="KhachConPhaiTraPreview"
+                           value="@Model.KhachConPhaiTra.ToString("N0") đ"
+                           class="tenant-form-control"
+                           readonly />
+                </div>
+
+                <div class="col-md-12">
+                    <label asp-for="GhiChuTraPhong" class="tenant-form-label">Ghi chú trả phòng</label>
+                    <textarea asp-for="GhiChuTraPhong"
+                              class="tenant-form-control"
+                              rows="4"
+                              placeholder="Ví dụ: Khấu trừ tiền vệ sinh, hư hỏng tài sản, còn nợ hóa đơn..."></textarea>
+                </div>
+            </div>
+
+            <div class="tenant-form-actions">
+                <button type="submit"
+                        class="btn tenant-btn-primary"
+                        data-confirm="Xác nhận khách này trả phòng? Phòng sẽ chuyển sang trạng thái đang trống." data-confirm-title="Xác nhận trả phòng" data-confirm-ok="Trả phòng" data-confirm-type="danger">
+                    <i class="fa-solid fa-check me-2"></i>
+                    Xác nhận trả phòng
+                </button>
+
+                <a asp-controller="Admin" asp-action="RoomStatus" class="btn tenant-btn-secondary">
+                    <i class="fa-solid fa-xmark me-2"></i>
+                    Hủy
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        const tienCocDaThu = Number(document.getElementById("TienCocDaThuValue").value || 0);
+        const tongNo = Number(document.getElementById("TongNoValue").value || 0);
+        const tienKhauTruInput = document.getElementById("TienKhauTruCoc");
+
+        const tienHoanPreview = document.getElementById("TienHoanCocPreview");
+        const khachConPhaiTraPreview = document.getElementById("KhachConPhaiTraPreview");
+
+        function formatMoney(value) {
+            return new Intl.NumberFormat("vi-VN").format(value) + " đ";
+        }
+
+        function tinhTienCoc() {
+            const khauTru = Number(tienKhauTruInput.value || 0);
+
+            const conLai = tienCocDaThu - tongNo - khauTru;
+
+            const tienHoan = conLai > 0 ? conLai : 0;
+            const khachConTra = conLai < 0 ? Math.abs(conLai) : 0;
+
+            tienHoanPreview.value = formatMoney(tienHoan);
+            khachConPhaiTraPreview.value = formatMoney(khachConTra);
+        }
+
+        tienKhauTruInput.addEventListener("input", tinhTienCoc);
+        tinhTienCoc();
+    </script>
+}

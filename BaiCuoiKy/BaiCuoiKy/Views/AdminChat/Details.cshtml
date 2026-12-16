@@ -1,0 +1,74 @@
+@model BaiCuoiKy.Models.ViewModel.AdminChatDetailViewModel
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Chi tiết chat";
+    ViewBag.ActiveSection = "chat";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-chat.css" asp-append-version="true" />
+}
+
+<div class="admin-chat-page">
+    <div class="admin-chat-header-card">
+        <div>
+            <h1>Chat với @Model.TenKhach</h1>
+            <p>
+                Phòng: <strong>@(Model.MaPhong ?? "Chưa có phòng")</strong>
+                @if (!string.IsNullOrWhiteSpace(Model.Email))
+                {
+                    <span> · Email: @Model.Email</span>
+                }
+            </p>
+        </div>
+
+        <a asp-controller="AdminChat" asp-action="Index" class="admin-chat-back-btn">
+            <i class="fa-solid fa-arrow-left"></i>
+            Quay lại
+        </a>
+    </div>
+
+    <div class="admin-chat-card detail">
+        @if (TempData["Success"] != null)
+        {
+            <div class="admin-chat-alert success">@TempData["Success"]</div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="admin-chat-alert error">@TempData["Error"]</div>
+        }
+
+        <div class="admin-chat-window" id="adminChatWindow">
+            @foreach (var msg in Model.TinNhans)
+            {
+                var isAdmin = msg.NguoiGui == "Admin";
+                <div class="admin-chat-message @(isAdmin ? "admin" : "customer")">
+                    <div class="admin-chat-message-content">
+                        <p>@msg.NoiDung</p>
+                        <span>@(isAdmin ? "Admin" : Model.TenKhach) · @msg.NgayGui.ToString("HH:mm dd/MM/yyyy")</span>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <form class="admin-chat-reply-form" asp-controller="AdminChat" asp-action="Reply" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="userId" value="@Model.UserId" />
+            <textarea name="noiDung" rows="3" maxlength="1000" placeholder="Nhập phản hồi cho khách thuê..." required></textarea>
+            <button type="submit">
+                <i class="fa-solid fa-paper-plane"></i>
+                Gửi phản hồi
+            </button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const box = document.getElementById("adminChatWindow");
+            if (box) box.scrollTop = box.scrollHeight;
+        });
+    </script>
+}

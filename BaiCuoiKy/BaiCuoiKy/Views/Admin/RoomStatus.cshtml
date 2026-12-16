@@ -1,0 +1,304 @@
+﻿@model List<BaiCuoiKy.Models.ViewModel.RoomStatusViewModel>
+@using BaiCuoiKy.Models
+
+@{
+    ViewData["Title"] = "Sơ đồ tình trạng phòng";
+    ViewBag.Title = "Sơ đồ tình trạng phòng";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    var keyword = ViewBag.Keyword as string;
+    int? status = ViewBag.Status as int?;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/room-status.css" asp-append-version="true" />
+}
+
+<div class="room-status-page">
+
+    <div class="room-status-header">
+        <div>
+            <p class="room-status-label">House88 Admin</p>
+            <h1 class="room-status-title">
+                <i class="fa-solid fa-grip room-status-title-icon"></i>
+                Sơ đồ tình trạng phòng
+            </h1>
+            <p class="room-status-subtitle">
+                Theo dõi nhanh phòng trống, phòng đang có khách và phòng đang xử lý.
+            </p>
+        </div>
+
+    </div>
+
+    <div class="admin-layer-tabs room-status-layer-tabs room-hub-actions">
+        <a asp-controller="Admin" asp-action="Dashboard" asp-route-section="rooms" class="active">
+            <i class="fa-solid fa-house"></i>
+            Quản lý phòng
+        </a>
+
+        <a asp-controller="Admin" asp-action="KhachThues">
+            <i class="fa-solid fa-users"></i>
+            Khách thuê
+        </a>
+
+        <a asp-controller="Tro" asp-action="Index">
+            <i class="fa-solid fa-list"></i>
+            Danh sách phòng
+        </a>
+
+        <a asp-controller="AdminHopDong" asp-action="Index">
+            <i class="fa-solid fa-file-contract"></i>
+            Hợp đồng
+        </a>
+
+        <a asp-controller="AdminDichVu" asp-action="Index">
+            <i class="fa-solid fa-bolt"></i>
+            Dịch vụ
+        </a>
+    </div>
+
+    <div class="room-stat-grid">
+        <a asp-controller="Admin"
+           asp-action="RoomStatus"
+           class="room-stat-card">
+            <div class="room-stat-icon primary">
+                <i class="fa-solid fa-building"></i>
+            </div>
+            <div>
+                <span>Tổng số phòng</span>
+                <strong>@ViewBag.TotalRooms</strong>
+            </div>
+        </a>
+
+        <a asp-controller="Admin"
+           asp-action="RoomStatus"
+           asp-route-status="0"
+           class="room-stat-card">
+            <div class="room-stat-icon success">
+                <i class="fa-solid fa-door-open"></i>
+            </div>
+            <div>
+                <span>Phòng trống</span>
+                <strong>@ViewBag.AvailableRooms</strong>
+            </div>
+        </a>
+
+        <a asp-controller="Admin"
+           asp-action="RoomStatus"
+           asp-route-status="2"
+           class="room-stat-card">
+            <div class="room-stat-icon danger">
+                <i class="fa-solid fa-user-check"></i>
+            </div>
+            <div>
+                <span>Đang có khách</span>
+                <strong>@ViewBag.OccupiedRooms</strong>
+            </div>
+        </a>
+
+        <a asp-controller="Admin"
+           asp-action="RoomStatus"
+           asp-route-status="1"
+           class="room-stat-card">
+            <div class="room-stat-icon warning">
+                <i class="fa-solid fa-clock"></i>
+            </div>
+            <div>
+                <span>Đang xử lý</span>
+                <strong>@ViewBag.ProcessingRooms</strong>
+            </div>
+        </a>
+    </div>
+
+    <div class="room-filter-card">
+        <form asp-controller="Admin" asp-action="RoomStatus" method="get" class="room-filter-form">
+            <div class="room-search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text"
+                       name="keyword"
+                       value="@keyword"
+                       placeholder="Tìm theo mã phòng hoặc tên phòng..." />
+            </div>
+
+            <select name="status" class="room-filter-select">
+                <option value="">Tất cả trạng thái</option>
+                <option value="0" selected="@(status == 0)">Đang trống</option>
+                <option value="1" selected="@(status == 1)">Đang xử lý</option>
+                <option value="2" selected="@(status == 2)">Đã cho thuê</option>
+            </select>
+
+            <button type="submit" class="btn room-btn-primary">
+                <i class="fa-solid fa-filter me-1"></i>
+                Lọc
+            </button>
+
+            <a asp-controller="Admin" asp-action="RoomStatus" class="btn room-btn-secondary">
+                <i class="fa-solid fa-rotate-left me-1"></i>
+                Làm mới
+            </a>
+        </form>
+    </div>
+
+    <div class="room-legend">
+        <div class="legend-item">
+            <span class="legend-dot available"></span>
+            Phòng trống
+        </div>
+
+        <div class="legend-item">
+            <span class="legend-dot occupied"></span>
+            Đang có khách
+        </div>
+
+        <div class="legend-item">
+            <span class="legend-dot processing"></span>
+            Đang xử lý
+        </div>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="room-grid">
+            @foreach (var room in Model)
+            {
+                <div class="room-box @room.CssClass">
+                    <div class="room-box-top">
+                        <div>
+                            <span class="room-code">@room.MaPhong</span>
+                            <h3>@room.TieuDe</h3>
+                        </div>
+
+                        <div class="room-status-dot"></div>
+                    </div>
+
+                    <div class="room-box-body">
+                        <div class="room-info-row">
+                            <i class="fa-solid fa-money-bill-wave"></i>
+                            <span>@String.Format("{0:N0}", room.Gia) VNĐ/tháng</span>
+                        </div>
+
+                        <div class="room-info-row">
+                            <i class="fa-solid fa-ruler-combined"></i>
+                            <span>@room.DienTich m²</span>
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(room.TenDanhMuc))
+                        {
+                            <div class="room-info-row">
+                                <i class="fa-solid fa-tag"></i>
+                                <span>@room.TenDanhMuc</span>
+                            </div>
+                        }
+
+                        @if (room.DangCoKhach)
+                        {
+                            <div class="tenant-mini-card">
+                                <p>Khách đang thuê</p>
+                                <strong>
+                                    <i class="fa-solid fa-user me-1"></i>
+                                    @room.TenKhachThue
+                                </strong>
+
+                                @if (!string.IsNullOrWhiteSpace(room.SoDienThoai))
+                                {
+                                    <span>
+                                        <i class="fa-solid fa-phone me-1"></i>
+                                        @room.SoDienThoai
+                                    </span>
+                                }
+
+                                @if (room.NgayVaoO.HasValue)
+                                {
+                                    <span>
+                                        <i class="fa-solid fa-calendar-days me-1"></i>
+                                        Vào ở: @room.NgayVaoO.Value.ToString("dd/MM/yyyy")
+                                    </span>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="room-empty-note">
+                                <i class="fa-solid fa-circle-info me-1"></i>
+                                Chưa có khách thuê
+                            </div>
+                        }
+                    </div>
+
+                    <div class="room-box-footer">
+                        <span class="room-badge @room.CssClass">
+                            @room.TenTrangThai
+                        </span>
+
+                        <div class="room-card-actions">
+                            <a asp-controller="Admin"
+                               asp-action="RoomDetail"
+                               asp-route-id="@room.TroId"
+                               class="room-icon-btn"
+                               title="Xem chi tiết">
+                                <i class="fa-solid fa-eye"></i>
+                            </a>
+
+                            <a asp-controller="Tro"
+                               asp-action="Edit"
+                               asp-route-id="@room.TroId"
+                               class="room-icon-btn edit"
+                               title="Sửa phòng">
+                                <i class="fa-solid fa-pen"></i>
+                            </a>
+
+                            @if (room.KhachThueId.HasValue)
+                            {
+                                <a asp-controller="Admin"
+                                   asp-action="EditKhachThue"
+                                   asp-route-id="@room.KhachThueId"
+                                   class="room-icon-btn tenant"
+                                   title="Sửa khách thuê">
+                                    <i class="fa-solid fa-user-pen"></i>
+                                </a>
+
+                                <a asp-controller="AdminHoaDon"
+                                   asp-action="CreateFromRoom"
+                                   asp-route-troId="@room.TroId"
+                                   class="room-icon-btn invoice"
+                                   title="Tạo hóa đơn">
+                                    <i class="fa-solid fa-file-invoice-dollar"></i>
+                                </a>
+
+                                <a asp-controller="Admin"
+                                   asp-action="TraPhong"
+                                   asp-route-id="@room.KhachThueId"
+                                   class="room-icon-btn checkout"
+                                   title="Trả phòng">
+                                    <i class="fa-solid fa-right-from-bracket"></i>
+                                </a>
+                            }
+                            else
+                            {
+                                <a asp-controller="Admin"
+                                   asp-action="CreateKhachThue"
+                                   class="room-icon-btn tenant"
+                                   title="Thêm khách thuê">
+                                    <i class="fa-solid fa-user-plus"></i>
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="room-empty-state">
+            <i class="fa-solid fa-house-circle-exclamation"></i>
+            <h3>Chưa có phòng nào</h3>
+            <p>Hãy thêm phòng trọ đầu tiên vào hệ thống để bắt đầu quản lý.</p>
+
+            <a asp-controller="Tro" asp-action="Create" class="btn room-btn-primary">
+                <i class="fa-solid fa-plus me-1"></i>
+                Thêm phòng
+            </a>
+        </div>
+    }
+</div>

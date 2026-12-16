@@ -1,0 +1,122 @@
+﻿@model IEnumerable<BaiCuoiKy.Models.Notification>
+
+@{
+    ViewData["Title"] = "Trung tâm thông báo";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Notification.css" asp-append-version="true" />
+}
+
+<div class="notification-page">
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-md-10">
+
+                <!-- Header -->
+                <div class="notification-header">
+                    <div class="notification-header-icon">
+                        <i class="fas fa-bell"></i>
+                    </div>
+
+                    <div>
+                        <p class="notification-label">Cập nhật mới nhất</p>
+                        <h2 class="notification-title">Trung tâm thông báo</h2>
+                        <p class="notification-subtitle">
+                            Theo dõi các tương tác và cập nhật liên quan đến phòng trọ của bạn
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Notification Card -->
+                <div class="notification-card">
+                    @if (Model != null && Model.Any())
+                    {
+                        <div class="notification-card-header">
+                            <div>
+                                <h5>Danh sách thông báo</h5>
+                                <p>Thông báo mới nhất sẽ được hiển thị ở trên cùng</p>
+                            </div>
+
+                            <span class="notification-count">
+                                <i class="fas fa-envelope me-1"></i>
+                                @Model.Count() thông báo
+                            </span>
+                        </div>
+
+                        <div class="notification-list">
+                            @foreach (var item in Model.OrderByDescending(n => n.CreatedAt))
+                            {
+                                var readClass = item.IsRead ? "is-read" : "is-unread";
+                                var iconClass = item.IsRead ? "icon-read" : "icon-unread";
+
+                                <div class="notification-wrapper @readClass">
+                                    <a href="@Url.Action("Read", "Notification", new { id = item.Id })"
+                                       class="notification-item">
+
+                                        <div class="notification-icon @iconClass">
+                                            <i class="fas fa-comment-dots"></i>
+                                        </div>
+
+                                        <div class="notification-content">
+                                            <div class="notification-message-row">
+                                                <h6 class="notification-message">
+                                                    @item.Message
+                                                </h6>
+
+                                                @if (!item.IsRead)
+                                                {
+                                                    <span class="notification-new-badge">
+                                                        Mới
+                                                    </span>
+                                                }
+                                            </div>
+
+                                            <div class="notification-time">
+                                                <i class="far fa-clock me-1"></i>
+                                                @item.CreatedAt.ToString("dd/MM/yyyy • HH:mm")
+                                            </div>
+                                        </div>
+                                    </a>
+
+                                    <form asp-action="Delete"
+                                          asp-route-id="@item.Id"
+                                          method="post"
+                                          class="notification-delete-form">
+                                        <button type="submit"
+                                                class="notification-delete-btn"
+                                                title="Xóa thông báo"
+                                                data-confirm="Bạn có chắc chắn muốn xóa thông báo này?" data-confirm-title="Xóa thông báo" data-confirm-ok="Xóa" data-confirm-type="danger">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="notification-empty">
+                            <div class="notification-empty-icon">
+                                <i class="far fa-bell-slash"></i>
+                            </div>
+
+                            <h5>Chưa có thông báo nào</h5>
+
+                            <p>
+                                Khi có người tương tác, đặt phòng hoặc có cập nhật mới,
+                                thông báo sẽ xuất hiện tại đây.
+                            </p>
+
+                            <a href="/" class="btn-back-home">
+                                <i class="fas fa-home me-2"></i>
+                                Quay lại trang chủ
+                            </a>
+                        </div>
+                    }
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>

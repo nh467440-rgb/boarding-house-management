@@ -1,0 +1,311 @@
+.khach-page {
+    padding: 28px;
+}
+
+.khach-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.khach-title {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 800;
+    color: #111827;
+}
+
+.khach-subtitle {
+    margin: 8px 0 0;
+    color: #6b7280;
+    font-size: 15px;
+}
+
+.khach-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.khach-card {
+    background: #fff;
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
+    border: 1px solid rgba(226, 232, 240, 0.9);
+}
+
+.khach-stat-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eef2ff;
+    color: #4f46e5;
+    margin-bottom: 14px;
+    font-size: 18px;
+}
+
+.khach-stat-label {
+    color: #6b7280;
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+
+.khach-stat-value {
+    color: #111827;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.khach-two-col {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 20px;
+}
+
+.khach-section-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: #111827;
+    margin: 0 0 16px;
+}
+
+.khach-info-list {
+    display: grid;
+    gap: 12px;
+}
+
+.khach-info-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 13px 0;
+    border-bottom: 1px solid #eef2f7;
+}
+
+.khach-info-row:last-child {
+    border-bottom: none;
+}
+
+.khach-info-row span {
+    color: #6b7280;
+}
+
+.khach-info-row strong {
+    color: #111827;
+    text-align: right;
+}
+
+.khach-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.khach-badge-success {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.khach-badge-warning {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.khach-badge-danger {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.khach-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+}
+
+.khach-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: 700;
+    border: 1px solid #e5e7eb;
+    background: #fff;
+    color: #111827;
+}
+
+.khach-btn-primary {
+    background: #4f46e5;
+    color: #fff;
+    border-color: #4f46e5;
+}
+
+.khach-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.khach-table th,
+.khach-table td {
+    padding: 13px 12px;
+    border-bottom: 1px solid #eef2f7;
+    text-align: left;
+    vertical-align: middle;
+}
+
+.khach-table th {
+    color: #6b7280;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.khach-empty {
+    text-align: center;
+    padding: 46px 20px;
+    color: #6b7280;
+}
+
+.khach-empty i {
+    font-size: 42px;
+    color: #cbd5e1;
+    margin-bottom: 14px;
+}
+
+.khach-room-image {
+    width: 100%;
+    height: 260px;
+    object-fit: cover;
+    border-radius: 16px;
+    margin-bottom: 16px;
+    background: #f3f4f6;
+}
+
+.khach-service-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.khach-service-item {
+    background: #f8fafc;
+    border: 1px solid #e5e7eb;
+    border-radius: 999px;
+    padding: 8px 12px;
+    color: #374151;
+    font-weight: 600;
+}
+
+@media (max-width: 1100px) {
+    .khach-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .khach-two-col {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .khach-page {
+        padding: 20px;
+    }
+
+    .khach-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .khach-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+/* ===== KHACH THUE PAYMENT HIGHLIGHT ===== */
+.khach-payment-highlight {
+    margin-bottom: 22px;
+    border-left: 5px solid #2563EB;
+}
+
+.khach-payment-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 22px;
+}
+
+.khach-payment-label {
+    display: inline-flex;
+    padding: 7px 10px;
+    border-radius: 999px;
+    background: #EFF6FF;
+    color: #2563EB;
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.khach-payment-content h2 {
+    margin: 0 0 8px;
+    color: #111827;
+    font-size: 24px;
+    font-weight: 900;
+}
+
+.khach-payment-content p {
+    margin: 0 0 14px;
+    color: #6B7280;
+    line-height: 1.5;
+}
+
+.khach-payment-qr {
+    width: 190px;
+    flex-shrink: 0;
+    padding: 12px;
+    border: 1px solid #E5E7EB;
+    border-radius: 18px;
+    text-align: center;
+    background: #F8FAFC;
+}
+
+.khach-payment-qr img {
+    width: 100%;
+    border-radius: 12px;
+    display: block;
+}
+
+.khach-payment-qr span {
+    display: block;
+    margin-top: 8px;
+    color: #6B7280;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.khach-actions form {
+    display: inline-flex;
+}
+
+@media (max-width: 768px) {
+    .khach-payment-content {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .khach-payment-qr {
+        width: 100%;
+    }
+}

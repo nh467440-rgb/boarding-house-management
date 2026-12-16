@@ -1,0 +1,783 @@
+@model BaiCuoiKy.Models.Ai.SecurityDashboardModel
+@using BaiCuoiKy.Models
+@using BaiCuoiKy.Models.Ai
+@using Microsoft.EntityFrameworkCore
+@using System
+@using System.Data
+@using System.Linq
+@using System.Text.Json
+@using System.Text.RegularExpressions
+@inject AppDbContext Db
+
+@{
+    ViewData["Title"] = "AI bảo mật";
+    ViewBag.Title = "AI bảo mật";
+    ViewBag.ActiveSection = "ai-security";
+    Layout = "_AdminLayout";
+
+    const string SpecialAdminEmail = "admin@gmail.com";
+    var emailRegex = new Regex(@"[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}", RegexOptions.IgnoreCase);
+
+    // 1. Lấy danh sách toàn bộ tài khoản từ AspNetUsers để ánh xạ nhanh Id <-> Email và tra cứu tài khoản bị nhập sai mật khẩu
+    var allUsers = Db.Users
+        .AsNoTracking()
+        .Select(u => new
+        {
+            u.Id,
+            u.Email,
+            u.UserName,
+            u.LockoutEnd
+        })
+        .ToList();
+
+    var userEmailDict = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+    var userLockoutDict = new Dictionary<string, DateTimeOffset?>(StringComparer.OrdinalIgnoreCase);
+
+    foreach (var u in allUsers)
+    {
+        var displayEmail = u.Email ?? u.UserName ?? u.Id;
+        userEmailDict[u.Id] = displayEmail;
+        userLockoutDict[u.Id] = u.LockoutEnd;
+
+        if (!string.IsNullOrWhiteSpace(u.Email))
+        {
+            userEmailDict[u.Email] = displayEmail;
+            userLockoutDict[u.Email] = u.LockoutEnd;
+        }
+        if (!string.IsNullOrWhiteSpace(u.UserName))
+        {
+            userEmailDict[u.UserName] = displayEmail;
+            userLockoutDict[u.UserName] = u.LockoutEnd;
+        }
+    }
+
+    // 2. Truy vấn bổ sung bằng chứng thực tế và Evidence JSON từ DB
+    var allAlertIds = Model.Alerts.Select(a => a.Id).ToArray();
+    var evidenceDict = new Dictionary<long, (int FailedLogins, int RequestsPerMin, int DistinctRoutes, long RowsReturned, string RoutePath, string TargetObject, int TotalEventsCount, string ExtractedEmail, int LoginHourLocal, bool IsSuspicious, bool OneHourLockoutRecent)>();
+
+    if (allAlertIds.Length > 0)
+    {
+        try
+        {
+            var conn = Db.Database.GetDbConnection();
+            var shouldClose = conn.State != ConnectionState.Open;
+            if (shouldClose)
+            {
+                conn.Open();
+            }
+
+            try
+            {
+                using var cmd = conn.CreateCommand();
+                var idListSql = string.Join(",", allAlertIds);
+                cmd.CommandText = $@"
+                    SELECT a.""Id"",
+                           COALESCE(e.""FailedLoginCount5m"", 0) AS FailedLogins,
+                           COALESCE(e.""RequestCount1m"", 0) AS RequestsPerMin,
+                           COALESCE(e.""DistinctRoutes10m"", 0) AS DistinctRoutes,
+                           COALESCE(e.""RowsReturned"", 0) AS RowsReturned,
+                           COALESCE(e.""RoutePath"", '') AS RoutePath,
+                           COALESCE(e.""TargetObject"", '') AS TargetObject,
+                           COALESCE((
+                               SELECT COUNT(*)
+                               FROM ai.""SecurityEvents"" se
+                               WHERE (se.""UserId"" = a.""UserId"" OR (se.""UserId"" IS NULL AND a.""UserId"" IS NULL))
+                                 AND se.""OccurredAt"" >= a.""ThoiGianPhatHien"" - INTERVAL '10 minutes'
+                                 AND se.""OccurredAt"" <= a.""ThoiGianPhatHien"" + INTERVAL '1 minute'
+                           ), 1) AS TotalEventsCount,
+                           COALESCE(a.""Evidence""::text, '') || ' ' || COALESCE(e.""Action"", '') || ' ' || COALESCE(e.""TargetObject"", '') AS RawPayload,
+                           COALESCE(NULLIF(a.""Evidence""->>'login_hour_local', '')::integer, -1) AS LoginHourLocal,
+                           COALESCE((a.""Evidence""->>'is_suspicious')::boolean, FALSE) AS IsSuspicious,
+                           COALESCE((a.""Evidence""->>'one_hour_lockout_recent')::boolean, FALSE) AS OneHourLockoutRecent
+                    FROM ai.""SecurityAlerts"" a
+                    LEFT JOIN ai.""SecurityEvents"" e ON e.""Id"" = a.""EventId""
+                    WHERE a.""Id"" IN ({idListSql});";
+
+                using var reader = cmd.ExecuteReader();
+                while (reader.Read())
+                {
+                    var aId = reader.GetInt64(0);
+                    var rawPayload = reader.IsDBNull(8) ? string.Empty : reader.GetString(8);
+                    var matchedEmail = emailRegex.Match(rawPayload);
+
+                    evidenceDict[aId] = (
+                        FailedLogins: reader.GetInt32(1),
+                        RequestsPerMin: reader.GetInt32(2),
+                        DistinctRoutes: reader.GetInt32(3),
+                        RowsReturned: reader.GetInt64(4),
+                        RoutePath: reader.GetString(5),
+                        TargetObject: reader.GetString(6),
+                        TotalEventsCount: Convert.ToInt32(reader.GetValue(7)),
+                        ExtractedEmail: matchedEmail.Success ? matchedEmail.Value : string.Empty,
+                        LoginHourLocal: reader.GetInt32(9),
+                        IsSuspicious: reader.GetBoolean(10),
+                        OneHourLockoutRecent: reader.GetBoolean(11)
+                    );
+                }
+            }
+            finally
+            {
+                if (shouldClose)
+                {
+                    conn.Close();
+                }
+            }
+        }
+        catch
+        {
+            // Bỏ qua nếu kết nối đang bận
+        }
+    }
+
+    // Hàm lấy địa chỉ Email của tài khoản kể cả khi chưa đăng nhập
+    string? ResolveAlertEmail(SecurityAlertRow alert)
+    {
+        // 1. Nếu trong cột UserId đã có Id hoặc Email
+        if (!string.IsNullOrWhiteSpace(alert.UserId))
+        {
+            var normalizedId = alert.UserId.Trim();
+            if (userEmailDict.TryGetValue(normalizedId, out var mappedEmail))
+                return mappedEmail;
+
+            if (normalizedId.Contains('@'))
+                return normalizedId;
+        }
+
+        // 2. Quét tìm Email trong ActionAdvice hoặc Explanation (ví dụ: "Tài khoản [user@gmail.com]...")
+        var combinedNote = $"{alert.ActionAdvice} {alert.Explanation}";
+        var noteMatch = emailRegex.Match(combinedNote);
+        if (noteMatch.Success)
+        {
+            return noteMatch.Value;
+        }
+
+        // 3. Quét tìm Email trong Evidence JSON hoặc Action/TargetObject của SecurityEvents
+        if (evidenceDict.TryGetValue(alert.Id, out var ev) && !string.IsNullOrWhiteSpace(ev.ExtractedEmail))
+        {
+            return ev.ExtractedEmail;
+        }
+
+        return null;
+    }
+
+    bool IsProtectedAdminAlert(SecurityAlertRow alert)
+    {
+        var resolvedEmail = ResolveAlertEmail(alert);
+        if (string.Equals(resolvedEmail, SpecialAdminEmail, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(resolvedEmail, "admin", StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        if (!string.IsNullOrWhiteSpace(alert.UserId))
+        {
+            var uid = alert.UserId.Trim();
+            if (string.Equals(uid, SpecialAdminEmail, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(uid, "admin", StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+
+        return false;
+    }
+
+    // Gộp các cảnh báo trùng thuộc cùng một đợt; loại lỗi khác và lần tái phạm sau thời gian khóa vẫn hiện riêng.
+    TimeSpan IncidentWindow(string kind) => kind switch
+    {
+        "BRUTE_FORCE_LOGIN" or "BRUTE_FORCE" or "BruteForce" => TimeSpan.FromHours(1),
+        "REPEATED_FAILED_LOGIN" or "OFF_HOURS_ABNORMAL_LOGIN" or
+            "COMMUNICATION_SEVERE_SPAM" or "COMMUNICATION_SPAM" => TimeSpan.FromHours(24),
+        _ => TimeSpan.FromMinutes(5)
+    };
+
+    string IncidentKindKey(string kind) => kind switch
+    {
+        "BRUTE_FORCE" or "BruteForce" => "BRUTE_FORCE_LOGIN",
+        "COMMUNICATION_SPAM" => "COMMUNICATION_SEVERE_SPAM",
+        _ => kind.Trim().ToUpperInvariant()
+    };
+
+    var incidentKeys = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
+    var visibleAlerts = new List<SecurityAlertRow>();
+    foreach (var alert in Model.Alerts
+        .Where(a => !IsProtectedAdminAlert(a))
+        .Where(a => !string.IsNullOrWhiteSpace(a.Kind))
+        .Where(a => !string.IsNullOrWhiteSpace(ResolveAlertEmail(a)))
+        .OrderBy(a => a.DetectedAt)
+        .ThenBy(a => a.Id))
+    {
+        var email = ResolveAlertEmail(alert)!;
+        var incidentKey = $"{email.Trim().ToUpperInvariant()}|{IncidentKindKey(alert.Kind)}";
+        if (incidentKeys.TryGetValue(incidentKey, out var previousIncidentAt) &&
+            alert.DetectedAt - previousIncidentAt < IncidentWindow(alert.Kind))
+        {
+            continue;
+        }
+
+        incidentKeys[incidentKey] = alert.DetectedAt;
+        visibleAlerts.Add(alert);
+    }
+    visibleAlerts = visibleAlerts
+        .OrderByDescending(a => a.DetectedAt)
+        .ThenByDescending(a => a.Id)
+        .ToList();
+
+    // 4. Việt hóa 100% tất cả các loại vi phạm
+    string KindLabel(string? value) => (value ?? string.Empty).Trim() switch
+    {
+        "BRUTE_FORCE_LOGIN" => "Đăng nhập sai mật khẩu 5 lần (Giờ hành chính - Khóa 1h)",
+        "REPEATED_FAILED_LOGIN" => "Tái phạm sai mật khẩu 3 lần sau khóa 1h (Khóa 1 ngày)",
+        "OFF_HOURS_ABNORMAL_LOGIN" => "Đăng nhập sai mật khẩu vào giờ khuya 23h–5h (Khóa 1 ngày)",
+        "OUT_OF_SCOPE_TRESPASS" => "Truy cập trái phép ngoài quyền hạn",
+        "OUT_OF_SCOPE_ACCESS" => "Truy cập trái phép ngoài quyền hạn",
+        "TENANT_MASS_BOOKING_BLOCKED" => "Spam gửi yêu cầu thuê phòng hàng loạt (Nghiêm trọng)",
+        "TENANT_MASS_BOOKING_WARNING" => "Gửi nhiều yêu cầu thuê phòng bất thường",
+        "COMMUNICATION_SEVERE_SPAM" => "Spam bình luận & đánh giá (Khóa 1 ngày & Ẩn spam)",
+        "COMMUNICATION_SPAM" => "Spam bình luận & đánh giá (Khóa 1 ngày & Ẩn spam)",
+        "LANDLORD_INVOICE_SPAM" => "Spam tạo hóa đơn bất thường",
+        "LANDLORD_TENANT_DATA_SNOOPING" => "Truy vấn hàng loạt dữ liệu nhạy cảm của người thuê",
+        "HIGH_REQUEST_RATE_SPAM" => "Tần suất truy vấn và thao tác nhanh bất thường",
+        "ACCESS_DENIED_BURST" => "Cố tình truy cập bị từ chối nhiều lần",
+        "UNUSUAL_SENSITIVE_QUERY_PATTERN" => "Truy vấn dữ liệu nhạy cảm bất thường",
+        "ANOMALOUS_BEHAVIOR" or "DeepAnomaly" => "Hành vi bất thường (Mạng học sâu phát hiện)",
+        "BRUTE_FORCE" or "BruteForce" => "Đăng nhập sai mật khẩu nhiều lần",
+        "" => "Hành vi bất thường chưa phân loại",
+        _ => "Vi phạm bảo mật hệ thống"
+    };
+
+    // 5. Lấy Mức độ trực tiếp từ trường Severity (MucDoCanhBao) do AI đã tự động gán trong DB
+    string AiAssignedSeverityLabel(string? severityFromAi, decimal score)
+    {
+        return (severityFromAi ?? string.Empty).Trim().ToUpperInvariant() switch
+        {
+            "NGHIEM_TRONG" or "CRITICAL" => "Nghiêm trọng",
+            "CAO" or "HIGH" => "Cao",
+            "TRUNG_BINH" or "MEDIUM" => "Trung bình",
+            "THAP" or "LOW" => "Thấp",
+            _ => score switch
+            {
+                >= 0.93m => "Nghiêm trọng",
+                >= 0.85m => "Cao",
+                >= 0.75m => "Trung bình",
+                _ => "Thấp"
+            }
+        };
+    }
+
+    string AiAssignedSeverityClass(string? severityFromAi, decimal score)
+    {
+        return (severityFromAi ?? string.Empty).Trim().ToUpperInvariant() switch
+        {
+            "NGHIEM_TRONG" or "CRITICAL" => "critical",
+            "CAO" or "HIGH" => "high",
+            "TRUNG_BINH" or "MEDIUM" => "medium",
+            "THAP" or "LOW" => "low",
+            _ => score switch
+            {
+                >= 0.93m => "critical",
+                >= 0.85m => "high",
+                >= 0.75m => "medium",
+                _ => "low"
+            }
+        };
+    }
+
+    // 6. Trạng thái Admin
+    string AdminStatusLabel(string? status) => (status ?? string.Empty).Trim().ToUpperInvariant() switch
+    {
+        "DA_XU_LY" or "BO_QUA" => "Đã xử lý",
+        _ => "Chưa xử lý"
+    };
+
+    string AdminStatusClass(string? status) =>
+        AdminStatusLabel(status) == "Đã xử lý" ? "reviewed" : "pending";
+
+    // 7. Trạng thái AI
+    bool IsAiProcessed(SecurityAlertRow alert)
+    {
+        var note = alert.ActionAdvice?.Trim() ?? string.Empty;
+        return !string.IsNullOrWhiteSpace(note);
+    }
+
+    string AiStatusLabel(SecurityAlertRow alert) =>
+        IsAiProcessed(alert) ? "AI tự động đã xử lý" : "AI chưa xử lý";
+
+    string AiStatusClass(SecurityAlertRow alert) =>
+        IsAiProcessed(alert) ? "done" : "not-done";
+
+    // 8. Lý do / Bằng chứng sự kiện cuối cùng
+    string BuildLastEventReason(SecurityAlertRow alert, string accountEmail)
+    {
+        var baseReason = string.IsNullOrWhiteSpace(alert.Explanation)
+            ? "Mạng học sâu Autoencoder ghi nhận chuỗi hành vi vượt ngưỡng an toàn."
+            : alert.Explanation.Trim();
+
+        if (!evidenceDict.TryGetValue(alert.Id, out var ev))
+        {
+            return $"[Tài khoản: {accountEmail}] {baseReason}";
+        }
+
+        var extraDetails = new List<string>();
+        var kindUpper = (alert.Kind ?? string.Empty).ToUpperInvariant();
+
+        if (kindUpper.Contains("LOGIN") || ev.FailedLogins > 0)
+        {
+            var defaultCount = kindUpper == "BRUTE_FORCE_LOGIN" ? 5 : 3;
+            var count = Math.Max(ev.FailedLogins, defaultCount);
+            extraDetails.Add($"Ghi nhận tổng cộng {count} lần nhập sai mật khẩu liên tiếp vào tài khoản {accountEmail}");
+        }
+
+        if (kindUpper.Contains("SPAM") || kindUpper.Contains("COMMUNICATION") || ev.RequestsPerMin > 0)
+        {
+            extraDetails.Add($"Tần suất tại thời điểm cuối: {ev.RequestsPerMin} lượt bình luận/yêu cầu/phút (tổng {ev.TotalEventsCount} sự kiện liên tiếp)");
+        }
+
+        if (ev.RowsReturned > 0)
+        {
+            extraDetails.Add($"Số dòng dữ liệu truy vấn trả về: {ev.RowsReturned:N0} dòng");
+        }
+
+        if (!string.IsNullOrWhiteSpace(ev.RoutePath))
+        {
+            extraDetails.Add($"Đường dẫn cuối: {ev.RoutePath}");
+        }
+        else if (!string.IsNullOrWhiteSpace(ev.TargetObject))
+        {
+            extraDetails.Add($"Bảng tác động: {ev.TargetObject}");
+        }
+
+        if (extraDetails.Count == 0)
+        {
+            return $"[Tài khoản: {accountEmail}] {baseReason}";
+        }
+
+        return $"[Tài khoản: {accountEmail}] {baseReason} — Chi tiết: {string.Join(" | ", extraDetails)}.";
+    }
+
+    // 9. Hành động của AI: Ghi rõ khóa bao lâu (1 giờ / 1 ngày / 3 ngày) và ẩn spam
+    string BuildAiActionTimeDetail(SecurityAlertRow alert, string accountEmail)
+    {
+        var note = alert.ActionAdvice?.Trim() ?? string.Empty;
+        var startLocal = alert.DetectedAt.ToLocalTime();
+        var startStr = startLocal.ToString("HH:mm:ss 'ngày' dd/MM/yyyy");
+
+        TimeSpan? lockDuration = null;
+        string durationText = string.Empty;
+        string extraActionText = string.Empty;
+
+        var noteLower = note.ToLowerInvariant();
+        var kind = (alert.Kind ?? string.Empty).Trim().ToUpperInvariant();
+        var isLegacyBruteForce = kind is "BRUTEFORCE" or "BRUTE_FORCE";
+        var hasLegacyLoginEvidence = evidenceDict.TryGetValue(alert.Id, out var loginEvidence);
+        var isLegacyNightLogin = hasLegacyLoginEvidence &&
+            (loginEvidence.LoginHourLocal < 5 || loginEvidence.LoginHourLocal >= 23);
+        var legacyLoginPolicy = isLegacyBruteForce && hasLegacyLoginEvidence &&
+            (isLegacyNightLogin ? loginEvidence.IsSuspicious : loginEvidence.OneHourLockoutRecent);
+
+        if (kind is "OFF_HOURS_ABNORMAL_LOGIN" or "REPEATED_FAILED_LOGIN" ||
+            (isLegacyBruteForce && legacyLoginPolicy))
+        {
+            lockDuration = TimeSpan.FromDays(1);
+            durationText = "1 ngày (24 giờ)";
+            extraActionText = $"Chặn đăng nhập và khóa tài khoản {accountEmail} trong 24 giờ.";
+        }
+        else if (kind == "BRUTE_FORCE_LOGIN" ||
+                 (isLegacyBruteForce && hasLegacyLoginEvidence && !legacyLoginPolicy))
+        {
+            lockDuration = TimeSpan.FromHours(1);
+            durationText = "1 giờ (60 phút)";
+            extraActionText = $"Khóa tài khoản {accountEmail} trong 1 giờ do nhập sai mật khẩu 5 lần trong giờ hành chính (nếu hết 1 giờ tái phạm sai 3 lần sẽ khóa 1 ngày).";
+        }
+        else if (noteLower.Contains("3 ngày") || alert.RiskScore >= 0.93m)
+        {
+            lockDuration = TimeSpan.FromDays(3);
+            durationText = "3 ngày (72 giờ)";
+            extraActionText = "Ngắt phiên đăng nhập lập tức và bật chặn RLS trên Database.";
+        }
+        else if (noteLower.Contains("1 ngày") || noteLower.Contains("24 giờ") || alert.RiskScore >= 0.85m)
+        {
+            lockDuration = TimeSpan.FromDays(1);
+            durationText = "1 ngày (24 giờ)";
+            extraActionText = noteLower.Contains("ẩn")
+                ? $"Ngắt phiên đăng nhập và tự động ẩn toàn bộ bình luận/đánh giá spam của tài khoản {accountEmail}."
+                : $"Chặn đăng nhập và khóa tài khoản {accountEmail} trong 24 giờ.";
+        }
+        else if (noteLower.Contains("1 giờ") || alert.RiskScore >= 0.75m)
+        {
+            lockDuration = TimeSpan.FromHours(1);
+            durationText = "1 giờ (60 phút)";
+            extraActionText = $"Khóa tài khoản {accountEmail} trong 1 giờ do nhập sai mật khẩu 5 lần trong giờ hành chính (nếu hết 1 giờ tái phạm sai 3 lần sẽ khóa 1 ngày).";
+        }
+        else
+        {
+            return $"{note} (Ghi nhận lúc {startStr}).";
+        }
+
+        if (lockDuration.HasValue)
+        {
+            var computedEndLocal = startLocal.Add(lockDuration.Value);
+
+            if (userLockoutDict.TryGetValue(accountEmail, out var dbLockoutEnd) &&
+                dbLockoutEnd.HasValue &&
+                dbLockoutEnd.Value.ToLocalTime() > startLocal)
+            {
+                computedEndLocal = dbLockoutEnd.Value.LocalDateTime;
+            }
+
+            var endStr = computedEndLocal.ToString("HH:mm:ss 'ngày' dd/MM/yyyy");
+            return $"Tạm khóa tài khoản [{accountEmail}] trong {durationText}: Từ {startStr} đến {endStr}. {extraActionText}";
+        }
+
+        return string.IsNullOrWhiteSpace(note)
+            ? $"Đã ghi nhận và gửi thông báo cho Admin lúc {startStr}."
+            : $"{note} (Thực thi lúc {startStr})";
+    }
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-ai.css" asp-append-version="true" />
+    <style>
+        .ai-header {
+            gap: 18px;
+            justify-content: flex-start;
+        }
+
+        .ai-heading {
+            min-width: 0;
+            width: 100%;
+        }
+
+        .ai-live-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: #d1e7dd;
+            color: #0f5132;
+            font-size: .78rem;
+            font-weight: 700;
+            margin-left: 8px;
+        }
+
+        .ai-live-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #198754;
+            display: inline-block;
+            animation: aiPulse 1.5s infinite;
+        }
+
+        @@keyframes aiPulse {
+            0% {
+                transform: scale(0.95);
+                opacity: 0.7;
+            }
+
+            50% {
+                transform: scale(1.25);
+                opacity: 1;
+            }
+
+            100% {
+                transform: scale(0.95);
+                opacity: 0.7;
+            }
+        }
+
+        .ai-metric {
+            min-width: 0;
+        }
+
+        .ai-model-status {
+            overflow-wrap: anywhere;
+        }
+
+        .ai-table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .ai-table {
+            width: 100%;
+        }
+
+            .ai-table th, .ai-table td {
+                vertical-align: top;
+            }
+
+            .ai-table th {
+                white-space: nowrap;
+            }
+
+            .ai-table td {
+                overflow-wrap: anywhere;
+            }
+
+            .ai-table .ai-time-column {
+                min-width: 135px;
+            }
+
+            .ai-table .ai-type-column {
+                min-width: 185px;
+            }
+
+            .ai-table .ai-account-column {
+                min-width: 180px;
+            }
+
+            .ai-table .ai-details-column {
+                min-width: 340px;
+                max-width: 520px;
+            }
+
+        .ai-account {
+            color: #0d6efd;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .ai-score {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 999px;
+            font-size: .8rem;
+            font-weight: 750;
+            white-space: nowrap;
+        }
+
+            .ai-score.low {
+                background: #fff3cd;
+                color: #805b00;
+            }
+
+            .ai-score.medium {
+                background: #ffead0;
+                color: #9a4a00;
+            }
+
+            .ai-score.high {
+                background: #fde2e2;
+                color: #a61b1b;
+            }
+
+            .ai-score.critical {
+                background: #711b1b;
+                color: #fff;
+            }
+
+        .ai-severity, .ai-review-status, .ai-action-status {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 6px;
+            font-size: .8rem;
+            font-weight: 700;
+            line-height: 1.35;
+            white-space: nowrap;
+        }
+
+            .ai-severity.low {
+                background: #fff3cd;
+                color: #805b00;
+            }
+
+            .ai-severity.medium {
+                background: #ffead0;
+                color: #9a4a00;
+            }
+
+            .ai-severity.high {
+                background: #fde2e2;
+                color: #a61b1b;
+            }
+
+            .ai-severity.critical {
+                background: #711b1b;
+                color: #fff;
+            }
+
+            .ai-review-status.pending {
+                background: #fff3cd;
+                color: #856404;
+            }
+
+            .ai-review-status.reviewed {
+                background: #d1e7dd;
+                color: #0f5132;
+            }
+
+            .ai-action-status.done {
+                background: #d1e7dd;
+                color: #0f5132;
+            }
+
+            .ai-action-status.not-done {
+                background: #fff3cd;
+                color: #856404;
+            }
+
+        .ai-reason-box, .ai-action-box {
+            padding: 9px 11px;
+            border-radius: 5px;
+            overflow-wrap: anywhere;
+            line-height: 1.5;
+        }
+
+        .ai-reason-box {
+            margin-bottom: 8px;
+            background: #fff7f7;
+            border-left: 3px solid #dc3545;
+        }
+
+        .ai-action-box {
+            background: #f3f7ff;
+            border-left: 3px solid #0d6efd;
+        }
+
+        .ai-detail-title {
+            display: block;
+            margin-bottom: 4px;
+            font-size: .82rem;
+            font-weight: 750;
+        }
+
+        .ai-detail-text {
+            white-space: pre-wrap;
+        }
+
+        .ai-empty {
+            padding: 24px !important;
+            text-align: center;
+            color: #6c757d;
+        }
+    </style>
+}
+
+<div class="ai-page" id="ai-security-container">
+    <header class="ai-header">
+        <div class="ai-heading">
+            <span class="ai-eyebrow">
+                AI BẢO MẬT · TỰ ĐỘNG
+                <span class="ai-live-badge"><span class="ai-live-dot"></span> Quét nền mỗi 5 giây</span>
+            </span>
+            <h1>Phát hiện tấn công và hành vi bất thường</h1>
+            <p>AI tự động giám sát và xử lý các sự kiện bảo mật.</p>
+        </div>
+    </header>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Notice))
+    {
+        <div class="alert alert-warning ai-alert">@Model.Notice</div>
+    }
+    @if (TempData["AiError"] is string error)
+    {
+        <div class="alert alert-danger ai-alert">@error</div>
+    }
+    @if (TempData["AiNotice"] is string notice)
+    {
+        <div class="alert alert-success ai-alert">@notice</div>
+    }
+
+    <div class="ai-metrics">
+        <div class="ai-metric">
+            <span>Trạng thái mô hình học sâu</span>
+            <strong class="ai-model-status">@Model.ModelStatus</strong>
+        </div>
+        <div class="ai-metric warning">
+            <span>Cảnh báo duy nhất đang hiển thị (Đã lọc rác)</span>
+            <strong>@visibleAlerts.Count</strong>
+        </div>
+    </div>
+
+    <section class="ai-panel">
+        <div class="ai-panel-heading">
+            <h2>Danh sách vi phạm (Chỉ hiển thị lần vi phạm cuối cùng)</h2>
+            <p>Hiển thị trực tiếp Email của tài khoản đang có dấu hiệu vượt số lần đăng nhập hoặc spam bình luận.</p>
+        </div>
+
+        <div class="ai-table-wrap">
+            <table class="ai-table">
+                <thead>
+                    <tr>
+                        <th class="ai-time-column">Thời gian</th>
+                        <th class="ai-type-column">Loại vi phạm</th>
+                        <th class="ai-account-column">Tài khoản (Email)</th>
+                        <th>Rủi ro (AI chấm)</th>
+                        <th>Mức độ (AI gán)</th>
+                        <th>Trạng thái Admin</th>
+                        <th>Trạng thái AI</th>
+                        <th class="ai-details-column">Chi tiết vi phạm và xử lý</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var alert in visibleAlerts)
+                    {
+                        var accountEmail = ResolveAlertEmail(alert)!;
+                        var severityLabel = AiAssignedSeverityLabel(alert.Severity, alert.RiskScore);
+                        var severityClass = AiAssignedSeverityClass(alert.Severity, alert.RiskScore);
+                        var adminLabel = AdminStatusLabel(alert.Status);
+                        var adminClass = AdminStatusClass(alert.Status);
+                        var aiLabel = AiStatusLabel(alert);
+                        var aiClass = AiStatusClass(alert);
+                        var lastEventReason = BuildLastEventReason(alert, accountEmail);
+                        var aiActionTimeText = BuildAiActionTimeDetail(alert, accountEmail);
+
+                        <tr>
+                            <td class="ai-time-column">@alert.DetectedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm:ss")</td>
+                            <td class="ai-type-column"><strong>@KindLabel(alert.Kind)</strong></td>
+                            <td class="ai-account-column">
+                                <span class="ai-account">
+                                    <i class="fa-regular fa-envelope me-1"></i>@accountEmail
+                                </span>
+                            </td>
+                            <td><span class="ai-score @severityClass">@alert.RiskScore.ToString("P1")</span></td>
+                            <td><span class="ai-severity @severityClass">@severityLabel</span></td>
+                            <td><span class="ai-review-status @adminClass">@adminLabel</span></td>
+                            <td><span class="ai-action-status @aiClass">@aiLabel</span></td>
+                            <td class="ai-details-column">
+                                <div class="ai-reason-box">
+                                    <span class="ai-detail-title"><i class="fa-solid fa-triangle-exclamation"></i> Lý do / Bằng chứng (Sự kiện cuối cùng)</span>
+                                    <div class="ai-detail-text">@lastEventReason</div>
+                                </div>
+                                <div class="ai-action-box">
+                                    <span class="ai-detail-title"><i class="fa-solid fa-robot"></i> Hành động AI đã xử lý</span>
+                                    <div class="ai-detail-text">@aiActionTimeText</div>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+
+                    @if (visibleAlerts.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="8" class="ai-empty">Hiện không có cảnh báo vi phạm nào.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <script>
+        // Tự động đồng bộ bảng cảnh báo ngầm mỗi 10 giây mà không cần tải lại toàn trang
+        setInterval(async function() {
+            if (document.hidden) return;
+            try {
+                const response = await fetch(window.location.href, {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                });
+                if (!response.ok) return;
+                const html = await response.text();
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                const newContainer = doc.getElementById('ai-security-container');
+                const currentContainer = document.getElementById('ai-security-container');
+                if (newContainer && currentContainer) {
+                    currentContainer.innerHTML = newContainer.innerHTML;
+                }
+            } catch (e) {
+                // Bỏ qua lỗi mạng tạm thời
+            }
+        }, 10000);
+    </script>
+}

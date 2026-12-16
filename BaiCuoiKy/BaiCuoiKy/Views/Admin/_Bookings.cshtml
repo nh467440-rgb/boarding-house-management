@@ -1,0 +1,105 @@
+@using BaiCuoiKy.Models
+@model List<Booking>
+@{
+    var bookings = ViewBag.Bookings as List<Booking> ?? Model ?? new List<Booking>();
+}
+
+<div class="admin-card">
+    <div class="admin-card-header d-flex justify-content-between align-items-center">
+        <div>
+            <h3>Yêu cầu thuê phòng</h3>
+            <p>Người dùng đăng ký tài khoản thường, gửi yêu cầu thuê; Người dùng chuyển khoản tiền cọc bằng QR, sau đó Admin kiểm tra ngân hàng và duyệt thành khách thuê.</p>
+        </div>
+        <span class="admin-stat-pill">@bookings.Count yêu cầu</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table admin-table align-middle">
+            <thead>
+                <tr>
+                    <th>Mã</th>
+                    <th>Người thuê</th>
+                    <th>Phòng</th>
+                    <th>Ngày vào</th>
+                    <th>Tiền cọc / QR</th>
+                    <th>Trạng thái</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (bookings.Any())
+                {
+                    foreach (var item in bookings)
+                    {
+                        <tr>
+                            <td>#@item.Id</td>
+                            <td>
+                                <strong>@(item.HoTen ?? item.User?.FullName ?? item.User?.Email)</strong><br />
+                                <small class="text-muted">@(item.Email ?? item.User?.Email) - @item.SoDienThoai</small><br />
+                                <small class="text-muted">CCCD: @(item.SoCCCD ?? "Chưa nhập")</small>
+                            </td>
+                            <td>
+                                <strong>@item.Tro?.MaPhong</strong><br />
+                                <small class="text-muted">@item.Tro?.TieuDe</small>
+                            </td>
+                            <td>@item.NgayNhan.ToString("dd/MM/yyyy")</td>
+                            <td>
+                                <strong>@item.TienCoc.ToString("N0") VNĐ</strong><br />
+                                <small class="text-muted">Duyệt = đã kiểm tra cọc</small>
+                            </td>
+                            <td>
+                                @if (item.TrangThai == "ChoDuyet")
+                                {
+                                    <span class="admin-badge warning">Chờ kiểm tra cọc</span>
+                                }
+                                else if (item.TrangThai == "HoanTat")
+                                {
+                                    <span class="admin-badge success">Đã duyệt</span>
+                                }
+                                else if (item.TrangThai == "DaTuChoi")
+                                {
+                                    <span class="admin-badge danger">Từ chối</span>
+                                }
+                                else
+                                {
+                                    <span class="admin-badge muted">@item.TrangThai</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                @if (item.TrangThai == "ChoDuyet")
+                                {
+                                    <div class="table-action-group justify-content-end">
+                                        <form asp-controller="Admin" asp-action="ApproveBooking" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="bookingId" value="@item.Id" />
+                                            <button type="submit" class="btn btn-sm btn-primary">
+                                                <i class="fa-solid fa-check"></i> Đã nhận cọc - duyệt
+                                            </button>
+                                        </form>
+                                        <form asp-controller="Admin" asp-action="RejectBooking" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="bookingId" value="@item.Id" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <i class="fa-solid fa-xmark"></i> Từ chối
+                                            </button>
+                                        </form>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Đã xử lý</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">Chưa có yêu cầu thuê phòng.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

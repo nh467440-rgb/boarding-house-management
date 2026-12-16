@@ -1,0 +1,313 @@
+﻿@model List<BaiCuoiKy.Models.Booking>
+
+@{
+    ViewData["Title"] = "Quản lý Đặt phòng";
+    Layout = "_Layout";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Bookings.css" asp-append-version="true" />
+}
+
+<div class="booking-page">
+    <div class="container py-5">
+
+        <!-- Page Header -->
+        <div class="booking-header">
+            <div class="booking-header-icon">
+                <i class="fas fa-calendar-check"></i>
+            </div>
+
+            <div>
+                <h2 class="booking-title">Danh sách phòng đang thuê</h2>
+                <p class="booking-subtitle">
+                    Theo dõi trạng thái đặt phòng, thanh toán cọc và yêu cầu trả phòng của bạn
+                </p>
+            </div>
+        </div>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert booking-alert-success alert-dismissible fade show" role="alert">
+                <div>
+                    <i class="fas fa-check-circle me-2"></i>
+                    @TempData["Success"]
+                </div>
+
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <!-- Main Card -->
+        <div class="booking-card">
+            @if (Model != null && Model.Any())
+            {
+                <div class="booking-card-header">
+                    <div>
+                        <h5 class="mb-1">Thông tin đặt phòng</h5>
+                        <p class="mb-0">Danh sách các phòng bạn đã đặt hoặc đang thuê</p>
+                    </div>
+
+                    <span class="booking-count">
+                        @Model.Count yêu cầu
+                    </span>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table booking-table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Tên phòng</th>
+                                <th>Ngày đặt</th>
+                                <th>Ngày nhận</th>
+                                <th class="text-end">Tiền cọc 20%</th>
+                                <th class="text-center">Trạng thái</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <a href="/Tro/Details/@item.TroId" class="room-link">
+                                            <span class="room-icon">
+                                                <i class="fas fa-door-open"></i>
+                                            </span>
+
+                                            <span>
+                                                @(item.Tro?.TieuDe ?? "Phòng không tồn tại")
+                                            </span>
+                                        </a>
+                                    </td>
+
+                                    <td>
+                                        <span class="table-text">
+                                            @item.NgayDat.ToString("dd/MM/yyyy HH:mm")
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="table-text">
+                                            @item.NgayNhan.ToString("dd/MM/yyyy")
+                                        </span>
+                                    </td>
+
+                                    <td class="text-end">
+                                        <span class="deposit-money">
+                                            @item.TienCoc.ToString("N0") VNĐ
+                                        </span>
+                                    </td>
+
+                                    <td class="text-center">
+                                        @if (item.TrangThai == "ChoDuyet")
+                                        {
+                                            <span class="status-badge status-warning">
+                                                <i class="fas fa-clock"></i>
+                                                Chờ duyệt
+                                            </span>
+                                        }
+                                        else if (item.TrangThai == "ChoThanhToan")
+                                        {
+                                            <div class="status-action">
+                                                <span class="status-badge status-info">
+                                                    <i class="fas fa-wallet"></i>
+                                                    Chờ cọc
+                                                </span>
+
+                                                <button class="btn btn-pay"
+                                                        onclick="openPaymentModal('@item.Id', '@item.TienCoc', '@item.Tro?.TieuDe')">
+                                                    <i class="fas fa-qrcode me-1"></i>
+                                                    Thanh toán
+                                                </button>
+                                            </div>
+                                        }
+                                        else if (item.TrangThai == "ChoXacNhan")
+                                        {
+                                            <span class="status-badge status-primary">
+                                                <i class="fas fa-hourglass-half"></i>
+                                                Chờ xác nhận tiền
+                                            </span>
+                                        }
+                                        else if (item.TrangThai == "ChoXacNhanTraPhong")
+                                        {
+                                            <span class="status-badge status-secondary">
+                                                <i class="fas fa-clipboard-check"></i>
+                                                Chờ duyệt trả phòng
+                                            </span>
+                                        }
+                                        else if (item.TrangThai == "HoanTat")
+                                        {
+                                            <div class="status-action">
+                                                <span class="status-badge status-success">
+                                                    <i class="fas fa-check-circle"></i>
+                                                    Đang thuê
+                                                </span>
+
+                                                <a asp-controller="Khachthue"
+                                                   asp-action="HoaDons"
+                                                   class="btn btn-invoice">
+                                                    <i class="fas fa-file-invoice-dollar me-1"></i>
+                                                    Xem hóa đơn
+                                                </a>
+
+                                                <button class="btn btn-checkout"
+                                                        onclick="openCheckoutModal('@item.Id', '@item.NgayNhan.ToString("yyyy-MM-dd")', '@item.Tro?.TieuDe')">
+                                                    <i class="fas fa-sign-out-alt me-1"></i>
+                                                    Trả phòng
+                                                </button>
+                                            </div>
+                                        }
+                                        else if (item.TrangThai == "DaTraPhong")
+                                        {
+                                            <div class="status-action">
+                                                <span class="status-badge status-dark">
+                                                    <i class="fas fa-home"></i>
+                                                    Đã trả phòng
+                                                </span>
+
+                                                <small class="thanks-text">
+                                                    <i class="fas fa-heart"></i>
+                                                    Cảm ơn bạn!
+                                                </small>
+                                            </div>
+                                        }
+                                        else if (item.TrangThai == "DaHuy")
+                                        {
+                                            <span class="status-badge status-danger">
+                                                <i class="fas fa-times-circle"></i>
+                                                Đã hủy
+                                            </span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="empty-booking">
+                    <div class="empty-icon">
+                        <i class="far fa-calendar-times"></i>
+                    </div>
+
+                    <h5>Bạn chưa đặt phòng nào</h5>
+                    <p>Hãy tìm phòng phù hợp và gửi yêu cầu đặt phòng ngay.</p>
+
+                    <a href="/" class="btn btn-find-room">
+                        <i class="fas fa-search me-2"></i>
+                        Tìm phòng ngay
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Modal Thanh Toán -->
+<div class="modal fade" id="paymentModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content booking-modal">
+            <div class="modal-header booking-modal-header border-0">
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body text-center pt-0">
+                <div class="modal-main-icon modal-success-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+
+                <h4 class="modal-title-custom">Thanh toán tiền cọc</h4>
+                <p class="modal-subtitle" id="roomNameDisplay"></p>
+
+                <div class="qr-box">
+                    <img id="qrImage"
+                         src="~/images/QR.jpg"
+                         alt="QR Payment MB Bank"
+                         class="img-fluid">
+                </div>
+
+                <div class="payment-amount-box">
+                    <span>Số tiền cần thanh toán</span>
+                    <strong id="amountDisplay"></strong>
+                </div>
+
+                <form asp-controller="Khachthue" asp-action="ConfirmPayment" method="post">
+                    <input type="hidden" name="bookingId" id="bookingIdInput" />
+
+                    <button type="submit" class="btn btn-primary-custom w-100">
+                        <i class="fas fa-check-circle me-2"></i>
+                        Tôi đã chuyển khoản
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Trả Phòng -->
+<div class="modal fade" id="checkoutModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content booking-modal">
+            <div class="modal-header checkout-modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-door-open me-2"></i>
+                    Xác nhận trả phòng
+                </h5>
+
+                <button type="button"
+                        class="btn-close btn-close-white"
+                        data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+            </div>
+
+            <form asp-controller="Khachthue" asp-action="ConfirmCheckout" method="post">
+                <div class="modal-body">
+                    <input type="hidden" name="bookingId" id="checkoutBookingId" />
+                    <input type="hidden" id="checkinDateHidden" />
+
+                    <div class="form-group-custom">
+                        <label>Phòng đang thuê</label>
+                        <p id="checkoutRoomName" class="checkout-room-name mb-0"></p>
+                    </div>
+
+                    <div class="form-group-custom">
+                        <label>Ngày trả phòng thực tế</label>
+                        <input type="date"
+                               name="NgayTra"
+                               id="checkoutDateInput"
+                               class="form-control form-control-custom"
+                               required
+                               onchange="checkStayDuration()" />
+                    </div>
+
+                    <div id="checkoutNotice" class="alert d-none"></div>
+
+                    <div class="checkout-note">
+                        <i class="fas fa-info-circle me-1"></i>
+                        Lưu ý: Tiền cọc sẽ được hoàn trả nếu đủ điều kiện sau khi Admin kiểm tra phòng.
+                    </div>
+                </div>
+
+                <div class="modal-footer border-0">
+                    <button type="button"
+                            class="btn btn-secondary-custom"
+                            data-bs-dismiss="modal">
+                        Hủy
+                    </button>
+
+                    <button type="submit" class="btn btn-danger-custom">
+                        <i class="fas fa-paper-plane me-1"></i>
+                        Gửi yêu cầu trả phòng
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/KTBooking.js"></script>
+}

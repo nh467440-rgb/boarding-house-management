@@ -1,0 +1,78 @@
+@using BaiCuoiKy.Models
+@model List<YeuCauLienHe>
+@{
+    var contacts = ViewBag.YeuCauLienHes as List<YeuCauLienHe> ?? Model ?? new List<YeuCauLienHe>();
+}
+
+<div class="admin-card">
+    <div class="admin-card-header d-flex justify-content-between align-items-center">
+        <div>
+            <h3>Yêu cầu liên hệ</h3>
+            <p>Khách quan tâm phòng nhưng chưa muốn chốt thuê ngay.</p>
+        </div>
+        <span class="admin-stat-pill">@contacts.Count yêu cầu</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table admin-table align-middle">
+            <thead>
+                <tr>
+                    <th>Khách hàng</th>
+                    <th>Phòng</th>
+                    <th>Nội dung</th>
+                    <th>Ngày gửi</th>
+                    <th>Trạng thái</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (contacts.Any())
+                {
+                    foreach (var item in contacts)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@item.HoTen</strong><br />
+                                <small class="text-muted">@item.Email - @item.SoDienThoai</small>
+                            </td>
+                            <td>
+                                <strong>@item.Tro?.MaPhong</strong><br />
+                                <small class="text-muted">@item.Tro?.TieuDe</small>
+                            </td>
+                            <td style="max-width: 360px;">@item.NoiDung</td>
+                            <td>@item.NgayGui.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>
+                                @if (item.TrangThai == "Moi")
+                                {
+                                    <span class="admin-badge warning">Mới</span>
+                                }
+                                else if (item.TrangThai == "DaLienHe")
+                                {
+                                    <span class="admin-badge info">Đã liên hệ</span>
+                                }
+                                else
+                                {
+                                    <span class="admin-badge success">Đã xử lý</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <form asp-controller="Admin" asp-action="CapNhatYeuCauLienHe" method="post" class="table-action-group justify-content-end">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@item.Id" />
+                                    <button type="submit" name="trangThai" value="DaLienHe" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-phone"></i> Đã liên hệ</button>
+                                    <button type="submit" name="trangThai" value="DaXuLy" class="btn btn-sm btn-primary"><i class="fa-solid fa-check"></i> Đã xử lý</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">Chưa có yêu cầu liên hệ.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

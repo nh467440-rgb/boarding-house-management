@@ -1,0 +1,208 @@
+@model BaiCuoiKy.Models.ViewModel.CreateKhachThueViewModel
+
+@{
+    ViewData["Title"] = "Thêm khách thuê";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/khachthue-admin.css" asp-append-version="true" />
+}
+
+<div class="tenant-page">
+    <div class="tenant-page-header">
+        <div>
+            <p class="tenant-label">Quản lý khách thuê</p>
+            <h1 class="tenant-title">
+                <i class="fa-solid fa-user-plus tenant-title-icon"></i>
+                Thêm khách thuê
+            </h1>
+            <p class="tenant-subtitle">
+                Chia thông tin thành từng khối để dễ nhập: tài khoản, phòng thuê, tiền cọc và hợp đồng.
+            </p>
+        </div>
+
+        <a asp-controller="Admin" asp-action="KhachThues" class="btn tenant-btn-secondary">
+            <i class="fa-solid fa-arrow-left"></i>
+            Quay lại
+        </a>
+    </div>
+
+    <div class="tenant-form-card">
+        <div class="tenant-form-header">
+            <div class="tenant-form-icon primary">
+                <i class="fa-solid fa-id-card"></i>
+            </div>
+            <div>
+                <h2>Thông tin tạo khách thuê</h2>
+                <p>Admin có thể cấp tài khoản đăng nhập và gắn phòng/hợp đồng ngay khi thêm khách.</p>
+            </div>
+        </div>
+
+        <form asp-controller="Admin" asp-action="CreateKhachThue" method="post">
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="All" class="text-danger m-3"></div>
+
+            <div class="tenant-create-layout">
+                <div class="tenant-create-main">
+                    <div class="tenant-section-card">
+                        <div class="tenant-section-head">
+                            <div class="tenant-section-icon"><i class="fa-solid fa-user"></i></div>
+                            <div>
+                                <h3>Thông tin cá nhân</h3>
+                                <p>Dùng để quản lý hồ sơ khách thuê và liên hệ khi cần.</p>
+                            </div>
+                        </div>
+                        <div class="tenant-section-body">
+                            <div class="tenant-field-grid">
+                                <div>
+                                    <label asp-for="HoTen" class="tenant-form-label">Họ tên</label>
+                                    <input asp-for="HoTen" class="tenant-form-control" placeholder="Nguyễn Văn A" />
+                                    <span asp-validation-for="HoTen" class="text-danger small"></span>
+                                </div>
+                                <div>
+                                    <label asp-for="SoCCCD" class="tenant-form-label">Số CCCD</label>
+                                    <input asp-for="SoCCCD" class="tenant-form-control" placeholder="035099001234" />
+                                    <span asp-validation-for="SoCCCD" class="text-danger small"></span>
+                                </div>
+                                <div>
+                                    <label asp-for="SoDienThoai" class="tenant-form-label">Số điện thoại</label>
+                                    <input asp-for="SoDienThoai" class="tenant-form-control" placeholder="0987654321" />
+                                    <span asp-validation-for="SoDienThoai" class="text-danger small"></span>
+                                </div>
+                                <div>
+                                    <label asp-for="Email" class="tenant-form-label">Email / Tên đăng nhập</label>
+                                    <input asp-for="Email" class="tenant-form-control" placeholder="khachthue@gmail.com" />
+                                    <span asp-validation-for="Email" class="text-danger small"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tenant-section-card">
+                        <div class="tenant-section-head">
+                            <div class="tenant-section-icon"><i class="fa-solid fa-key"></i></div>
+                            <div>
+                                <h3>Tài khoản và phòng thuê</h3>
+                                <p>Tạo tài khoản mặc định và chọn phòng khách đang thuê.</p>
+                            </div>
+                        </div>
+                        <div class="tenant-section-body">
+                            <div class="tenant-field-grid">
+                                <div>
+                                    <label asp-for="Password" class="tenant-form-label">Mật khẩu mặc định</label>
+                                    <input asp-for="Password" type="password" class="tenant-form-control" placeholder="Ví dụ: Khach@123" />
+                                    <span asp-validation-for="Password" class="text-danger small"></span>
+                                </div>
+                                <div>
+                                    <label asp-for="TroId" class="tenant-form-label">Phòng đang thuê</label>
+                                    <select asp-for="TroId" asp-items="Model.DanhSachPhong" class="tenant-form-control">
+                                        <option value="">-- Chọn phòng --</option>
+                                    </select>
+                                    <span asp-validation-for="TroId" class="text-danger small"></span>
+                                </div>
+                                <div>
+                                    <label asp-for="NgayVaoO" class="tenant-form-label">Ngày vào ở</label>
+                                    <input asp-for="NgayVaoO" type="date" class="tenant-form-control" />
+                                    <span asp-validation-for="NgayVaoO" class="text-danger small"></span>
+                                </div>
+                                <div>
+                                    <label asp-for="TrangThai" class="tenant-form-label">Trạng thái</label>
+                                    <select asp-for="TrangThai" class="tenant-form-control">
+                                        <option value="DangThue">Đang thuê</option>
+                                        <option value="TamNgung">Tạm ngưng</option>
+                                        <option value="DaRoiDi">Đã rời đi</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tenant-section-card">
+                        <div class="tenant-section-head">
+                            <div class="tenant-section-icon"><i class="fa-solid fa-file-contract"></i></div>
+                            <div>
+                                <h3>Thời hạn hợp đồng</h3>
+                                <p>Thông tin này sẽ dùng để tạo hợp đồng cho khách thuê.</p>
+                            </div>
+                        </div>
+                        <div class="tenant-section-body">
+                            <div class="tenant-field-grid">
+                                <div>
+                                    <label asp-for="NgayBatDauHopDong" class="tenant-form-label">Ngày bắt đầu hợp đồng</label>
+                                    <input asp-for="NgayBatDauHopDong" type="date" class="tenant-form-control" />
+                                    <span asp-validation-for="NgayBatDauHopDong" class="text-danger small"></span>
+                                </div>
+                                <div>
+                                    <label asp-for="NgayKetThucHopDong" class="tenant-form-label">Ngày kết thúc hợp đồng</label>
+                                    <input asp-for="NgayKetThucHopDong" type="date" class="tenant-form-control" />
+                                    <span asp-validation-for="NgayKetThucHopDong" class="text-danger small"></span>
+                                </div>
+                                <div class="tenant-span-2">
+                                    <label asp-for="DieuKhoanHopDong" class="tenant-form-label">Điều khoản hợp đồng</label>
+                                    <textarea asp-for="DieuKhoanHopDong" class="tenant-form-control" rows="4" placeholder="Ví dụ: Thanh toán tiền phòng trước ngày 05 hằng tháng. Giữ gìn tài sản chung..."></textarea>
+                                    <span asp-validation-for="DieuKhoanHopDong" class="text-danger small"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tenant-create-side">
+                    <div class="tenant-section-card">
+                        <div class="tenant-section-head">
+                            <div class="tenant-section-icon"><i class="fa-solid fa-wallet"></i></div>
+                            <div>
+                                <h3>Tiền cọc</h3>
+                                <p>Ghi nhận số tiền cọc đã thu khi nhận phòng.</p>
+                            </div>
+                        </div>
+                        <div class="tenant-section-body">
+                            <div class="tenant-field-grid one">
+                                <div>
+                                    <label asp-for="TienCocDaThu" class="tenant-form-label">Tiền cọc đã thu</label>
+                                    <input asp-for="TienCocDaThu" type="number" min="0" step="1" class="tenant-form-control" placeholder="Ví dụ: 1000000" />
+                                    <span asp-validation-for="TienCocDaThu" class="text-danger small"></span>
+                                </div>
+                                <div>
+                                    <label asp-for="NgayThuCoc" class="tenant-form-label">Ngày thu cọc</label>
+                                    <input asp-for="NgayThuCoc" type="date" class="tenant-form-control" />
+                                    <span asp-validation-for="NgayThuCoc" class="text-danger small"></span>
+                                </div>
+                                <div>
+                                    <label asp-for="GhiChuCoc" class="tenant-form-label">Ghi chú tiền cọc</label>
+                                    <textarea asp-for="GhiChuCoc" class="tenant-form-control" rows="4" placeholder="Ví dụ: Khách đã đóng đủ tiền cọc khi nhận phòng."></textarea>
+                                    <span asp-validation-for="GhiChuCoc" class="text-danger small"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tenant-help-card">
+                        <h4><i class="fa-solid fa-circle-info me-1"></i> Lưu ý luồng phòng</h4>
+                        <p>
+                            Không đổi trạng thái phòng thủ công khi phòng đang có khách. Khi thêm khách thành công,
+                            hệ thống sẽ gắn phòng, tạo hợp đồng và cập nhật trạng thái theo luồng quản lý.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tenant-form-actions">
+                <a asp-controller="Admin" asp-action="KhachThues" class="btn tenant-btn-secondary">
+                    <i class="fa-solid fa-xmark"></i>
+                    Hủy
+                </a>
+                <button type="submit" class="btn tenant-btn-primary">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    Lưu khách thuê
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,138 @@
+@using BaiCuoiKy.Models
+@using Microsoft.EntityFrameworkCore
+@inject BaiCuoiKy.Models.AppDbContext Db
+@{
+    var thongTinNhaTro = await Db.ThongTinNhaTros.AsNoTracking().FirstOrDefaultAsync(t => t.DangSuDung);
+    var tenNhaTro = thongTinNhaTro?.TenNhaTro ?? "House88";
+}
+
+<nav class="house-navbar">
+    <div class="house-navbar-inner">
+
+        <a asp-controller="Home" asp-action="Index" class="nav-brand">
+            @tenNhaTro
+        </a>
+
+        <div class="nav-menu">
+            <a asp-controller="Home" asp-action="Index" class="nav-link-item">Trang chủ</a>
+            <a asp-controller="Home" asp-action="Category" class="nav-link-item">Danh mục</a>
+            <a asp-controller="Home" asp-action="Privacy" class="nav-link-item">Chính sách</a>
+        </div>
+
+        <div class="nav-actions">
+            <a asp-controller="Home" asp-action="Search" class="btn-nav-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <span>Tìm kiếm</span>
+            </a>
+
+            @if (User.Identity != null && User.Identity.IsAuthenticated)
+            {
+                @if (User.IsInRole("Admin"))
+                {
+                    <a href="@Url.Action("Dashboard", "Admin", new { section = "bookings" })" class="btn-nav-soft">
+                        <i class="fa-solid fa-clipboard-check"></i>
+                        <span>Yêu cầu thuê</span>
+                    </a>
+                }
+                else if (User.IsInRole("Khachthue"))
+                {
+                    <a asp-controller="Khachthue" asp-action="Dashboard" class="btn-nav-soft">
+                        <i class="fa-solid fa-house-user"></i>
+                        <span>Cổng khách thuê</span>
+                    </a>
+                }
+                else
+                {
+                    <a asp-controller="Tro" asp-action="YeuCauCuaToi" class="btn-nav-soft">
+                        <i class="fa-solid fa-clipboard-list"></i>
+                        <span>Yêu cầu của tôi</span>
+                    </a>
+                }
+
+                <div class="dropdown">
+                    <a class="nav-icon-btn position-relative" href="#" id="notiDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fa-solid fa-bell"></i>
+                    </a>
+
+                    <ul class="dropdown-menu dropdown-menu-end house-dropdown" aria-labelledby="notiDropdown">
+                        <li>
+                            <h6 class="dropdown-header house-dropdown-title">Thông báo</h6>
+                        </li>
+
+                        <li><hr class="dropdown-divider"></li>
+
+                        <li>
+                            <div class="empty-notification">
+                                <i class="fa-regular fa-bell"></i>
+                                <p>Bạn chưa có thông báo nào</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="dropdown">
+                    <a class="btn-user-menu dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <span class="user-avatar-small">
+                            <i class="fa-solid fa-user"></i>
+                        </span>
+
+                        <span class="user-name-text">
+                            @User.Identity.Name
+                        </span>
+                    </a>
+
+                    <ul class="dropdown-menu dropdown-menu-end house-dropdown" aria-labelledby="userDropdown">
+                        <li>
+                            <h6 class="dropdown-header user-dropdown-header">
+                                Xin chào, @User.Identity.Name
+                            </h6>
+                        </li>
+
+                        <li><hr class="dropdown-divider"></li>
+
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <li>
+                                <a class="dropdown-item" asp-controller="Admin" asp-action="Dashboard" asp-route-section="overview">
+                                    <i class="fa-solid fa-gears me-2"></i>
+                                    Quản trị hệ thống
+                                </a>
+                            </li>
+                        }
+
+                        <li>
+                            <a class="dropdown-item" asp-controller="Account" asp-action="Profile">
+                                <i class="fa-solid fa-user-pen me-2"></i>
+                                Thông tin cá nhân
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item" asp-controller="Favorite" asp-action="Index">
+                                <i class="fa-solid fa-heart me-2"></i>
+                                Phòng yêu thích
+                            </a>
+                        </li>
+
+                        <li><hr class="dropdown-divider"></li>
+
+                        <li>
+                            <form asp-controller="Account" asp-action="Logout" method="post">
+                                <button type="submit" class="dropdown-item text-danger">
+                                    <i class="fa-solid fa-right-from-bracket me-2"></i>
+                                    Đăng xuất
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            }
+            else
+            {
+                <a asp-controller="Account" asp-action="Login" class="btn-login">Đăng nhập</a>
+                <a asp-controller="Account" asp-action="Register" class="btn-register">Đăng ký</a>
+            }
+        </div>
+
+    </div>
+</nav>

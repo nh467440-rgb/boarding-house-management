@@ -1,0 +1,361 @@
+@using Microsoft.EntityFrameworkCore
+@using System.Security.Claims
+@inject BaiCuoiKy.Models.AppDbContext Db
+@{
+    Layout = null;
+    var adminLayoutThongTin = await Db.ThongTinNhaTros.AsNoTracking().FirstOrDefaultAsync(t => t.DangSuDung);
+    var adminLayoutTenNhaTro = adminLayoutThongTin?.TenNhaTro ?? "House88";
+    var userInitials = ViewBag.UserInitials ?? "AD";
+    var userName = ViewBag.UserName ?? User.Identity?.Name ?? "Administrator";
+    var activeSection = Convert.ToString(ViewBag.ActiveSection ?? "overview") ?? "overview";
+    var isAdmin = User.IsInRole("Admin");
+    var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    var hasKhachThueProfile = false;
+
+    if (!isAdmin && !string.IsNullOrWhiteSpace(currentUserId))
+    {
+        hasKhachThueProfile = await Db.KhachThues.AsNoTracking().AnyAsync(k => k.UserId == currentUserId);
+    }
+
+    var isKhachThue = !isAdmin && (User.IsInRole("Khachthue") || hasKhachThueProfile);
+    var userRole = ViewBag.UserRole ?? (isKhachThue ? "Khách thuê" : "Admin");
+    var adminHomeUrl = isAdmin
+        ? Url.Action("Dashboard", "Admin", new { section = "overview" })
+        : Url.Action("Dashboard", "Khachthue");
+    var khachUnread = 0;
+
+    if (isKhachThue && !string.IsNullOrWhiteSpace(currentUserId))
+    {
+        khachUnread = await Db.Notifications.CountAsync(n => n.UserId == currentUserId && !n.IsRead);
+    }
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewBag.Title - @adminLayoutTenNhaTro</title>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/house88-final-polish.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/confirm-modal.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin-menu-organized.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/chat-widget.css" asp-append-version="true" />
+
+    @* CSS riêng cho AI chat *@
+    <link rel="stylesheet" href="~/css/admin-ai-chat.css" asp-append-version="true" />
+
+    @await RenderSectionAsync("Styles", required: false)
+    <link rel="stylesheet" href="~/css/admin-unified-polish.css" asp-append-version="true" />
+</head>
+
+<body>
+    <button class="admin-menu-toggle" id="menuToggle" type="button">
+        <i class="fa-solid fa-bars"></i>
+    </button>
+
+    <div class="admin-app-container">
+        <aside class="admin-sidebar" id="adminSidebar">
+            <div class="admin-sidebar-top">
+                <div class="admin-logo-area">
+                    <a href="@adminHomeUrl" class="admin-brand-card" title="Trang chính @adminLayoutTenNhaTro">
+                        <span class="admin-brand-mark">H88</span>
+                        <span class="admin-brand-text">
+                            <strong>@adminLayoutTenNhaTro</strong>
+                            <small>Hệ thống quản lý phòng trọ</small>
+                        </span>
+                    </a>
+                </div>
+
+                <nav class="admin-nav-menu">
+                    @if (isAdmin)
+                    {
+                        <a href="@Url.Action("Dashboard", "Admin", new { section = "overview" })"
+                           class="admin-nav-item @(activeSection == "overview" ? "active" : "")">
+                            <i class="fa-solid fa-chart-line"></i>
+                            <span>Tổng quan & doanh thu</span>
+                        </a>
+
+                        <a asp-controller="Admin"
+                           asp-action="RoomStatus"
+                           class="admin-nav-item @(activeSection == "room-status" || activeSection == "rooms" || activeSection == "tenants" || activeSection == "hopdong" || activeSection == "dichvu" ? "active" : "")">
+                            <i class="fa-solid fa-grip"></i>
+                            <span>Sơ đồ & quản lý phòng</span>
+                        </a>
+
+                        <a asp-controller="AdminThuTien"
+                           asp-action="Index"
+                           class="admin-nav-item @(activeSection == "thutien" || activeSection == "hoadon" ? "active" : "")">
+                            <i class="fa-solid fa-hand-holding-dollar"></i>
+                            <span>Thu tiền & hóa đơn</span>
+                        </a>
+
+                        <a href="/Admin/TenantRisk"
+                           class="admin-nav-item @(activeSection == "tenant-risk" ? "active" : "")">
+                            <i class="fa-solid fa-shield-halved"></i>
+                            <span>Thẩm Định Rủi Ro AI</span>
+                        </a>
+
+                        <a asp-controller="Security" asp-action="Index"
+                           class="admin-nav-item @(activeSection == "ai-security" || ViewContext.RouteData.Values["controller"]?.ToString() == "Security" ? "active" : "")">
+                            <i class="fa-solid fa-lock"></i>
+                            <span>AI bảo mật</span>
+                        </a>
+
+                        <a asp-controller="Forecast" asp-action="Index"
+                           class="admin-nav-item @(activeSection == "ai-forecast" || ViewContext.RouteData.Values["controller"]?.ToString() == "Forecast" ? "active" : "")">
+                            <i class="fa-solid fa-chart-line"></i>
+                            <span>AI dự báo</span>
+                        </a>
+
+                        <a asp-controller="BusinessAnomaly" asp-action="Index"
+                           class="admin-nav-item @(activeSection == "ai-business-anomaly" || ViewContext.RouteData.Values["controller"]?.ToString() == "BusinessAnomaly" ? "active" : "")">
+                            <i class="fa-solid fa-clipboard-check"></i>
+                            <span>AI nghiệp vụ</span>
+                        </a>
+
+                        <a asp-controller="AdminAiNotifications" asp-action="Index"
+                           class="admin-nav-item @(activeSection == "ai-notifications" || ViewContext.RouteData.Values["controller"]?.ToString() == "AdminAiNotifications" ? "active" : "")">
+                            <i class="fa-solid fa-bell"></i>
+                            <span>Thông báo AI</span>
+                        </a>
+
+                        <a asp-controller="AdminLichSu"
+                           asp-action="Index"
+                           class="admin-nav-item @(activeSection == "lichsu" ? "active" : "")">
+                            <i class="fa-solid fa-clock-rotate-left"></i>
+                            <span>Lịch sử</span>
+                        </a>
+
+                        <a href="@Url.Action("Dashboard", "Admin", new { section = "bookings" })"
+                           class="admin-nav-item @(activeSection == "bookings" ? "active" : "")">
+                            <i class="fa-solid fa-clipboard-check"></i>
+                            <span>Yêu cầu thuê phòng</span>
+                        </a>
+
+                        <a href="@Url.Action("Dashboard", "Admin", new { section = "contacts" })"
+                           class="admin-nav-item @(activeSection == "contacts" ? "active" : "")">
+                            <i class="fa-solid fa-headset"></i>
+                            <span>Yêu cầu liên hệ</span>
+                        </a>
+
+                        <a asp-controller="AdminSuaChua"
+                           asp-action="Index"
+                           class="admin-nav-item @(activeSection == "suachua" ? "active" : "")">
+                            <i class="fa-solid fa-screwdriver-wrench"></i>
+                            <span>Yêu cầu sửa chữa</span>
+                        </a>
+
+                        <a asp-controller="AdminChat"
+                           asp-action="Index"
+                           class="admin-nav-item @(activeSection == "admin-chat" ? "active" : "")">
+                            <i class="fa-solid fa-comments"></i>
+                            <span>Tin nhắn hỗ trợ</span>
+                        </a>
+
+                        <a href="@Url.Action("Dashboard", "Admin", new { section = "users" })"
+                           class="admin-nav-item @(activeSection == "users" ? "active" : "")">
+                            <i class="fa-solid fa-users-gear"></i>
+                            <span>Người dùng</span>
+                        </a>
+
+                        <a href="@Url.Action("Dashboard", "Admin", new { section = "settings" })"
+                           class="admin-nav-item @(activeSection == "settings" ? "active" : "")">
+                            <i class="fa-solid fa-sliders"></i>
+                            <span>Cài đặt</span>
+                        </a>
+                    }
+                    else if (isKhachThue)
+                    {
+                        <div class="admin-nav-group-title">Thông tin thuê phòng</div>
+                        <a asp-controller="Khachthue"
+                           asp-action="Dashboard"
+                           class="admin-nav-item @(activeSection == "khach-dashboard" ? "active" : "")">
+                            <i class="fa-solid fa-chart-pie"></i>
+                            <span>Tổng quan của tôi</span>
+                        </a>
+                        <a asp-controller="Khachthue"
+                           asp-action="MyRoom"
+                           class="admin-nav-item @(activeSection == "khach-room" ? "active" : "")">
+                            <i class="fa-solid fa-door-open"></i>
+                            <span>Phòng đang thuê</span>
+                        </a>
+                        <a asp-controller="Khachthue"
+                           asp-action="MyContract"
+                           class="admin-nav-item @(activeSection == "khach-contract" ? "active" : "")">
+                            <i class="fa-solid fa-file-signature"></i>
+                            <span>Hợp đồng của tôi</span>
+                        </a>
+                        <a asp-controller="Khachthue"
+                           asp-action="HoaDons"
+                           class="admin-nav-item @(activeSection == "khach-invoices" ? "active" : "")">
+                            <i class="fa-solid fa-file-invoice-dollar"></i>
+                            <span>Hóa đơn của tôi</span>
+                        </a>
+                        <a asp-controller="KhachLichSu"
+                           asp-action="Index"
+                           class="admin-nav-item @(activeSection == "khach-lichsu" ? "active" : "")">
+                            <i class="fa-solid fa-clock-rotate-left"></i>
+                            <span>Lịch sử</span>
+                        </a>
+
+                        <div class="admin-nav-group-title">Trao đổi & hỗ trợ</div>
+                        <a asp-controller="KhachThongBao"
+                           asp-action="Index"
+                           class="admin-nav-item @(activeSection == "khach-thongbao" ? "active" : "")">
+                            <i class="fa-solid fa-bell"></i>
+                            <span>Thông báo</span>
+                        </a>
+                        <a asp-controller="Khachthue"
+                           asp-action="YeuCauSuaChua"
+                           class="admin-nav-item @(activeSection == "khach-suachua" ? "active" : "")">
+                            <i class="fa-solid fa-screwdriver-wrench"></i>
+                            <span>Yêu cầu sửa chữa</span>
+                        </a>
+
+                        <div class="admin-nav-group-title">Tài khoản</div>
+                        <a asp-controller="Khachthue"
+                           asp-action="Profile"
+                           class="admin-nav-item @(activeSection == "khach-profile" ? "active" : "")">
+                            <i class="fa-solid fa-id-card"></i>
+                            <span>Thông tin cá nhân</span>
+                        </a>
+                        <a asp-controller="Account"
+                           asp-action="ChangePassword"
+                           class="admin-nav-item">
+                            <i class="fa-solid fa-key"></i>
+                            <span>Đổi mật khẩu</span>
+                        </a>
+                    }
+                </nav>
+            </div>
+
+            <div class="admin-user-footer">
+                <div class="admin-user-info">
+                    <div class="admin-avatar-circle">
+                        @userInitials
+                    </div>
+
+                    <div class="admin-user-details">
+                        <div class="admin-user-name">@userName</div>
+                        <div class="admin-user-role">@userRole</div>
+                    </div>
+                </div>
+
+                <button type="button"
+                        class="admin-logout-icon"
+                        id="logoutButton"
+                        title="Đăng xuất">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </button>
+            </div>
+        </aside>
+
+        <main class="admin-main-content">
+            <header class="admin-topbar">
+                <div class="admin-topbar-left">
+                    <button type="button" class="house88-back-btn" data-house88-back data-fallback="@Url.Action("Dashboard", "Admin", new { section = "overview" })">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        Quay lại
+                    </button>
+
+                    <div class="admin-topbar-title">
+                        <span>@adminLayoutTenNhaTro</span>
+                        <strong>@(ViewBag.Title ?? "Hệ thống quản lý phòng trọ")</strong>
+                    </div>
+                </div>
+
+                <div class="admin-topbar-actions">
+                    @if (isAdmin)
+                    {
+                        @await Component.InvokeAsync("AdminNotification")
+                    }
+                    else if (isKhachThue)
+                    {
+                        <a asp-controller="KhachThongBao" asp-action="Index" class="customer-top-notice" title="Thông báo của tôi">
+                            <i class="fa-solid fa-bell"></i>
+                            @if (khachUnread > 0)
+                            {
+                                <span>@(khachUnread > 99 ? "99+" : khachUnread.ToString())</span>
+                            }
+                        </a>
+                    }
+
+                    <div class="admin-topbar-user">
+                        <div class="admin-avatar-circle small">@userInitials</div>
+                        <div>
+                            <strong>@userName</strong>
+                            <span>@userRole</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            @RenderBody()
+        </main>
+    </div>
+
+    <div class="admin-overlay" id="adminOverlay"></div>
+
+    @* Chat thông thường của khách thuê *@
+    @if (isKhachThue)
+    {
+        @await Html.PartialAsync("_ChatWidget")
+    }
+
+    @* Chat AI của Admin *@
+    @if (isAdmin)
+    {
+        @await Html.PartialAsync("_AdminAiChatWidget")
+    }
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="~/js/confirm-modal.js" asp-append-version="true"></script>
+
+    <script>
+        $('#logoutButton').click(function (event) {
+            event.preventDefault();
+            House88Confirm.show({
+                title: 'Xác nhận đăng xuất',
+                message: 'Bạn có chắc chắn muốn đăng xuất khỏi hệ thống không?',
+                okText: 'Đăng xuất'
+            }).then(function (ok) {
+                if (!ok) return;
+                $.post('@Url.Action("Logout", "Account")', function () {
+                    window.location.href = '@Url.Action("Login", "Account")';
+                });
+            });
+        });
+
+        $('#menuToggle').click(function () {
+            $('#adminSidebar').toggleClass('open');
+            $('#adminOverlay').toggleClass('show');
+        });
+
+        $('#adminOverlay').click(function () {
+            $('#adminSidebar').removeClass('open');
+            $('#adminOverlay').removeClass('show');
+        });
+
+        $(document).click(function (event) {
+            if ($(window).width() <= 768) {
+                if (!$(event.target).closest('#adminSidebar').length &&
+                    !$(event.target).closest('#menuToggle').length) {
+                    $('#adminSidebar').removeClass('open');
+                    $('#adminOverlay').removeClass('show');
+                }
+            }
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

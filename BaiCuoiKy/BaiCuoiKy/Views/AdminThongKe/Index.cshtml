@@ -1,0 +1,168 @@
+@model BaiCuoiKy.Models.ViewModel.AdminDoanhThuViewModel
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Thống kê doanh thu";
+    ViewBag.ActiveSection = "thongke-doanhthu";
+    var maxDoanhThu = Model.DoanhThuTheoThang.Any() ? Model.DoanhThuTheoThang.Max(x => x.DoanhThu) : 0;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-thongke.css" asp-append-version="true" />
+}
+
+<div class="revenue-page">
+    <div class="revenue-header">
+        <div>
+            <span class="eyebrow">Báo cáo tài chính</span>
+            <h1>Thống kê doanh thu</h1>
+            <p>Theo dõi doanh thu, công nợ, hóa đơn chờ xác nhận và hiệu quả khai thác phòng.</p>
+        </div>
+        <form method="get" class="year-filter">
+            <label>Năm</label>
+            <input type="number" name="nam" value="@Model.Nam" min="2020" max="2100" />
+            <button type="submit"><i class="fa-solid fa-filter"></i> Lọc</button>
+        </form>
+    </div>
+
+    <div class="revenue-stats">
+        <div class="stat-card primary">
+            <span>Tổng doanh thu</span>
+            <strong>@Model.TongDoanhThu.ToString("N0") đ</strong>
+            <small>@Model.SoHoaDonDaThanhToan hóa đơn đã thanh toán</small>
+        </div>
+        <div class="stat-card success">
+            <span>Doanh thu tháng này</span>
+            <strong>@Model.DoanhThuThangNay.ToString("N0") đ</strong>
+            <small>Tháng @DateTime.Now.Month/@DateTime.Now.Year</small>
+        </div>
+        <div class="stat-card warning">
+            <span>Chờ xác nhận</span>
+            <strong>@Model.ChoXacNhan.ToString("N0") đ</strong>
+            <small>@Model.SoHoaDonChoXacNhan hóa đơn khách đã báo trả</small>
+        </div>
+        <div class="stat-card danger">
+            <span>Công nợ cần thu</span>
+            <strong>@Model.TongConNo.ToString("N0") đ</strong>
+            <small>@Model.SoHoaDonChuaThanhToan hóa đơn chưa thanh toán/quá hạn</small>
+        </div>
+    </div>
+
+    <div class="revenue-grid">
+        <section class="panel chart-panel">
+            <div class="panel-title">
+                <div>
+                    <h2>Doanh thu theo tháng</h2>
+                    <p>Năm @Model.Nam</p>
+                </div>
+            </div>
+            <div class="bar-chart">
+                @foreach (var item in Model.DoanhThuTheoThang)
+                {
+                    var percent = maxDoanhThu > 0 ? Math.Max(6, (int)Math.Round((item.DoanhThu / maxDoanhThu) * 100)) : 6;
+                    <div class="bar-item">
+                        <div class="bar-value">@item.DoanhThu.ToString("N0")</div>
+                        <div class="bar-track">
+                            <div class="bar-fill" style="height:@percent%"></div>
+                        </div>
+                        <div class="bar-label">T@item.Thang</div>
+                    </div>
+                }
+            </div>
+        </section>
+
+        <section class="panel occupancy-panel">
+            <div class="panel-title">
+                <div>
+                    <h2>Tình trạng khai thác</h2>
+                    <p>Tổng quan phòng trọ</p>
+                </div>
+            </div>
+            <div class="occupancy-box">
+                <div class="circle-rate">
+                    @{
+                        var rate = Model.TongSoPhong > 0 ? Math.Round((decimal)Model.PhongDangThue / Model.TongSoPhong * 100, 0) : 0;
+                    }
+                    <strong>@rate%</strong>
+                    <span>đang thuê</span>
+                </div>
+                <div class="occupancy-list">
+                    <div><span>Tổng số phòng</span><strong>@Model.TongSoPhong</strong></div>
+                    <div><span>Đã cho thuê</span><strong>@Model.PhongDangThue</strong></div>
+                    <div><span>Đang trống</span><strong>@Model.PhongTrong</strong></div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="revenue-grid two">
+        <section class="panel">
+            <div class="panel-title">
+                <div>
+                    <h2>Top phòng doanh thu cao</h2>
+                    <p>Tính theo hóa đơn đã thanh toán trong năm @Model.Nam</p>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table class="clean-table">
+                    <thead>
+                        <tr>
+                            <th>Phòng</th>
+                            <th>Số hóa đơn</th>
+                            <th class="text-right">Doanh thu</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.TopPhongDoanhThu.Any())
+                        {
+                            foreach (var item in Model.TopPhongDoanhThu)
+                            {
+                                <tr>
+                                    <td>
+                                        <strong>@item.MaPhong</strong>
+                                        <small>@item.TenPhong</small>
+                                    </td>
+                                    <td>@item.SoHoaDon</td>
+                                    <td class="text-right money">@item.DoanhThu.ToString("N0") đ</td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr><td colspan="3" class="empty-cell">Chưa có dữ liệu doanh thu.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-title">
+                <div>
+                    <h2>Thanh toán gần đây</h2>
+                    <p>Các lần Admin đã xác nhận</p>
+                </div>
+                <a asp-controller="AdminLichSu" asp-action="Index" asp-route-tab="thanhtoan">Xem lịch sử</a>
+            </div>
+            <div class="payment-list">
+                @if (Model.ThanhToanGanDay.Any())
+                {
+                    foreach (var item in Model.ThanhToanGanDay)
+                    {
+                        <a class="payment-item" asp-controller="AdminHoaDon" asp-action="Details" asp-route-id="@item.HoaDonId">
+                            <div class="payment-icon"><i class="fa-solid fa-money-check-dollar"></i></div>
+                            <div>
+                                <strong>@item.KhachThue</strong>
+                                <span>Phòng @item.MaPhong • @item.NgayThanhToan.ToString("dd/MM/yyyy HH:mm")</span>
+                            </div>
+                            <b>@item.SoTien.ToString("N0") đ</b>
+                        </a>
+                    }
+                }
+                else
+                {
+                    <div class="empty-box">Chưa có lịch sử thanh toán.</div>
+                }
+            </div>
+        </section>
+    </div>
+</div>

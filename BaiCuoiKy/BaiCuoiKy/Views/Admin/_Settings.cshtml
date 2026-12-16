@@ -1,0 +1,89 @@
+@using BaiCuoiKy.Models
+@{
+    var thongTin = ViewBag.ThongTinNhaTro as ThongTinNhaTro;
+    var thanhToan = ViewBag.CaiDatThanhToan as CaiDatThanhToan;
+}
+
+<div class="settings-page">
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            <i class="fa-solid fa-circle-check"></i>
+            @TempData["Success"]
+        </div>
+    }
+
+    <div class="settings-grid">
+        <div class="settings-card">
+            <div class="settings-icon">
+                <i class="fa-solid fa-house-chimney"></i>
+            </div>
+            <div class="settings-content">
+                <h3>Thông tin nhà trọ</h3>
+                <p>Cấu hình tên nhà trọ, chủ trọ, địa chỉ, số điện thoại và ghi chú hiển thị trên hóa đơn in.</p>
+
+                @if (thongTin != null)
+                {
+                    <div class="settings-info">
+                        <strong>@thongTin.TenNhaTro</strong>
+                        <span>@thongTin.DiaChi</span>
+                        <span>@thongTin.SoDienThoai</span>
+                    </div>
+                }
+                else
+                {
+                    <div class="settings-info empty">Chưa cấu hình thông tin nhà trọ.</div>
+                }
+
+                <a asp-controller="Admin" asp-action="ThongTinNhaTro" class="settings-btn primary">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                    Cập nhật thông tin
+                </a>
+            </div>
+        </div>
+
+        <div class="settings-card">
+            <div class="settings-icon payment">
+                <i class="fa-solid fa-qrcode"></i>
+            </div>
+            <div class="settings-content">
+                <h3>Cài đặt QR thanh toán</h3>
+                <p>Thiết lập ngân hàng nhận tiền để hệ thống tự tạo mã QR theo đúng số tiền của từng hóa đơn.</p>
+
+                @if (thanhToan != null)
+                {
+                    <div class="settings-info">
+                        <strong>@thanhToan.TenChuTaiKhoan</strong>
+                        <span>@thanhToan.SoTaiKhoan - @thanhToan.TenNganHang</span>
+                    </div>
+                }
+                else
+                {
+                    <div class="settings-info empty">Chưa cấu hình tài khoản nhận tiền.</div>
+                }
+
+                <a asp-controller="AdminHoaDon" asp-action="CaiDatThanhToan" class="settings-btn">
+                    <i class="fa-solid fa-gear"></i>
+                    Cài đặt QR thanh toán
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .settings-page { padding: 4px 0 24px; }
+    .settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 22px; }
+    .settings-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 18px; padding: 24px; display: flex; gap: 18px; box-shadow: 0 10px 28px rgba(15, 23, 42, .07); }
+    .settings-icon { width: 56px; height: 56px; border-radius: 16px; background: #eff6ff; color: #2563eb; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+    .settings-icon.payment { background: #ecfdf5; color: #059669; }
+    .settings-content h3 { margin: 0 0 8px; font-size: 20px; font-weight: 800; color: #111827; }
+    .settings-content p { margin: 0 0 14px; color: #6b7280; line-height: 1.6; }
+    .settings-info { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 14px; padding: 12px 14px; margin-bottom: 16px; display: grid; gap: 4px; color: #374151; }
+    .settings-info strong { color: #111827; }
+    .settings-info.empty { color: #9ca3af; font-style: italic; }
+    .settings-btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 16px; border-radius: 12px; background: #111827; color: #fff; text-decoration: none; font-weight: 700; }
+    .settings-btn.primary { background: #2563eb; }
+    .alert { padding: 14px 16px; border-radius: 14px; margin-bottom: 18px; }
+    .alert-success { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+</style>

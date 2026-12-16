@@ -1,0 +1,229 @@
+@model IEnumerable<BaiCuoiKy.Models.HopDong>
+
+@{
+    Layout = "_AdminLayout";
+    ViewBag.Title = "Quản lý hợp đồng";
+    ViewBag.ActiveSection = "hopdong";
+
+    var contracts = Model?.ToList() ?? new List<BaiCuoiKy.Models.HopDong>();
+    var now = DateTime.Now.Date;
+    var sapHetHan = now.AddDays(30);
+
+    var totalContracts = ViewBag.TotalContracts ?? contracts.Count;
+    var activeContracts = ViewBag.ActiveContracts ?? contracts.Count(x => x.TrangThai == "DangHieuLuc");
+    var warningContracts = ViewBag.WarningContracts ?? contracts.Count(x => x.NgayKetThuc != null && x.NgayKetThuc.Value.Date >= now && x.NgayKetThuc.Value.Date <= sapHetHan && x.TrangThai != "DaKetThuc");
+    var endedContracts = ViewBag.EndedContracts ?? contracts.Count(x => x.TrangThai == "DaKetThuc");
+    var chuaThuCoc = ViewBag.ChuaThuCoc ?? contracts.Count(x => x.TrangThaiCoc == "ChuaThu" && x.TienCocDaThu <= 0);
+    var daThuCoc = ViewBag.DaThuCoc ?? contracts.Count(x => x.TrangThaiCoc == "DaThu" || x.TienCocDaThu > 0);
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-hopdong.css" asp-append-version="true" />
+}
+
+<div class="contract-page">
+
+    <div class="admin-page-header">
+        <div>
+            <h1 class="admin-page-title">Quản lý hợp đồng thuê</h1>
+            <p class="admin-page-subtitle">Theo dõi hợp đồng đang hiệu lực, sắp hết hạn, đã kết thúc và trạng thái tiền cọc</p>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            <i class="fa-solid fa-circle-check"></i>
+            @TempData["Success"]
+        </div>
+    }
+
+    <div class="contract-stats-grid">
+
+        <a class="contract-stat-card contract-stat-link" asp-controller="AdminHopDong" asp-action="Index">
+            <div class="contract-stat-icon stat-total"><i class="fa-solid fa-file-contract"></i></div>
+            <div class="contract-stat-info"><h3>@totalContracts</h3><p>Tổng hợp đồng</p></div>
+        </a>
+
+        <a class="contract-stat-card contract-stat-link" asp-controller="AdminHopDong" asp-action="Index" asp-route-trangThai="DangHieuLuc">
+            <div class="contract-stat-icon stat-active"><i class="fa-solid fa-circle-check"></i></div>
+            <div class="contract-stat-info"><h3>@activeContracts</h3><p>Đang hiệu lực</p></div>
+        </a>
+
+        <a class="contract-stat-card contract-stat-link" asp-controller="AdminHopDong" asp-action="Index" asp-route-canhBao="SapHetHan">
+            <div class="contract-stat-icon stat-warning"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <div class="contract-stat-info"><h3>@warningContracts</h3><p>Sắp hết hạn</p></div>
+        </a>
+
+        <a class="contract-stat-card contract-stat-link" asp-controller="AdminHopDong" asp-action="Index" asp-route-trangThai="DaKetThuc">
+            <div class="contract-stat-icon stat-ended"><i class="fa-solid fa-circle-xmark"></i></div>
+            <div class="contract-stat-info"><h3>@endedContracts</h3><p>Đã kết thúc</p></div>
+        </a>
+
+        <a class="contract-stat-card contract-stat-link" asp-controller="AdminHopDong" asp-action="Index" asp-route-coc="ChuaThu">
+            <div class="contract-stat-icon stat-warning"><i class="fa-solid fa-sack-xmark"></i></div>
+            <div class="contract-stat-info"><h3>@chuaThuCoc</h3><p>Chưa thu cọc</p></div>
+        </a>
+
+        <a class="contract-stat-card contract-stat-link" asp-controller="AdminHopDong" asp-action="Index" asp-route-coc="DaThu">
+            <div class="contract-stat-icon stat-active"><i class="fa-solid fa-sack-dollar"></i></div>
+            <div class="contract-stat-info"><h3>@daThuCoc</h3><p>Đã thu cọc</p></div>
+        </a>
+
+    </div>
+
+    <div class="admin-card contract-filter-card">
+        <form asp-controller="AdminHopDong" asp-action="Index" method="get" class="contract-filter-grid">
+            <div>
+                <label>Trạng thái hợp đồng</label>
+                <select class="form-control" name="trangThai">
+                    <option value="">Tất cả</option>
+                    @if (ViewBag.TrangThai == "DangHieuLuc") { <option value="DangHieuLuc" selected>Đang hiệu lực</option> } else { <option value="DangHieuLuc">Đang hiệu lực</option> }
+                    @if (ViewBag.TrangThai == "DaKetThuc") { <option value="DaKetThuc" selected>Đã kết thúc</option> } else { <option value="DaKetThuc">Đã kết thúc</option> }
+                </select>
+            </div>
+            <div>
+                <label>Cảnh báo</label>
+                <select class="form-control" name="canhBao">
+                    <option value="">Không lọc</option>
+                    @if (ViewBag.CanhBao == "SapHetHan") { <option value="SapHetHan" selected>Sắp hết hạn trong 30 ngày</option> } else { <option value="SapHetHan">Sắp hết hạn trong 30 ngày</option> }
+                </select>
+            </div>
+            <div>
+                <label>Tiền cọc</label>
+                <select class="form-control" name="coc">
+                    <option value="">Tất cả</option>
+                    @if (ViewBag.Coc == "ChuaThu") { <option value="ChuaThu" selected>Chưa thu cọc</option> } else { <option value="ChuaThu">Chưa thu cọc</option> }
+                    @if (ViewBag.Coc == "DaThu") { <option value="DaThu" selected>Đã thu cọc</option> } else { <option value="DaThu">Đã thu cọc</option> }
+                </select>
+            </div>
+            <div class="filter-actions">
+                <button class="btn btn-primary" type="submit"><i class="fa-solid fa-filter"></i> Lọc</button>
+                <a class="btn btn-secondary" asp-controller="AdminHopDong" asp-action="Index">Xóa lọc</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="admin-card">
+        <div class="admin-card-header">
+            <div class="admin-card-title-group">
+                <div class="admin-card-icon admin-card-icon-primary"><i class="fa-solid fa-file-contract"></i></div>
+                <div>
+                    <h3>Danh sách hợp đồng</h3>
+                    <p>Quản lý hợp đồng đang hiệu lực, sắp hết hạn, đã kết thúc và tiền cọc</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-card-body">
+            <div class="admin-table-wrapper">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th class="col-contract-id">Mã HĐ</th>
+                            <th class="col-tenant">Khách thuê</th>
+                            <th class="col-room">Phòng</th>
+                            <th class="col-date">Ngày bắt đầu</th>
+                            <th class="col-date">Ngày kết thúc</th>
+                            <th class="col-money">Giá thuê</th>
+                            <th class="col-money">Tiền cọc</th>
+                            <th class="col-status">Cọc</th>
+                            <th class="col-status">Trạng thái</th>
+                            <th class="col-actions">Thao tác</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @if (contracts.Any())
+                        {
+                            foreach (var item in contracts)
+                            {
+                                var isSapHetHan = item.NgayKetThuc != null && item.NgayKetThuc.Value.Date >= now && item.NgayKetThuc.Value.Date <= sapHetHan && item.TrangThai != "DaKetThuc";
+                                <tr class="@(isSapHetHan ? "contract-warning-row" : "")">
+                                    <td class="col-contract-id"><strong>#@item.Id</strong></td>
+
+                                    <td class="col-tenant">
+                                        <div class="contract-user-cell">
+                                            <div class="contract-avatar"><i class="fa-solid fa-user"></i></div>
+                                            <div class="contract-user-info">
+                                                <strong>@(item.User?.FullName ?? "Không có tên")</strong>
+                                                <small>@(item.User?.Email ?? "Chưa có email")</small>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <td class="col-room"><strong>@(item.Tro?.MaPhong ?? item.Tro?.TieuDe ?? "Chưa có phòng")</strong></td>
+                                    <td class="col-date">@item.NgayBatDau.ToString("dd/MM/yyyy")</td>
+                                    <td class="col-date">@(item.NgayKetThuc?.ToString("dd/MM/yyyy") ?? "Không thời hạn")</td>
+                                    <td class="col-money">@item.GiaThueHangThang.ToString("N0") đ</td>
+                                    <td class="col-money">@item.TienCoc.ToString("N0") đ</td>
+
+                                    <td class="col-status">
+                                        @if (item.TrangThaiCoc == "DaThu" || item.TienCocDaThu > 0)
+                                        {
+                                            <span class="badge contract-status-active"><i class="fa-solid fa-circle-check"></i> Đã thu</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge contract-status-warning"><i class="fa-solid fa-clock"></i> Chưa thu</span>
+                                        }
+                                    </td>
+
+                                    <td class="col-status">
+                                        @if (item.TrangThai == "DaKetThuc")
+                                        {
+                                            <span class="badge contract-status-ended"><i class="fa-solid fa-circle-xmark"></i> Đã kết thúc</span>
+                                        }
+                                        else if (isSapHetHan)
+                                        {
+                                            <span class="badge contract-status-warning"><i class="fa-solid fa-triangle-exclamation"></i> Sắp hết hạn</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge contract-status-active"><i class="fa-solid fa-circle-check"></i> Đang hiệu lực</span>
+                                        }
+                                    </td>
+
+                                    <td class="col-actions">
+                                        <div class="contract-table-actions">
+                                            <a asp-controller="AdminHopDong" asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">
+                                                <i class="fa-solid fa-eye"></i> Chi tiết
+                                            </a>
+
+                                            <a asp-controller="AdminHoaDon" asp-action="CreateFromRoom" asp-route-troId="@item.TroId" class="btn btn-sm btn-outline-primary">
+                                                <i class="fa-solid fa-file-invoice-dollar"></i> Hóa đơn
+                                            </a>
+
+                                            @if (item.TrangThai != "DaKetThuc")
+                                            {
+                                                <form asp-controller="AdminHopDong" asp-action="KetThuc" asp-route-id="@item.Id" method="post">
+                                                    @Html.AntiForgeryToken()
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger" data-confirm="Bạn có chắc muốn kết thúc hợp đồng này không?" data-confirm-title="Kết thúc hợp đồng" data-confirm-ok="Kết thúc" data-confirm-type="danger">
+                                                        <i class="fa-solid fa-ban"></i> Kết thúc
+                                                    </button>
+                                                </form>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="10">
+                                    <div class="contract-empty">
+                                        <i class="fa-solid fa-file-circle-xmark"></i>
+                                        <h4>Không có hợp đồng phù hợp</h4>
+                                        <p>Thử xóa bộ lọc hoặc kiểm tra lại dữ liệu hợp đồng.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>

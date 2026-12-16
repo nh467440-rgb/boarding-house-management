@@ -1,0 +1,164 @@
+@model IEnumerable<BaiCuoiKy.Models.Tro>
+@using BaiCuoiKy.Models
+
+@functions {
+    private string RoomImage(Tro item)
+    {
+        var raw = item.AnhPhongs?.FirstOrDefault(a => a.IsMain)?.Url
+                  ?? item.AnhPhongs?.FirstOrDefault()?.Url;
+
+        if (string.IsNullOrWhiteSpace(raw)) return Url.Content("~/images/Tro.png");
+        raw = raw.Trim().Replace("\\", "/");
+
+        if (raw.StartsWith("http://") || raw.StartsWith("https://")) return raw;
+        if (raw.StartsWith("~/")) return Url.Content(raw);
+        if (raw.StartsWith("/")) return Url.Content("~" + raw);
+        if (raw.StartsWith("wwwroot/")) return Url.Content("~/" + raw.Substring("wwwroot/".Length));
+        if (raw.StartsWith("images/")) return Url.Content("~/" + raw);
+        if (raw.StartsWith("rooms/")) return Url.Content("~/images/" + raw);
+
+        return Url.Content("~/images/rooms/" + raw);
+    }
+}
+
+@{
+    ViewData["Title"] = "Danh mục phòng cho thuê - House88";
+    var categories = ViewBag.Categories as List<Category> ?? new List<Category>();
+    int? selectedCategoryId = ViewBag.SelectedCategoryId as int?;
+    var selectedCategory = ViewBag.SelectedCategory as Category;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Category.css" asp-append-version="true" />
+}
+
+<div class="category-page-v2">
+    <section class="category-hero-v2">
+        <div class="container">
+            <div class="category-hero-content-v2">
+                <span class="category-eyebrow-v2">
+                    <i class="fas fa-layer-group"></i>
+                    Danh mục phòng
+                </span>
+                <h1>Chọn loại phòng phù hợp</h1>
+                <p>Danh mục nằm bên trái, danh sách phòng thuộc danh mục được hiển thị bên phải để người dùng xem nhanh hơn.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="category-browser-section">
+        <div class="container">
+            <div class="category-browser-layout">
+                <aside class="category-sidebar-v2">
+                    <div class="category-sidebar-card">
+                        <div class="category-sidebar-head">
+                            <h3>Danh mục</h3>
+                            <span>@categories.Count loại</span>
+                        </div>
+
+                        <div class="category-list-v2">
+                            @if (categories.Any())
+                            {
+                                foreach (var cat in categories)
+                                {
+                                    var active = selectedCategoryId == cat.Id;
+                                    <a asp-controller="Home"
+                                       asp-action="Category"
+                                       asp-route-categoryId="@cat.Id"
+                                       class="category-link-v2 @(active ? "active" : "")">
+                                        <span class="category-link-icon">
+                                            <i class="fas fa-building"></i>
+                                        </span>
+                                        <span class="category-link-text">
+                                            <strong>@cat.TenDanhMuc</strong>
+                                            @if (!string.IsNullOrWhiteSpace(cat.MoTa))
+                                            {
+                                                <small>@cat.MoTa</small>
+                                            }
+                                        </span>
+                                        <i class="fas fa-chevron-right category-link-arrow"></i>
+                                    </a>
+                                }
+                            }
+                            else
+                            {
+                                <div class="category-empty-left">
+                                    <i class="fas fa-folder-open"></i>
+                                    Chưa có danh mục
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </aside>
+
+                <main class="category-room-content-v2">
+                    <div class="category-room-head-v2">
+                        <div>
+                            <span class="section-label-v2">Danh sách phòng</span>
+                            <h2>@(selectedCategory?.TenDanhMuc ?? "Tất cả phòng")</h2>
+                            <p>
+                                Có <strong>@(Model?.Count() ?? 0)</strong> phòng đang hiển thị trong danh mục này.
+                            </p>
+                        </div>
+
+                        <a asp-controller="Home" asp-action="Search" asp-route-categoryId="@selectedCategoryId" class="btn-category-search-v2">
+                            <i class="fas fa-filter"></i>
+                            Lọc nâng cao
+                        </a>
+                    </div>
+
+                    @if (Model != null && Model.Any())
+                    {
+                        <div class="category-room-grid-v2">
+                            @foreach (var item in Model)
+                            {
+                                <article class="category-room-card-v2">
+                                    <a asp-controller="Tro" asp-action="Details" asp-route-id="@item.Id" class="category-room-image-v2">
+                                        <img src="@RoomImage(item)" alt="@item.TieuDe" loading="lazy" />
+                                        <span class="category-room-status-v2 @(item.TrangThai == TrangThaiPhong.DangXuLy ? "pending" : "available")">
+                                            @(item.TrangThai == TrangThaiPhong.DangXuLy ? "Đang xử lý" : "Còn phòng")
+                                        </span>
+                                    </a>
+
+                                    <div class="category-room-body-v2">
+                                        <div class="category-room-price-v2">
+                                            @item.Gia.ToString("N0") <span>VNĐ/tháng</span>
+                                        </div>
+
+                                        <h3>
+                                            <a asp-controller="Tro" asp-action="Details" asp-route-id="@item.Id">@item.TieuDe</a>
+                                        </h3>
+
+                                        <div class="category-room-meta-v2">
+                                            <span><i class="fas fa-door-open"></i> @item.MaPhong</span>
+                                            <span><i class="fas fa-ruler-combined"></i> @item.DienTich m²</span>
+                                        </div>
+
+                                        <a asp-controller="Tro" asp-action="Details" asp-route-id="@item.Id" class="btn-view-room-v2">
+                                            Xem chi tiết
+                                            <i class="fas fa-arrow-right"></i>
+                                        </a>
+                                    </div>
+                                </article>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="category-empty-right-v2">
+                            <div class="category-empty-icon-v2">
+                                <i class="fas fa-house-circle-xmark"></i>
+                            </div>
+                            <h3>Danh mục này chưa có phòng</h3>
+                            <p>Bạn có thể chọn danh mục khác hoặc quay lại trang tìm kiếm để xem thêm phòng phù hợp.</p>
+                            <a asp-controller="Home" asp-action="Search" class="btn-empty-search-v2">
+                                <i class="fas fa-magnifying-glass"></i>
+                                Tìm phòng khác
+                            </a>
+                        </div>
+                    }
+                </main>
+            </div>
+        </div>
+    </section>
+</div>

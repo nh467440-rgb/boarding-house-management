@@ -1,0 +1,287 @@
+@using BaiCuoiKy.Models.ViewModel
+@using BaiCuoiKy.Models
+@using System.Text.Json
+@model DashboardViewModel
+
+@{
+    ViewBag.Title = "Dashboard";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    var activeSection = Model?.ActiveSection ?? Convert.ToString(ViewBag.ActiveSection) ?? "overview";
+
+    var pageTitle = "Tổng quan hệ thống";
+    var pageDesc = "Thống kê toàn cảnh và hoạt động gần đây của hệ thống.";
+
+    switch (activeSection)
+    {
+        case "overview":
+            pageTitle = "Tổng quan & doanh thu";
+            pageDesc = $"Theo dõi nhanh vận hành phòng, công nợ, hóa đơn và doanh thu của hệ thống.";
+            break;
+
+        case "rooms":
+            pageTitle = "Quản lý phòng trọ";
+            pageDesc = "Danh sách, tình trạng và thông tin phòng trọ.";
+            break;
+
+        case "categories":
+            pageTitle = "Quản lý danh mục";
+            pageDesc = "Thêm, sửa, xóa các danh mục phòng trọ.";
+            break;
+
+        case "bookings":
+            pageTitle = "Yêu cầu thuê phòng";
+            pageDesc = "Tiếp nhận yêu cầu thuê phòng, duyệt thành khách thuê chính thức hoặc từ chối.";
+            break;
+
+        case "contacts":
+            pageTitle = "Yêu cầu liên hệ";
+            pageDesc = "Tiếp nhận các khách hàng muốn được tư vấn thêm trước khi thuê phòng.";
+            break;
+
+        case "users":
+            pageTitle = "Quản lý người dùng";
+            pageDesc = "Quản lý tài khoản người dùng hệ thống.";
+            break;
+
+        case "settings":
+            pageTitle = "Cài đặt hệ thống";
+            pageDesc = "Cấu hình chung, bảo mật và tùy chỉnh nền tảng.";
+            break;
+    }
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Admin-Dashboard.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Admin-Users.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/dashboard-merged.css" asp-append-version="true" />
+}
+
+<div class="admin-dashboard-page">
+
+    @if (activeSection != "overview")
+    {
+        <div class="admin-page-header">
+            <div>
+                <h1 class="admin-page-title">@pageTitle</h1>
+                <p class="admin-page-subtitle">@pageDesc</p>
+            </div>
+        </div>
+    }
+
+    <div id="contentRenderer" class="admin-content-renderer">
+        @if (activeSection == "overview" || string.IsNullOrEmpty(activeSection))
+        {
+            await Html.RenderPartialAsync("_Overview");
+        }
+        else if (activeSection == "rooms")
+        {
+            await Html.RenderPartialAsync("_Rooms");
+        }
+        else if (activeSection == "categories")
+        {
+            await Html.RenderPartialAsync("_Categories");
+        }
+        else if (activeSection == "bookings")
+        {
+            await Html.RenderPartialAsync("_Bookings", ViewBag.Bookings as List<Booking> ?? new List<Booking>());
+        }
+        else if (activeSection == "contacts")
+        {
+            await Html.RenderPartialAsync("_YeuCauLienHe", ViewBag.YeuCauLienHes as List<YeuCauLienHe> ?? new List<YeuCauLienHe>());
+        }
+        else if (activeSection == "users")
+        {
+            await Html.RenderPartialAsync("Users");
+        }
+        else if (activeSection == "settings")
+        {
+            await Html.RenderPartialAsync("_Settings");
+        }
+    </div>
+
+</div>
+
+@section Scripts {
+    @if (activeSection == "overview" || string.IsNullOrEmpty(activeSection))
+    {
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+        <script>
+            window.addEventListener("load", function () {
+                const rentalMonths = @Html.Raw(JsonSerializer.Serialize(ViewBag.RentalMonths ?? new List<string>()));
+                const rentalCounts = @Html.Raw(JsonSerializer.Serialize(ViewBag.RentalCounts ?? new List<int>()));
+                const revenueLabels = @Html.Raw(JsonSerializer.Serialize(ViewBag.DoanhThuLabels ?? new List<string>()));
+                const revenueValues = @Html.Raw(JsonSerializer.Serialize(ViewBag.DoanhThuValues ?? new List<decimal>()));
+                const revenueInvoiceCounts = @Html.Raw(JsonSerializer.Serialize(ViewBag.DoanhThuHoaDonCounts ?? new List<int>()));
+                const dashboardBieuDo = '@(ViewBag.DashboardBieuDo ?? "ThoiGian")';
+
+                const availableRooms = @(ViewBag.AvailableRooms ?? 0);
+                const processingRooms = @(ViewBag.ProcessingRooms ?? 0);
+                const rentedRooms = @(ViewBag.RentedRooms ?? 0);
+
+                const bookingCtx = document.getElementById('bookingChart');
+
+                if (bookingCtx && typeof Chart !== 'undefined') {
+                    new Chart(bookingCtx, {
+                        type: 'bar',
+                        data: {
+                            labels: rentalMonths.length > 0 ? rentalMonths : ['Chưa có dữ liệu'],
+                            datasets: [{
+                                label: 'Số phòng cho thuê',
+                                data: rentalCounts.length > 0 ? rentalCounts : [0],
+                                backgroundColor: '#2563EB',
+                                borderColor: '#1D4ED8',
+                                borderWidth: 1,
+                                borderRadius: 8,
+                                maxBarThickness: 42
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    labels: {
+                                        color: '#374151',
+                                        font: {
+                                            size: 13,
+                                            weight: 'bold'
+                                        }
+                                    }
+                                }
+                            },
+                            scales: {
+                                x: {
+                                    ticks: {
+                                        color: '#6B7280'
+                                    },
+                                    grid: {
+                                        display: false
+                                    }
+                                },
+                                y: {
+                                    beginAtZero: true,
+                                    ticks: {
+                                        precision: 0,
+                                        color: '#6B7280'
+                                    },
+                                    grid: {
+                                        color: '#E5E7EB'
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+
+                const revenueCtx = document.getElementById('revenueChart');
+
+                if (revenueCtx && typeof Chart !== 'undefined') {
+                    new Chart(revenueCtx, {
+                        type: dashboardBieuDo === 'Phong' ? 'bar' : 'line',
+                        data: {
+                            labels: revenueLabels.length > 0 ? revenueLabels : ['Chưa có dữ liệu'],
+                            datasets: [{
+                                label: dashboardBieuDo === 'Phong' ? 'Doanh thu theo phòng' : 'Doanh thu',
+                                data: revenueValues.length > 0 ? revenueValues : [0],
+                                backgroundColor: '#DBEAFE',
+                                borderColor: '#2563EB',
+                                borderWidth: 3,
+                                tension: 0.35,
+                                fill: dashboardBieuDo !== 'Phong',
+                                pointRadius: 4,
+                                pointHoverRadius: 6,
+                                borderRadius: dashboardBieuDo === 'Phong' ? 8 : 0,
+                                maxBarThickness: 44
+                            }, {
+                                label: 'Số hóa đơn',
+                                data: revenueInvoiceCounts.length > 0 ? revenueInvoiceCounts : [0],
+                                type: 'bar',
+                                yAxisID: 'y1',
+                                backgroundColor: '#E0E7FF',
+                                borderColor: '#6366F1',
+                                borderWidth: 1,
+                                borderRadius: 8,
+                                maxBarThickness: 26
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    labels: {
+                                        color: '#374151',
+                                        font: { size: 13, weight: 'bold' }
+                                    }
+                                }
+                            },
+                            scales: {
+                                x: { ticks: { color: '#6B7280' }, grid: { display: false } },
+                                y: {
+                                    beginAtZero: true,
+                                    ticks: {
+                                        color: '#6B7280',
+                                        callback: function(value) { return new Intl.NumberFormat('vi-VN').format(value) + ' đ'; }
+                                    },
+                                    grid: { color: '#E5E7EB' }
+                                },
+                                y1: {
+                                    beginAtZero: true,
+                                    position: 'right',
+                                    ticks: { precision: 0, color: '#6B7280' },
+                                    grid: { drawOnChartArea: false }
+                                }
+                            }
+                        }
+                    });
+                }
+
+                const roomStatusCtx = document.getElementById('roomStatusChart');
+
+                if (roomStatusCtx && typeof Chart !== 'undefined') {
+                    new Chart(roomStatusCtx, {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['Đang trống', 'Đang xử lý', 'Đã cho thuê'],
+                            datasets: [{
+                                label: 'Số phòng',
+                                data: [
+                                    availableRooms,
+                                    processingRooms,
+                                    rentedRooms
+                                ],
+                                backgroundColor: [
+                                    '#22C55E',
+                                    '#F59E0B',
+                                    '#2563EB'
+                                ],
+                                borderColor: '#FFFFFF',
+                                borderWidth: 3
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            cutout: '65%',
+                            plugins: {
+                                legend: {
+                                    position: 'bottom',
+                                    labels: {
+                                        color: '#374151',
+                                        padding: 18,
+                                        font: {
+                                            size: 13,
+                                            weight: 'bold'
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+            });
+        </script>
+    }
+}

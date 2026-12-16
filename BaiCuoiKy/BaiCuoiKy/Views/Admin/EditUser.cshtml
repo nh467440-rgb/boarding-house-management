@@ -1,0 +1,320 @@
+﻿@model BaiCuoiKy.Models.ViewModel.EditUserViewModel
+
+@{
+    Layout = "_AdminLayout";
+    ViewBag.Title = "Chỉnh sửa người dùng";
+    ViewBag.ActiveSection = "users";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Admin-EditUser.css" asp-append-version="true" />
+}
+
+<div class="admin-edit-user-page">
+
+    <div class="admin-page-header">
+        <div>
+            <a href="@Url.Action("Dashboard", "Admin", new { section = "users" })" class="admin-back-link">
+                <i class="fas fa-arrow-left"></i>
+                Quay lại danh sách người dùng
+            </a>
+
+            <h1 class="admin-page-title">Chỉnh sửa người dùng</h1>
+            <p class="admin-page-subtitle">Cập nhật thông tin cá nhân, trạng thái và quyền truy cập cho tài khoản</p>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="admin-alert admin-alert-success">
+            <i class="fas fa-check-circle"></i>
+            <span>@TempData["Success"]</span>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="admin-alert admin-alert-danger">
+            <i class="fas fa-exclamation-circle"></i>
+            <span>@TempData["Error"]</span>
+        </div>
+    }
+
+    <form asp-action="Edit" method="post" class="admin-edit-form">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+
+        <div class="admin-edit-grid">
+
+            <div class="admin-edit-left">
+
+                <div class="admin-card">
+                    <div class="admin-card-header">
+                        <div class="admin-card-title-group">
+                            <div class="admin-card-icon admin-card-icon-primary">
+                                <i class="fas fa-user-circle"></i>
+                            </div>
+
+                            <div>
+                                <h3>Thông tin cá nhân</h3>
+                                <p>Thông tin cơ bản của người dùng trong hệ thống</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="admin-card-body">
+
+                        <div class="admin-form-grid-2">
+                            <div class="admin-form-group">
+                                <label asp-for="UserName" class="admin-form-label">
+                                    <i class="fas fa-user"></i>
+                                    Tên đăng nhập
+                                </label>
+
+                                <input asp-for="UserName"
+                                       class="admin-input"
+                                       placeholder="Nhập tên đăng nhập" />
+
+                                <span asp-validation-for="UserName" class="admin-validation-error"></span>
+                            </div>
+
+                            <div class="admin-form-group">
+                                <label asp-for="FullName" class="admin-form-label">
+                                    <i class="fas fa-user-tag"></i>
+                                    Họ và tên
+                                </label>
+
+                                <input asp-for="FullName"
+                                       class="admin-input"
+                                       placeholder="Nhập họ và tên" />
+
+                                <span asp-validation-for="FullName" class="admin-validation-error"></span>
+                            </div>
+                        </div>
+
+                        <div class="admin-form-group">
+                            <label asp-for="Email" class="admin-form-label">
+                                <i class="fas fa-envelope"></i>
+                                Email
+                            </label>
+
+                            <input asp-for="Email"
+                                   class="admin-input"
+                                   placeholder="example@email.com" />
+
+                            <span asp-validation-for="Email" class="admin-validation-error"></span>
+                        </div>
+
+                        <div class="admin-form-grid-2">
+                            <div class="admin-form-group">
+                                <label asp-for="PhoneNumber" class="admin-form-label">
+                                    <i class="fas fa-phone"></i>
+                                    Số điện thoại
+                                </label>
+
+                                <input asp-for="PhoneNumber"
+                                       class="admin-input"
+                                       placeholder="0123456789" />
+
+                                <span asp-validation-for="PhoneNumber" class="admin-validation-error"></span>
+                            </div>
+
+                            <div class="admin-form-group">
+                                <label asp-for="Address" class="admin-form-label">
+                                    <i class="fas fa-location-dot"></i>
+                                    Địa chỉ
+                                </label>
+
+                                <input asp-for="Address"
+                                       class="admin-input"
+                                       placeholder="Nhập địa chỉ" />
+
+                                <span asp-validation-for="Address" class="admin-validation-error"></span>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="admin-card">
+                    <div class="admin-card-header">
+                        <div class="admin-card-title-group">
+                            <div class="admin-card-icon admin-card-icon-info">
+                                <i class="fas fa-user-shield"></i>
+                            </div>
+
+                            <div>
+                                <h3>Phân quyền người dùng</h3>
+                                <p>Chọn vai trò phù hợp cho tài khoản này</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="admin-card-body">
+
+                        <div class="admin-roles-grid">
+                            @if (Model.Roles != null && Model.Roles.Any())
+                            {
+                                foreach (var role in Model.Roles)
+                                {
+                                    bool isChecked = Model.UserRoles != null && Model.UserRoles.Contains(role);
+
+                                    <label class="admin-role-card @(isChecked ? "active" : "")">
+                                        <input type="checkbox"
+                                               name="SelectedRoles"
+                                               value="@role"
+                                        @(isChecked ? "checked" : "") />
+
+                                        <div class="admin-role-content">
+                                            <div class="admin-role-icon">
+                                                @if (role == "Admin")
+                                                {
+                                                    <i class="fas fa-crown"></i>
+                                                }
+                                                else if (role == "Landlord")
+                                                {
+                                                    <i class="fas fa-building"></i>
+                                                }
+                                                else if (role == "Tenant")
+                                                {
+                                                    <i class="fas fa-home"></i>
+                                                }
+                                                else
+                                                {
+                                                    <i class="fas fa-user"></i>
+                                                }
+                                            </div>
+
+                                            <div class="admin-role-info">
+                                                <h4>@role</h4>
+
+                                                @if (role == "Admin")
+                                                {
+                                                    <p>Quyền quản trị hệ thống</p>
+                                                }
+                                                else if (role == "Landlord")
+                                                {
+                                                    <p>Quyền đăng tin cho thuê</p>
+                                                }
+                                                else if (role == "Tenant")
+                                                {
+                                                    <p>Quyền thuê phòng trọ</p>
+                                                }
+                                                else
+                                                {
+                                                    <p>Quyền truy cập cơ bản</p>
+                                                }
+                                            </div>
+
+                                            <div class="admin-role-check">
+                                                <i class="fas fa-check-circle"></i>
+                                            </div>
+                                        </div>
+                                    </label>
+                                }
+                            }
+                            else
+                            {
+                                <div class="admin-empty-role">
+                                    <i class="fas fa-user-shield"></i>
+                                    <p>Chưa có vai trò nào trong hệ thống</p>
+                                </div>
+                            }
+                        </div>
+
+                        <div asp-validation-summary="All" class="admin-validation-summary"></div>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="admin-edit-right">
+
+                <div class="admin-card admin-account-card">
+                    <div class="admin-card-header">
+                        <div class="admin-card-title-group">
+                            <div class="admin-card-icon admin-card-icon-warning">
+                                <i class="fas fa-shield-halved"></i>
+                            </div>
+
+                            <div>
+                                <h3>Quản lý tài khoản</h3>
+                                <p>Trạng thái đăng nhập của tài khoản</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="admin-card-body">
+
+                        <div class="admin-user-preview">
+                            <div class="admin-user-preview-avatar">
+                                @(string.IsNullOrWhiteSpace(Model.FullName)
+                                    ? "U"
+                                    : Model.FullName.Substring(0, 1).ToUpper())
+                            </div>
+
+                            <div>
+                                <h4>@(Model.FullName ?? "Người dùng")</h4>
+                                <p>@(Model.Email ?? "Chưa có email")</p>
+                            </div>
+                        </div>
+
+                        <div class="admin-toggle-box">
+                            <div class="admin-toggle-info">
+                                <div class="admin-toggle-icon">
+                                    <i class="fas fa-lock"></i>
+                                </div>
+
+                                <div>
+                                    <h4>Khóa tài khoản</h4>
+                                    <p>Người dùng sẽ không thể đăng nhập khi tài khoản bị khóa.</p>
+                                </div>
+                            </div>
+
+                            <label class="admin-switch">
+                                <input type="checkbox" asp-for="IsLocked" />
+                                <span class="admin-switch-slider"></span>
+                            </label>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="admin-action-card">
+                    <a href="@Url.Action("Dashboard", "Admin", new { section = "users" })" class="admin-btn admin-btn-outline">
+                        <i class="fas fa-times"></i>
+                        Hủy bỏ
+                    </a>
+
+                    <button type="submit" class="admin-btn admin-btn-primary">
+                        <i class="fas fa-save"></i>
+                        Lưu thay đổi
+                    </button>
+                </div>
+
+            </div>
+
+        </div>
+    </form>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/Admin-EditUsers.js" asp-append-version="true"></script>
+
+    <script>
+        document.querySelectorAll('.admin-role-card input[type="checkbox"]').forEach(function (checkbox) {
+            checkbox.addEventListener('change', function () {
+                const card = this.closest('.admin-role-card');
+
+                if (this.checked) {
+                    card.classList.add('active');
+                } else {
+                    card.classList.remove('active');
+                }
+            });
+        });
+    </script>
+}

@@ -1,0 +1,253 @@
+@model List<BaiCuoiKy.Models.TenantRiskDto>
+@{
+    ViewData["Title"] = "Thẩm Định & Quản Trị Rủi Ro Khách Thuê";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.ActiveSection = "tenant-risk";
+    int countA = Model != null ? Model.Count(x => x.HangRuiRo == "A") : 0;
+    int countB = Model != null ? Model.Count(x => x.HangRuiRo == "B") : 0;
+    int countC = Model != null ? Model.Count(x => x.HangRuiRo == "C") : 0;
+    int totalTenants = Model != null ? Model.Count : 0;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-tenant-risk.css" asp-append-version="true" />
+}
+
+<div class="tenant-risk-page">
+    <!-- Header -->
+    <div class="risk-page-header">
+        <div class="risk-header-title">
+            <h1>
+                <i class="fa-solid fa-shield-halved"></i>
+                Thẩm Định & Quản Trị Rủi Ro Khách Thuê
+            </h1>
+            <p>Hệ thống tính toán chỉ số rủi ro nội bộ từ PostgreSQL kết hợp thẩm định tự động bằng mô hình AI Qwen 2.5</p>
+        </div>
+    </div>
+
+    <!-- 3 Thẻ KPI phân hạng -->
+    <div class="risk-kpi-grid">
+        <div class="risk-kpi-card rank-a">
+            <div>
+                <span class="risk-kpi-label">Hạng A: An Toàn (Khách Chuẩn)</span>
+                <span class="risk-kpi-value">@countA khách</span>
+            </div>
+            <div class="risk-kpi-icon">
+                <i class="fa-solid fa-check"></i>
+            </div>
+        </div>
+
+        <div class="risk-kpi-card rank-b">
+            <div>
+                <span class="risk-kpi-label">Hạng B: Theo Dõi (Rủi Ro Trung Bình)</span>
+                <span class="risk-kpi-value">@countB khách</span>
+            </div>
+            <div class="risk-kpi-icon">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+        </div>
+
+        <div class="risk-kpi-card rank-c">
+            <div>
+                <span class="risk-kpi-label">Hạng C: Báo Động (Nguy Hiểm Cao)</span>
+                <span class="risk-kpi-value">@countC khách</span>
+            </div>
+            <div class="risk-kpi-icon">
+                <i class="fa-solid fa-circle-exclamation"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bảng dữ liệu điểm tín dụng -->
+    <div class="risk-card">
+        <div class="risk-card-header">
+            <h2>
+                <i class="fa-solid fa-ranking-star text-primary"></i>
+                Bảng Xếp Hạng Tín Dụng & Rủi Ro Hợp Đồng
+            </h2>
+            <span class="header-badge">@totalTenants khách thuê</span>
+        </div>
+        <div class="risk-table-wrapper">
+            <table class="risk-table">
+                <thead>
+                    <tr>
+                        <th>Khách Thuê</th>
+                        <th>Phòng</th>
+                        <th>Nợ Hiện Tại</th>
+                        <th>Tiền Cọc</th>
+                        <th>Tỷ Lệ Nợ/Cọc</th>
+                        <th>Trễ Hạn</th>
+                        <th>Điểm Tín Dụng</th>
+                        <th>Phân Hạng</th>
+                        <th style="text-align: center;">Thẩm Định AI</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            var rankClass = item.HangRuiRo == "A" ? "rank-a" : item.HangRuiRo == "B" ? "rank-b" : "rank-c";
+                            <tr>
+                                <td>
+                                    <div class="tenant-info">
+                                        <span class="tenant-name">@item.HoTen</span>
+                                        <span class="tenant-phone"><i class="fa-solid fa-phone"></i> @item.SoDienThoai</span>
+                                    </div>
+                                </td>
+                                <td><span class="room-pill">Phòng @item.MaPhong</span></td>
+                                <td>
+                                    <strong style="color: @(item.TongNo > 0 ? "#DC2626" : "#059669"); font-weight: 800;">
+                                        @item.TongNo.ToString("N0")đ
+                                    </strong>
+                                </td>
+                                <td><strong>@item.TienCoc.ToString("N0")đ</strong></td>
+                                <td>
+                                    <span style="font-weight: 800; color: @(item.TyLeNoTrenCoc > 100 ? "#DC2626" : item.TyLeNoTrenCoc > 70 ? "#D97706" : "#059669");">
+                                        @item.TyLeNoTrenCoc%
+                                    </span>
+                                </td>
+                                <td>
+                                    <span style="font-weight: 700; color: @(item.SoLanTreHan > 0 ? "#D97706" : "#64748B");">
+                                        @item.SoLanTreHan lần
+                                    </span>
+                                </td>
+                                <td class="score-cell">
+                                    <div class="score-bar-wrap">
+                                        <div class="score-bar">
+                                            <div class="score-bar-fill @rankClass" style="width: @Math.Min(100, Math.Max(0, item.DiemTinDung))%;"></div>
+                                        </div>
+                                        <span class="score-num">@item.DiemTinDung</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="risk-rank-badge @rankClass">
+                                        @if (item.HangRuiRo == "A")
+                                        {
+                                            <i class="fa-solid fa-circle-check"></i>
+                                            <span>Hạng A</span>
+                                        }
+                                        else if (item.HangRuiRo == "B")
+                                        {
+                                            <i class="fa-solid fa-triangle-exclamation"></i>
+                                            <span>Hạng B</span>
+                                        }
+                                        else
+                                        {
+                                            <i class="fa-solid fa-circle-exclamation"></i>
+                                            <span>Hạng C</span>
+                                        }
+                                    </span>
+                                </td>
+                                <td style="text-align: center;">
+                                    <button type="button" class="btn-ai-audit"
+                                            onclick='requestAiAudit(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(item)))'>
+                                        <i class="fa-solid fa-brain"></i>
+                                        <span>Thẩm định</span>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="9">
+                                <div class="empty-tenants">
+                                    <i class="fa-solid fa-user-slash"></i>
+                                    <p>Chưa ghi nhận khách thuê nào đang hoạt động trong hệ thống.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal hiển thị kết quả phân tích của AI (Thuần CSS & JS, không phụ thuộc Bootstrap) -->
+<div class="risk-modal-overlay" id="aiAuditModal" onclick="handleBackdropClick(event)">
+    <div class="risk-modal-container">
+        <div class="risk-modal-header">
+            <h3 class="risk-modal-title">
+                <i class="fa-solid fa-robot"></i>
+                Báo Cáo Thẩm Định Hợp Đồng (Ollama AI)
+            </h3>
+            <button type="button" class="risk-modal-close" onclick="closeAiModal()" title="Đóng">&times;</button>
+        </div>
+        <div class="risk-modal-body">
+            <div id="aiLoading" class="risk-modal-loading">
+                <div class="risk-spinner"></div>
+                <div style="font-weight: 700; color: #0F172A; margin-bottom: 4px;">Đang gửi thông tin tới mô hình Qwen 2.5...</div>
+                <div style="color: #64748B; font-size: 13px;">AI đang đánh giá rủi ro nợ xấu, nguy cơ bùng cọc và điều khoản hợp đồng</div>
+            </div>
+            <div id="aiResult" class="risk-modal-result" style="display: none;"></div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    function openAiModal() {
+        const modal = document.getElementById('aiAuditModal');
+        if (modal) {
+            modal.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+    }
+
+    function closeAiModal() {
+        const modal = document.getElementById('aiAuditModal');
+        if (modal) {
+            modal.classList.remove('show');
+            document.body.style.overflow = '';
+        }
+    }
+
+    function handleBackdropClick(event) {
+        if (event.target.id === 'aiAuditModal') {
+            closeAiModal();
+        }
+    }
+
+    // Đóng khi nhấn phím Esc
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            closeAiModal();
+        }
+    });
+
+    async function requestAiAudit(tenantData) {
+        const loadingEl = document.getElementById('aiLoading');
+        const resultEl = document.getElementById('aiResult');
+
+        loadingEl.style.display = 'block';
+        resultEl.style.display = 'none';
+        resultEl.innerText = '';
+        openAiModal();
+
+        try {
+            const res = await fetch('/Admin/TenantRisk/AnalyzeWithAi', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(tenantData)
+            });
+
+            const data = await res.json();
+            loadingEl.style.display = 'none';
+            resultEl.style.display = 'block';
+
+            if (data.success) {
+                resultEl.innerText = data.reply;
+            } else {
+                resultEl.innerText = data.message || 'Không nhận được phân tích từ mô hình AI.';
+            }
+        } catch (err) {
+            loadingEl.style.display = 'none';
+            resultEl.style.display = 'block';
+            resultEl.innerText = 'Lỗi kết nối máy chủ hoặc dịch vụ AI: ' + err.message;
+        }
+    }
+</script>
+}

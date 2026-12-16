@@ -1,0 +1,164 @@
+@model IReadOnlyList<BaiCuoiKy.Models.ViewModel.AiAdminNotification>
+@{
+    ViewData["Title"] = "Thông báo AI";
+    Layout = "_AdminLayout";
+    var unreadCount = (int)(ViewBag.UnreadCount ?? 0);
+    var databaseUnavailable = (bool)(ViewBag.DatabaseUnavailable ?? false);
+}
+
+@section Styles { <link rel="stylesheet" href="~/css/admin-ai.css" asp-append-version="true" /> }
+
+<div class="ai-page ai-notifications"
+     data-latest-id="@(Model.Count == 0 ? 0 : Model.Max(item => item.Id))"
+     data-latest-url="@Url.Action("LatestId")">
+    <header class="ai-header">
+        <div class="ai-heading">
+            <span class="ai-eyebrow">TRUNG TÂM CẢNH BÁO</span>
+            <h1><i class="fa-solid fa-bell"></i> Thông báo AI</h1>
+            <p>Cảnh báo bảo mật, dữ liệu nghiệp vụ bất thường và dự báo từ PostgreSQL.</p>
+        </div>
+        <div class="ai-actions">
+            <span class="ai-unread-count"><i class="fa-solid fa-envelope"></i> @unreadCount chưa đọc</span>
+            @if (unreadCount > 0)
+            {
+                <form asp-action="MarkAllRead" method="post">
+                    @Html.AntiForgeryToken()
+                    <button class="ai-action secondary" type="submit"><i class="fa-solid fa-check-double"></i> Đánh dấu tất cả đã đọc</button>
+                </form>
+            }
+        </div>
+    </header>
+
+    @if (databaseUnavailable)
+    {
+        <div class="alert alert-warning ai-alert" role="alert">
+            Chưa đọc được thông báo từ PostgreSQL. Hãy kiểm tra cấu hình <code>PG_DSN</code>, chạy <code>AI.sql</code> và đảm bảo ASP.NET có quyền đọc/cập nhật <code>ai."AdminNotifications"</code>.
+        </div>
+    }
+    @if (TempData["AiNotificationError"] is string error)
+    {
+        <div class="alert alert-danger ai-alert" role="alert">@error</div>
+    }
+
+    @if (Model.Count == 0)
+    {
+        <div class="ai-empty-state">
+            <span class="ai-empty-icon"><i class="fa-regular fa-bell-slash"></i></span>
+            <h2>@(databaseUnavailable ? "Chưa tải được thông báo" : "Chưa có thông báo AI")</h2>
+            <p>@(databaseUnavailable ? "Khắc phục kết nối PostgreSQL để xem hộp thư AI." : "Cảnh báo mới sẽ được gom tại đây để Admin theo dõi.")</p>
+        </div>
+    }
+    else
+    {
+        <div class="ai-notification-list">
+            @foreach (var item in Model)
+            {
+                var severityClass = item.Severity switch
+                {
+                    "CRITICAL" => "critical",
+                    "HIGH" => "high",
+                    "MEDIUM" => "medium",
+                    "LOW" => "low",
+                    _ => "info"
+                };
+                var category = item.NotificationType switch
+                {
+                    "SECURITY" => "Bảo mật",
+                    "BUSINESS_ANOMALY" => "Bất thường nghiệp vụ",
+                    "FORECAST" => "Dự báo",
+                    _ => item.NotificationType
+                };
+                var severityLabel = item.Severity switch
+                {
+                    "CRITICAL" => "Nghiêm trọng", "HIGH" => "Cao", "MEDIUM" => "Trung bình", "LOW" => "Thấp", _ => item.Severity
+                };
+                var title = (item.NotificationType, item.Title) switch
+                {
+                    ("SECURITY", "BRUTE_FORCE_LOGIN" or "BruteForce") => "Nhiều lần nhập sai mật khẩu",
+                    ("SECURITY", "OUT_OF_SCOPE_ACCESS") => "Truy cập ngoài quyền hạn",
+                    ("SECURITY", "OFF_HOURS_PRIVILEGED_ACCESS") => "Thao tác Admin ngoài giờ",
+                    ("SECURITY", "MASS_DATA_ACCESS") => "Đọc lượng dữ liệu lớn",
+                    ("SECURITY", "HIGH_REQUEST_RATE") => "Lưu lượng request bất thường",
+                    ("SECURITY", "NewLoginIp") => "Đăng nhập từ IP mới",
+                    ("SECURITY", "UnusualLoginTime") => "Đăng nhập ngoài giờ",
+                    ("SECURITY", "DeepAnomaly") => "Hành vi đăng nhập khác thường",
+                    ("BUSINESS_ANOMALY", "INVOICE_TOTAL_MISMATCH") => "Tổng hóa đơn không khớp",
+                    ("BUSINESS_ANOMALY", "DUPLICATE_ROOM_MONTH_INVOICE") => "Hóa đơn trùng kỳ",
+                    ("BUSINESS_ANOMALY", "METER_READING_ROLLBACK") => "Chỉ số đồng hồ quay lùi",
+                    ("BUSINESS_ANOMALY", "OVERLAPPING_ACTIVE_CONTRACTS") => "Hợp đồng chồng lấn",
+                    ("FORECAST", "REVENUE") => "Dự báo doanh thu",
+                    ("FORECAST", "OCCUPANCY") => "Dự báo tỷ lệ lấp đầy",
+                    ("FORECAST", "RENTAL_DEMAND") => "Dự báo nhu cầu thuê",
+                    _ => item.Title
+                };
+                var icon = item.NotificationType switch
+                {
+                    "SECURITY" => "fa-shield-halved",
+                    "BUSINESS_ANOMALY" => "fa-triangle-exclamation",
+                    "FORECAST" => "fa-chart-line",
+                    _ => "fa-robot"
+                };
+                var destinationUrl = item.NotificationType switch
+                {
+                    "BUSINESS_ANOMALY" => Url.Action("Index", "BusinessAnomaly"),
+                    "FORECAST" => Url.Action("Index", "Forecast"),
+                    "SECURITY" => Url.Action("Index", "Security"),
+                    _ => null
+                };
+                <article class="ai-notification-card severity-@severityClass @(item.IsRead ? "" : "is-unread")">
+                    <span class="ai-notification-icon"><i class="fa-solid @icon"></i></span>
+                    <div class="ai-notification-content">
+                        <div class="ai-notification-meta">
+                            <span class="ai-severity-pill severity-@severityClass">@severityLabel</span>
+                            <span class="ai-category-pill">@category</span>
+                            @if (!item.IsRead) { <span class="ai-new-pill">Mới</span> }
+                            <time datetime="@item.CreatedAt.ToString("O")">@item.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm:ss")</time>
+                        </div>
+                        <h2>@title</h2>
+                        <p>@item.Message</p>
+                        @if (!string.IsNullOrWhiteSpace(destinationUrl))
+                        {
+                            <a class="ai-notification-open" href="@destinationUrl">
+                                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                Mở trang @category
+                            </a>
+                        }
+                        @if (!item.IsRead)
+                        {
+                            <form asp-action="MarkRead" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <button class="ai-mark-read" type="submit"><i class="fa-solid fa-check"></i> Đánh dấu đã đọc</button>
+                            </form>
+                        }
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</div>
+
+<script>
+    const notificationPage = document.querySelector(".ai-notifications");
+    const notificationUrl = notificationPage?.dataset.latestUrl;
+    let latestNotificationId = Number(notificationPage?.dataset.latestId ?? 0);
+
+    if (notificationUrl) {
+        window.setInterval(async () => {
+            if (document.hidden) return;
+
+            try {
+                const response = await fetch(notificationUrl, {
+                    headers: { Accept: "application/json" },
+                    cache: "no-store"
+                });
+                if (!response.ok) throw new Error(`Notification check failed: HTTP ${response.status}`);
+
+                const result = await response.json();
+                if (Number(result.latestId) > latestNotificationId) window.location.reload();
+            } catch (error) {
+                console.error("Could not check for new AI notifications.", error);
+            }
+        }, 5000);
+    }
+</script>

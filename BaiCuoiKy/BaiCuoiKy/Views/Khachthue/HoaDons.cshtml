@@ -1,0 +1,111 @@
+﻿@model IEnumerable<BaiCuoiKy.Models.HoaDon>
+
+@{
+    ViewData["Title"] = "Hóa đơn của tôi";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/khachthue-portal.css" asp-append-version="true" />
+}
+
+<div class="khach-page">
+    <div class="khach-header">
+        <div>
+            <h1 class="khach-title">Hóa đơn của tôi</h1>
+            <p class="khach-subtitle">Theo dõi hóa đơn tiền phòng, điện, nước và dịch vụ hằng tháng.</p>
+        </div>
+    </div>
+
+    <div class="khach-card">
+        @if (Model != null && Model.Any())
+        {
+            <div style="overflow-x: auto;">
+                <table class="khach-table">
+                    <thead>
+                        <tr>
+                            <th>Kỳ hóa đơn</th>
+                            <th>Phòng</th>
+                            <th>Ngày lập</th>
+                            <th>Tiền phòng</th>
+                            <th>Điện</th>
+                            <th>Nước</th>
+                            <th>Dịch vụ</th>
+                            <th>Tổng tiền</th>
+                            <th>Trạng thái</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td><strong>@item.Thang/@item.Nam</strong></td>
+                                <td>@(item.Tro?.MaPhong ?? item.Tro?.TieuDe ?? "Phòng")</td>
+                                <td>@item.NgayLap.ToString("dd/MM/yyyy")</td>
+                                <td>@item.TienPhong.ToString("N0") đ</td>
+                                <td>@item.TienDien.ToString("N0") đ</td>
+                                <td>@item.TienNuoc.ToString("N0") đ</td>
+                                <td>@item.TienDichVuKhac.ToString("N0") đ</td>
+                                <td><strong>@item.TongTien.ToString("N0") đ</strong></td>
+                                <td>
+                                    @if (item.TrangThai == "DaThanhToan")
+                                    {
+                                        <span class="khach-badge khach-badge-success">
+                                            <i class="fa-solid fa-circle-check"></i> Đã thanh toán
+                                        </span>
+                                    }
+                                    else if (item.TrangThai == "ChoXacNhan")
+                                    {
+                                        <span class="khach-badge khach-badge-warning">
+                                            <i class="fa-solid fa-hourglass-half"></i> Chờ xác nhận
+                                        </span>
+                                    }
+                                    else if (item.TrangThai == "QuaHan")
+                                    {
+                                        <span class="khach-badge khach-badge-danger">
+                                            <i class="fa-solid fa-circle-exclamation"></i> Quá hạn
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="khach-badge khach-badge-warning">
+                                            <i class="fa-solid fa-clock"></i> Chưa thanh toán
+                                        </span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="invoice-actions">
+                                        <a asp-controller="Khachthue"
+                                           asp-action="HoaDonDetails"
+                                           asp-route-id="@item.Id"
+                                           class="khach-btn">
+                                            Chi tiết
+                                        </a>
+                                        @if (item.TrangThai == "ChuaThanhToan" || item.TrangThai == "QuaHan")
+                                        {
+                                            <a asp-controller="Khachthue"
+                                               asp-action="HoaDonDetails"
+                                               asp-route-id="@item.Id"
+                                               class="khach-btn">
+                                                Quét mã
+                                            </a>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="khach-empty">
+                <i class="fa-solid fa-file-invoice-dollar"></i>
+                <h3>Chưa có hóa đơn</h3>
+                <p>Khi Admin tạo hóa đơn, thông tin sẽ hiển thị tại đây.</p>
+            </div>
+        }
+    </div>
+</div>

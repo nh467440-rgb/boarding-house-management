@@ -1,0 +1,384 @@
+@model IEnumerable<BaiCuoiKy.Models.HoaDon>
+
+@{
+    var hoaDons = Model?.ToList() ?? new List<BaiCuoiKy.Models.HoaDon>();
+
+    var totalHoaDon = ViewBag.TotalHoaDon ?? 0;
+    var daThanhToan = ViewBag.DaThanhToan ?? 0;
+    var chuaThanhToan = ViewBag.ChuaThanhToan ?? 0;
+    var choXacNhan = ViewBag.ChoXacNhan ?? 0;
+    var quaHan = ViewBag.QuaHan ?? 0;
+    var tongDoanhThu = ViewBag.TongDoanhThu ?? 0;
+    var doanhThuThangNay = ViewBag.DoanhThuThangNay ?? 0;
+    var tongConNo = ViewBag.TongConNo ?? 0;
+    var canThanhToan = ViewBag.CanThanhToan ?? 0;
+}
+
+<div class="hoadon-page">
+
+    <div class="hoadon-page-header">
+        <div>
+            <h1 class="hoadon-page-title">Quản lý hóa đơn</h1>
+            <p class="hoadon-page-subtitle">
+                Tạo và theo dõi hóa đơn tiền phòng, điện nước, dịch vụ hằng tháng
+            </p>
+        </div>
+
+        <div class="invoice-actions">
+            <a asp-controller="AdminThuTien"
+               asp-action="XuatExcelHoaDon"
+               asp-route-thang="@ViewBag.Thang"
+               asp-route-nam="@ViewBag.Nam"
+               asp-route-trangThai="@ViewBag.TrangThai"
+               class="btn btn-success">
+                <i class="fa-solid fa-file-excel"></i>
+                Xuất Excel
+            </a>
+
+            <a asp-controller="AdminHoaDon"
+               asp-action="CaiDatThanhToan"
+               class="btn btn-secondary">
+                <i class="fa-solid fa-qrcode"></i>
+                Cài đặt QR
+            </a>
+
+            <a asp-controller="Admin"
+               asp-action="RoomStatus"
+               class="btn btn-primary">
+                <i class="fa-solid fa-plus"></i>
+                Tạo hóa đơn từ phòng
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            <i class="fa-solid fa-circle-check"></i>
+            @TempData["Success"]
+        </div>
+    }
+
+    <div class="hoadon-stats-grid">
+
+        <a class="hoadon-stat-card hoadon-stat-link" asp-controller="AdminHoaDon" asp-action="Index">
+            <div class="hoadon-stat-icon stat-total"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+            <div class="hoadon-stat-info"><h3>@totalHoaDon</h3><p>Tổng hóa đơn</p></div>
+        </a>
+
+        <a class="hoadon-stat-card hoadon-stat-link" asp-controller="AdminHoaDon" asp-action="Index" asp-route-trangThai="DaThanhToan">
+            <div class="hoadon-stat-icon stat-paid"><i class="fa-solid fa-circle-check"></i></div>
+            <div class="hoadon-stat-info"><h3>@daThanhToan</h3><p>Đã thanh toán</p></div>
+        </a>
+
+        <a class="hoadon-stat-card hoadon-stat-link" asp-controller="AdminHoaDon" asp-action="Index" asp-route-trangThai="ChuaThanhToan">
+            <div class="hoadon-stat-icon stat-unpaid"><i class="fa-solid fa-clock"></i></div>
+            <div class="hoadon-stat-info"><h3>@chuaThanhToan</h3><p>Chưa thanh toán</p></div>
+        </a>
+
+        <a class="hoadon-stat-card hoadon-stat-link" asp-controller="AdminHoaDon" asp-action="Index" asp-route-trangThai="ChoXacNhan">
+            <div class="hoadon-stat-icon stat-wait"><i class="fa-solid fa-hourglass-half"></i></div>
+            <div class="hoadon-stat-info"><h3>@choXacNhan</h3><p>Chờ xác nhận</p></div>
+        </a>
+
+        <a class="hoadon-stat-card hoadon-stat-link" asp-controller="AdminHoaDon" asp-action="Index" asp-route-trangThai="QuaHan">
+            <div class="hoadon-stat-icon stat-overdue"><i class="fa-solid fa-circle-exclamation"></i></div>
+            <div class="hoadon-stat-info"><h3>@quaHan</h3><p>Quá hạn</p></div>
+        </a>
+
+    </div>
+
+    <div class="hoadon-money-summary">
+        <a class="hoadon-revenue-card hoadon-stat-link" asp-controller="AdminHoaDon" asp-action="Index" asp-route-trangThai="DaThanhToan">
+            <div>
+                <span>Doanh thu đã thu</span>
+                <strong>@tongDoanhThu.ToString("N0") đ</strong>
+                <small>Tháng này: @doanhThuThangNay.ToString("N0") đ</small>
+            </div>
+            <div class="hoadon-revenue-icon"><i class="fa-solid fa-money-bill-wave"></i></div>
+        </a>
+
+        <a class="hoadon-revenue-card debt-card hoadon-stat-link" asp-controller="AdminHoaDon" asp-action="Index" asp-route-trangThai="CanThanhToan">
+            <div>
+                <span>Tổng tiền cần thu</span>
+                <strong>@tongConNo.ToString("N0") đ</strong>
+                <small>@canThanhToan hóa đơn cần xử lý</small>
+            </div>
+            <div class="hoadon-revenue-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        </a>
+    </div>
+
+    <div class="hoadon-card filter-card">
+        <div class="hoadon-card-header compact-header">
+            <div class="hoadon-card-title-group">
+                <div class="hoadon-card-icon">
+                    <i class="fa-solid fa-filter"></i>
+                </div>
+
+                <div>
+                    <h3>Bộ lọc hóa đơn</h3>
+                    <p>Lọc theo tháng, năm và trạng thái thanh toán</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="hoadon-card-body">
+            <form asp-controller="AdminHoaDon" asp-action="Index" method="get">
+                <div class="hoadon-filter-grid">
+                    <div class="filter-group">
+                        <label class="form-label">Tháng</label>
+                        <input type="number"
+                               name="thang"
+                               min="1"
+                               max="12"
+                               value="@ViewBag.Thang"
+                               class="form-control"
+                               placeholder="Ví dụ: 7" />
+                    </div>
+
+                    <div class="filter-group">
+                        <label class="form-label">Năm</label>
+                        <input type="number"
+                               name="nam"
+                               min="2000"
+                               max="2100"
+                               value="@ViewBag.Nam"
+                               class="form-control"
+                               placeholder="Ví dụ: 2026" />
+                    </div>
+
+                    <div class="filter-group">
+                        <label class="form-label">Trạng thái</label>
+                        <select name="trangThai" class="form-control">
+                            <option value="">-- Tất cả --</option>
+
+                            @if (ViewBag.TrangThai == "CanThanhToan")
+                            {
+                                <option value="CanThanhToan" selected>Cần thanh toán</option>
+                            }
+                            else
+                            {
+                                <option value="CanThanhToan">Cần thanh toán</option>
+                            }
+
+                            @if (ViewBag.TrangThai == "ChuaThanhToan")
+                            {
+                                <option value="ChuaThanhToan" selected>Chưa thanh toán</option>
+                            }
+                            else
+                            {
+                                <option value="ChuaThanhToan">Chưa thanh toán</option>
+                            }
+
+                            @if (ViewBag.TrangThai == "ChoXacNhan")
+                            {
+                                <option value="ChoXacNhan" selected>Chờ xác nhận</option>
+                            }
+                            else
+                            {
+                                <option value="ChoXacNhan">Chờ xác nhận</option>
+                            }
+
+                            @if (ViewBag.TrangThai == "DaThanhToan")
+                            {
+                                <option value="DaThanhToan" selected>Đã thanh toán</option>
+                            }
+                            else
+                            {
+                                <option value="DaThanhToan">Đã thanh toán</option>
+                            }
+
+                            @if (ViewBag.TrangThai == "QuaHan")
+                            {
+                                <option value="QuaHan" selected>Quá hạn</option>
+                            }
+                            else
+                            {
+                                <option value="QuaHan">Quá hạn</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="filter-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fa-solid fa-filter"></i>
+                            Lọc
+                        </button>
+
+                        <a asp-controller="AdminHoaDon"
+                           asp-action="Index"
+                           class="btn btn-secondary">
+                            <i class="fa-solid fa-rotate-left"></i>
+                            Xóa lọc
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="hoadon-card">
+        <div class="hoadon-card-header">
+            <div class="hoadon-card-title-group">
+                <div class="hoadon-card-icon">
+                    <i class="fa-solid fa-file-invoice-dollar"></i>
+                </div>
+
+                <div>
+                    <h3>Danh sách hóa đơn</h3>
+                    <p>Quản lý trạng thái thanh toán và chi tiết hóa đơn của từng phòng</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="hoadon-card-body table-card-body">
+            <div class="hoadon-table-wrapper">
+                <table class="hoadon-table">
+                    <thead>
+                        <tr>
+                            <th class="col-id">Mã</th>
+                            <th class="col-user">Khách thuê</th>
+                            <th class="col-room">Phòng</th>
+                            <th class="col-period">Tháng/Năm</th>
+                            <th class="col-money">Tiền phòng</th>
+                            <th class="col-money">Điện</th>
+                            <th class="col-money">Nước</th>
+                            <th class="col-money">Dịch vụ</th>
+                            <th class="col-total">Tổng tiền</th>
+                            <th class="col-status">Trạng thái</th>
+                            <th class="col-actions">Thao tác</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @if (hoaDons.Any())
+                        {
+                            foreach (var item in hoaDons)
+                            {
+                                <tr>
+                                    <td class="col-id">
+                                        <strong>#@item.Id</strong>
+                                    </td>
+
+                                    <td class="col-user">
+                                        <div class="invoice-user-cell">
+                                            <div class="invoice-avatar">
+                                                <i class="fa-solid fa-user"></i>
+                                            </div>
+
+                                            <div class="invoice-user-info">
+                                                <strong>@(item.User?.FullName ?? "Chưa có tên")</strong>
+                                                <small>@(item.User?.Email ?? "Chưa có email")</small>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <td class="col-room">
+                                        <strong>@(item.Tro?.TieuDe ?? "Chưa có phòng")</strong>
+                                    </td>
+
+                                    <td class="col-period">
+                                        @item.Thang/@item.Nam
+                                    </td>
+
+                                    <td class="col-money">
+                                        @item.TienPhong.ToString("N0") đ
+                                    </td>
+
+                                    <td class="col-money">
+                                        @item.TienDien.ToString("N0") đ
+                                    </td>
+
+                                    <td class="col-money">
+                                        @item.TienNuoc.ToString("N0") đ
+                                    </td>
+
+                                    <td class="col-money">
+                                        @item.TienDichVuKhac.ToString("N0") đ
+                                    </td>
+
+                                    <td class="col-total">
+                                        <strong>@item.TongTien.ToString("N0") đ</strong>
+                                    </td>
+
+                                    <td class="col-status">
+                                        @if (item.TrangThai == "DaThanhToan")
+                                        {
+                                            <span class="badge badge-paid">
+                                                <i class="fa-solid fa-circle-check"></i>
+                                                Đã thanh toán
+                                            </span>
+                                        }
+                                        else if (item.TrangThai == "ChoXacNhan")
+                                        {
+                                            <span class="badge badge-wait">
+                                                <i class="fa-solid fa-hourglass-half"></i>
+                                                Chờ xác nhận
+                                            </span>
+                                        }
+                                        else if (item.TrangThai == "QuaHan")
+                                        {
+                                            <span class="badge badge-overdue">
+                                                <i class="fa-solid fa-circle-exclamation"></i>
+                                                Quá hạn
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-unpaid">
+                                                <i class="fa-solid fa-clock"></i>
+                                                Chưa thanh toán
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td class="col-actions">
+                                        <div class="invoice-actions">
+                                            <a asp-controller="AdminHoaDon"
+                                               asp-action="Details"
+                                               asp-route-id="@item.Id"
+                                               class="btn btn-sm btn-outline-primary">
+                                                <i class="fa-solid fa-eye"></i>
+                                                Chi tiết
+                                            </a>
+
+                                            @if (item.TrangThai != "DaThanhToan")
+                                            {
+                                                <form asp-controller="AdminHoaDon"
+                                                      asp-action="XacNhanThanhToan"
+                                                      asp-route-id="@item.Id"
+                                                      method="post">
+                                                    @Html.AntiForgeryToken()
+
+                                                    <button type="submit"
+                                                            class="btn btn-sm btn-success"
+                                                            data-confirm="Xác nhận hóa đơn này đã thanh toán?" data-confirm-title="Xác nhận thanh toán" data-confirm-ok="Xác nhận">
+                                                        <i class="fa-solid fa-check"></i>
+                                                        Đã thu
+                                                    </button>
+                                                </form>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="11">
+                                    <div class="hoadon-empty">
+                                        <i class="fa-solid fa-file-invoice-dollar"></i>
+                                        <h4>Chưa có hóa đơn nào</h4>
+                                        <p>Hãy tạo hóa đơn tháng cho các phòng đang thuê.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>

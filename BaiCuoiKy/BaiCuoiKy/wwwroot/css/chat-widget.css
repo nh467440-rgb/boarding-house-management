@@ -1,0 +1,249 @@
+.house88-chat-widget {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 10050;
+    font-family: Inter, Arial, sans-serif;
+}
+
+.house88-chat-bubble {
+    position: relative;
+    width: 60px;
+    height: 60px;
+    border-radius: 999px;
+    border: 0;
+    background: #2563EB;
+    color: #fff;
+    font-size: 24px;
+    box-shadow: 0 16px 38px rgba(37, 99, 235, 0.35);
+    cursor: pointer;
+    transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.house88-chat-bubble:hover {
+    background: #1D4ED8;
+    transform: translateY(-2px);
+    box-shadow: 0 20px 44px rgba(37, 99, 235, 0.42);
+}
+
+.house88-chat-dot {
+    position: absolute;
+    top: 6px;
+    right: 7px;
+    width: 13px;
+    height: 13px;
+    border-radius: 999px;
+    background: #EF4444;
+    border: 2px solid #fff;
+}
+
+.house88-chat-box {
+    position: absolute;
+    right: 0;
+    bottom: 76px;
+    width: 360px;
+    height: 460px;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 20px;
+    box-shadow: 0 24px 70px rgba(15, 23, 42, 0.22);
+}
+
+.house88-chat-box.active {
+    display: flex;
+}
+
+.house88-chat-header {
+    padding: 15px 16px;
+    background: linear-gradient(135deg, #2563EB, #1D4ED8);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.house88-chat-header strong,
+.house88-chat-header span {
+    display: block;
+}
+
+.house88-chat-header strong {
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.house88-chat-header span {
+    margin-top: 2px;
+    font-size: 12px;
+    opacity: 0.9;
+}
+
+.house88-chat-header button {
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    cursor: pointer;
+}
+
+.house88-chat-body {
+    flex: 1;
+    padding: 14px;
+    overflow-y: auto;
+    background: #F8FAFC;
+}
+
+.house88-chat-empty {
+    min-height: 260px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #6B7280;
+}
+
+.house88-chat-empty i {
+    width: 56px;
+    height: 56px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 12px;
+    background: #DBEAFE;
+    color: #2563EB;
+    font-size: 24px;
+}
+
+.house88-chat-empty strong {
+    color: #1F2937;
+    font-size: 16px;
+    margin-bottom: 6px;
+}
+
+.house88-chat-empty p {
+    max-width: 250px;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.house88-chat-message {
+    display: flex;
+    margin-bottom: 10px;
+}
+
+.house88-chat-message.mine {
+    justify-content: flex-end;
+}
+
+.house88-chat-message.admin {
+    justify-content: flex-start;
+}
+
+.house88-chat-message-content {
+    max-width: 78%;
+    padding: 10px 12px;
+    border-radius: 16px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+}
+
+.house88-chat-message.mine .house88-chat-message-content {
+    background: #2563EB;
+    color: #fff;
+    border-bottom-right-radius: 5px;
+}
+
+.house88-chat-message.admin .house88-chat-message-content {
+    background: #fff;
+    color: #1F2937;
+    border: 1px solid #E5E7EB;
+    border-bottom-left-radius: 5px;
+}
+
+.house88-chat-message-content p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.house88-chat-message-content span {
+    display: block;
+    margin-top: 5px;
+    font-size: 11px;
+    opacity: 0.75;
+}
+
+.house88-chat-form {
+    display: flex;
+    gap: 8px;
+    padding: 12px;
+    border-top: 1px solid #E5E7EB;
+    background: #FFFFFF;
+}
+
+.house88-chat-form input {
+    flex: 1;
+    height: 42px;
+    border: 1px solid #E5E7EB;
+    border-radius: 999px;
+    padding: 0 14px;
+    outline: none;
+    font-size: 14px;
+}
+
+.house88-chat-form input:focus {
+    border-color: #2563EB;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.house88-chat-form button {
+    width: 42px;
+    height: 42px;
+    border: 0;
+    border-radius: 999px;
+    background: #2563EB;
+    color: #fff;
+    cursor: pointer;
+}
+
+.house88-chat-notice {
+    margin-bottom: 10px;
+    padding: 9px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.house88-chat-notice.success {
+    background: #DCFCE7;
+    color: #166534;
+}
+
+.house88-chat-notice.error {
+    background: #FEE2E2;
+    color: #991B1B;
+}
+
+@media (max-width: 576px) {
+    .house88-chat-widget {
+        right: 16px;
+        bottom: 16px;
+    }
+
+    .house88-chat-box {
+        position: fixed;
+        right: 12px;
+        left: 12px;
+        bottom: 88px;
+        width: auto;
+        height: 70vh;
+    }
+}

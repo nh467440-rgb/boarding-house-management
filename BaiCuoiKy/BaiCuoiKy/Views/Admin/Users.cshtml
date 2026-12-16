@@ -1,0 +1,225 @@
+﻿<div class="admin-filter-section">
+    <form method="get" asp-controller="Admin" asp-action="Dashboard">
+        <input type="hidden" name="section" value="users" />
+
+        <div class="filter-grid">
+            <div class="filter-group">
+                <label>Tên / Username</label>
+                <input type="text"
+                       name="searchName"
+                       value="@ViewBag.SearchName"
+                       class="admin-input"
+                       placeholder="Nhập tên..." />
+            </div>
+
+            <div class="filter-group">
+                <label>Email</label>
+                <input type="text"
+                       name="searchEmail"
+                       value="@ViewBag.SearchEmail"
+                       class="admin-input"
+                       placeholder="Nhập email..." />
+            </div>
+
+            <div class="filter-group">
+                <label>Số điện thoại</label>
+                <input type="text"
+                       name="searchPhone"
+                       value="@ViewBag.SearchPhone"
+                       class="admin-input"
+                       placeholder="Nhập SĐT..." />
+            </div>
+
+            <div class="filter-group">
+                <label>Trạng thái</label>
+                <select name="lockStatus" class="admin-input">
+                    <option value="">-- Tất cả --</option>
+
+                    @if (ViewBag.LockStatus?.ToString() == "1")
+                    {
+                        <option value="1" selected>🟢 Hoạt động</option>
+                    }
+                    else
+                    {
+                        <option value="1">🟢 Hoạt động</option>
+                    }
+
+                    @if (ViewBag.LockStatus?.ToString() == "2")
+                    {
+                        <option value="2" selected>🔴 Đã khóa</option>
+                    }
+                    else
+                    {
+                        <option value="2">🔴 Đã khóa</option>
+                    }
+                </select>
+            </div>
+
+            <div class="filter-group admin-filter-actions">
+                <button type="submit" class="admin-btn admin-btn-primary">
+                    <i class="fas fa-search"></i>
+                    <span>Lọc</span>
+                </button>
+
+                <a asp-controller="Admin"
+                   asp-action="Dashboard"
+                   asp-route-section="users"
+                   class="admin-btn admin-btn-outline">
+                    <i class="fas fa-sync"></i>
+                    <span>Khôi phục</span>
+                </a>
+            </div>
+        </div>
+    </form>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="admin-alert admin-alert-success">
+        <i class="fas fa-check-circle"></i>
+        <span>@TempData["Success"]</span>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="admin-alert admin-alert-danger">
+        <i class="fas fa-exclamation-circle"></i>
+        <span>@TempData["Error"]</span>
+    </div>
+}
+
+<div class="admin-table-container">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>Tên đăng nhập</th>
+                <th>Họ tên</th>
+                <th>Email</th>
+                <th>Số điện thoại</th>
+                <th>Vai trò</th>
+                <th class="admin-text-center">Số phòng trọ</th>
+                <th class="admin-text-center">Số đặt phòng</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @if (ViewBag.Users != null)
+            {
+                foreach (var userViewModel in ViewBag.Users)
+                {
+                    <tr>
+                        <td>
+                            <strong>@userViewModel.User.UserName</strong>
+                        </td>
+
+                        <td>@userViewModel.User.FullName</td>
+
+                        <td>@userViewModel.User.Email</td>
+
+                        <td>@userViewModel.User.PhoneNumber</td>
+
+                        <td>
+                            @foreach (var role in userViewModel.Roles)
+                            {
+                                <span class="admin-badge admin-badge-primary">@role</span>
+                            }
+                        </td>
+
+                        <td class="admin-text-center">@userViewModel.TotalTros</td>
+
+                        <td class="admin-text-center">@userViewModel.TotalBookings</td>
+
+                        <td>
+                            @if (userViewModel.IsLocked)
+                            {
+                                <span class="admin-badge admin-badge-danger">
+                                    <i class="fas fa-lock"></i>
+                                    Đã khóa
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="admin-badge admin-badge-success">
+                                    <i class="fas fa-check-circle"></i>
+                                    Hoạt động
+                                </span>
+                            }
+                        </td>
+
+                        <td>
+                            <div class="admin-action-buttons">
+                                <a asp-controller="Admin"
+                                   asp-action="EditUser"
+                                   asp-route-id="@userViewModel.User.Id"
+                                   class="admin-btn admin-btn-primary"
+                                   title="Chỉnh sửa">
+                                    <i class="fas fa-edit"></i>
+                                    <span>Sửa</span>
+                                </a>
+
+                                @if (userViewModel.IsLocked)
+                                {
+                                    <form asp-action="UnlockUser" asp-controller="Admin" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@userViewModel.User.Id" />
+
+                                        <button type="submit"
+                                                class="admin-btn admin-btn-success"
+                                                title="Mở khóa tài khoản">
+                                            <i class="fas fa-unlock-alt"></i>
+                                            <span>Mở khóa</span>
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form asp-action="LockUser" asp-controller="Admin" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@userViewModel.User.Id" />
+
+                                        <button type="submit"
+                                                class="admin-btn admin-btn-warning"
+                                                title="Khóa tài khoản">
+                                            <i class="fas fa-lock"></i>
+                                            <span>Khóa</span>
+                                        </button>
+                                    </form>
+                                }
+
+                                <form asp-action="Delete"
+                                      asp-controller="Admin"
+                                      method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@userViewModel.User.Id" />
+
+                                    <button type="submit"
+                                            class="admin-btn admin-btn-danger"
+                                            title="Xóa tài khoản"
+                                            data-confirm="Bạn có chắc chắn muốn xóa người dùng @userViewModel.User.UserName? Hành động này không thể hoàn tác."
+                                            data-confirm-title="Xóa người dùng"
+                                            data-confirm-ok="Xóa"
+                                            data-confirm-type="danger">
+                                        <i class="fas fa-trash-alt"></i>
+                                        <span>Xóa</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="9" class="admin-empty-state">
+                        <i class="fas fa-users"></i>
+                        <p>Không có dữ liệu người dùng</p>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

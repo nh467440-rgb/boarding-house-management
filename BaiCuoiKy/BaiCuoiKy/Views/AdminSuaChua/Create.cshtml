@@ -1,0 +1,66 @@
+﻿@model BaiCuoiKy.Models.ViewModel.CreateYeuCauSuaChuaViewModel
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Thêm yêu cầu sửa chữa";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-suachua.css" asp-append-version="true" />
+}
+
+<div class="repair-page">
+    <div class="repair-header">
+        <div>
+            <h1 class="repair-title">Thêm yêu cầu sửa chữa</h1>
+            <p class="repair-subtitle">Admin có thể tạo yêu cầu sửa chữa trực tiếp cho phòng đang có khách thuê.</p>
+        </div>
+        <a asp-controller="AdminSuaChua" asp-action="Index" class="repair-btn repair-btn-light">
+            <i class="fa-solid fa-arrow-left"></i>
+            Quay lại
+        </a>
+    </div>
+
+    <div class="repair-card repair-form-card">
+        <form asp-controller="AdminSuaChua" asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="repair-validation"></div>
+
+            <div class="repair-form-group">
+                <label asp-for="TroId">Chọn phòng đang thuê</label>
+                <select asp-for="TroId" asp-items="ViewBag.PhongDangThue">
+                    <option value="">-- Chọn phòng --</option>
+                </select>
+                <span asp-validation-for="TroId" class="repair-validation"></span>
+            </div>
+
+            <div class="repair-form-group">
+                <label asp-for="TieuDe">Tiêu đề yêu cầu</label>
+                <input asp-for="TieuDe" placeholder="Ví dụ: Sửa vòi nước phòng tắm" />
+                <span asp-validation-for="TieuDe" class="repair-validation"></span>
+            </div>
+
+            <div class="repair-form-group">
+                <label asp-for="NoiDung">Nội dung cần sửa</label>
+                <textarea asp-for="NoiDung" rows="5" placeholder="Mô tả tình trạng hỏng, vị trí cần sửa..."></textarea>
+                <span asp-validation-for="NoiDung" class="repair-validation"></span>
+            </div>
+
+            <div class="repair-form-group">
+                <label asp-for="GhiChuAdmin">Ghi chú Admin</label>
+                <textarea asp-for="GhiChuAdmin" rows="3" placeholder="Ghi chú nội bộ nếu có"></textarea>
+            </div>
+
+            <div class="repair-form-actions">
+                <button type="submit" class="repair-btn repair-btn-primary">
+                    <i class="fa-solid fa-save"></i>
+                    Lưu yêu cầu
+                </button>
+                <a asp-controller="AdminSuaChua" asp-action="Index" class="repair-btn repair-btn-light">Hủy</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,223 @@
+/* ===== Dashboard gộp thống kê doanh thu ===== */
+.dashboard-revenue-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin: 18px 0;
+}
+
+.revenue-mini-card {
+    background: #fff;
+    border: 1px solid #E5E7EB;
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, .06);
+    position: relative;
+    overflow: hidden;
+}
+
+.revenue-mini-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 5px;
+    background: #2563EB;
+}
+
+.revenue-mini-card.success::before { background: #22C55E; }
+.revenue-mini-card.warning::before { background: #F59E0B; }
+.revenue-mini-card.danger::before { background: #EF4444; }
+
+.revenue-mini-card span {
+    display: block;
+    color: #6B7280;
+    font-weight: 700;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.revenue-mini-card strong {
+    display: block;
+    color: #111827;
+    font-size: 22px;
+    margin-bottom: 6px;
+}
+
+.revenue-mini-card small {
+    color: #94A3B8;
+    font-weight: 600;
+}
+
+.revenue-dashboard-grid {
+    grid-template-columns: minmax(0, 1.5fr) minmax(320px, .8fr);
+}
+
+.top-room-revenue-list,
+.recent-payment-list {
+    display: grid;
+    gap: 10px;
+}
+
+.top-room-revenue-item,
+.recent-payment-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+    padding: 12px;
+    border: 1px solid #E5E7EB;
+    border-radius: 14px;
+    text-decoration: none;
+    background: #F8FAFC;
+    transition: .2s ease;
+}
+
+.top-room-revenue-item:hover,
+.recent-payment-item:hover {
+    border-color: #93C5FD;
+    transform: translateY(-1px);
+}
+
+.top-room-revenue-item strong,
+.recent-payment-item strong {
+    display: block;
+    color: #111827;
+}
+
+.top-room-revenue-item span,
+.recent-payment-item span {
+    display: block;
+    color: #6B7280;
+    font-size: 13px;
+    margin-top: 3px;
+}
+
+.top-room-revenue-item b,
+.recent-payment-item b {
+    white-space: nowrap;
+    color: #16A34A;
+}
+
+.room-hub-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+@media (max-width: 1100px) {
+    .dashboard-revenue-summary,
+    .revenue-dashboard-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .dashboard-revenue-summary,
+    .revenue-dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ===== Dashboard tinh gọn theo yêu cầu ===== */
+.compact-dashboard {
+    display: grid;
+    gap: 18px;
+}
+
+.dashboard-main-stats {
+    margin-bottom: 0;
+}
+
+.dashboard-filter-card {
+    margin-top: 2px;
+}
+
+.compact-card-header {
+    padding-bottom: 10px;
+}
+
+.dashboard-chart-filter-grid,
+.dashboard-report-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(150px, 1fr));
+    gap: 14px;
+    align-items: end;
+}
+
+.dashboard-chart-filter-grid .filter-group,
+.dashboard-report-filter-grid .filter-group {
+    display: grid;
+    gap: 7px;
+}
+
+.dashboard-chart-filter-grid label,
+.dashboard-report-filter-grid label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #374151;
+}
+
+.dashboard-filter-actions,
+.dashboard-report-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.dashboard-two-chart-grid {
+    grid-template-columns: minmax(0, 1.35fr) minmax(360px, .9fr);
+    align-items: stretch;
+}
+
+.dashboard-two-chart-grid .chart-card {
+    min-height: 430px;
+}
+
+.large-chart {
+    min-height: 310px;
+}
+
+.compact-room-status-links {
+    margin-top: 12px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.compact-room-status-links a {
+    text-align: center;
+    font-size: 13px;
+    padding: 9px 10px;
+}
+
+.dashboard-support-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.admin-sidebar .admin-nav-menu {
+    gap: 5px;
+}
+
+.admin-sidebar .admin-nav-group-title {
+    display: none !important;
+}
+
+@media (max-width: 1180px) {
+    .dashboard-chart-filter-grid,
+    .dashboard-report-filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard-two-chart-grid,
+    .dashboard-support-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 720px) {
+    .dashboard-chart-filter-grid,
+    .dashboard-report-filter-grid,
+    .compact-room-status-links {
+        grid-template-columns: 1fr;
+    }
+}

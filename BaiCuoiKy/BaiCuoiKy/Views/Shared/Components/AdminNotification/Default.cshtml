@@ -1,0 +1,73 @@
+@model BaiCuoiKy.Models.ViewModel.AdminNotificationViewModel
+
+<div class="admin-alert-wrapper">
+    <button type="button" class="admin-alert-btn" id="adminAlertBtn" aria-label="Thông báo">
+        <i class="fa-solid fa-bell"></i>
+
+        @if (Model.TongThongBao > 0)
+        {
+            <span class="admin-alert-badge">
+                @(Model.TongThongBao > 99 ? "99+" : Model.TongThongBao.ToString())
+            </span>
+        }
+    </button>
+
+    <div class="admin-alert-dropdown" id="adminAlertDropdown">
+        <div class="admin-alert-header">
+            <div>
+                <h4>Thông báo quản trị</h4>
+                <span>@Model.TongThongBao việc cần xử lý</span>
+            </div>
+
+            <a href="/AdminThuTien" class="admin-alert-header-link">Thu tiền</a>
+        </div>
+
+        <div class="admin-alert-list">
+            @if (Model.Items.Any())
+            {
+                foreach (var item in Model.Items)
+                {
+                    <a href="@item.Link" class="admin-alert-item">
+                        <div class="admin-alert-icon @item.Mau">
+                            <i class="fa-solid @item.Icon"></i>
+                        </div>
+
+                        <div class="admin-alert-content">
+                            <strong>@item.TieuDe</strong>
+                            <p>@item.NoiDung</p>
+                        </div>
+                    </a>
+                }
+            }
+            else
+            {
+                <div class="admin-alert-empty">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <p>Không có thông báo mới</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const btn = document.getElementById("adminAlertBtn");
+        const dropdown = document.getElementById("adminAlertDropdown");
+
+        if (!btn || !dropdown) return;
+
+        btn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            dropdown.classList.toggle("show");
+        });
+
+        document.addEventListener("click", function () {
+            dropdown.classList.remove("show");
+        });
+
+        dropdown.addEventListener("click", function (e) {
+            e.stopPropagation();
+        });
+    });
+</script>

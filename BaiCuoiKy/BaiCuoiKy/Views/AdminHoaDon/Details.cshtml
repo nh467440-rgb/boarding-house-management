@@ -1,0 +1,184 @@
+@model BaiCuoiKy.Models.HoaDon
+@using BaiCuoiKy.Models
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Chi tiết hóa đơn";
+    ViewBag.ActiveSection = "hoadon";
+
+    var khachThue = ViewBag.KhachThue as KhachThue;
+    var caiDat = ViewBag.CaiDatThanhToan as CaiDatThanhToan;
+    var qrThanhToan = ViewBag.QrThanhToan as string;
+    var noiDung = ViewBag.NoiDungChuyenKhoan as string;
+
+    string trangThaiText = Model.TrangThai switch
+    {
+        "DaThanhToan" => "Đã thanh toán",
+        "ChoXacNhan" => "Chờ xác nhận",
+        "QuaHan" => "Quá hạn",
+        _ => "Chưa thanh toán"
+    };
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-hoadon.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/payment-upgrade.css" asp-append-version="true" />
+}
+
+<div class="hoadon-page">
+    <div class="hoadon-page-header">
+        <div>
+            <h1 class="hoadon-page-title">Chi tiết hóa đơn #@Model.Id</h1>
+            <p class="hoadon-page-subtitle">Tháng @Model.Thang/@Model.Nam - @(Model.Tro?.MaPhong ?? Model.Tro?.TieuDe)</p>
+        </div>
+        <div class="invoice-actions">
+            <a asp-controller="AdminHoaDon" asp-action="InHoaDon" asp-route-id="@Model.Id" target="_blank" class="btn btn-primary">
+                <i class="fa-solid fa-print"></i> In hóa đơn
+            </a>
+            <a asp-controller="AdminHoaDon" asp-action="Index" class="btn btn-secondary">
+                <i class="fa-solid fa-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success"><i class="fa-solid fa-circle-check"></i> @TempData["Success"]</div>
+    }
+
+    <div class="payment-grid">
+        <div class="hoadon-card">
+            <div class="hoadon-card-body">
+                <div class="payment-status-line">
+                    <span>Trạng thái</span>
+                    @if (Model.TrangThai == "DaThanhToan")
+                    {
+                        <span class="badge badge-paid"><i class="fa-solid fa-circle-check"></i> @trangThaiText</span>
+                    }
+                    else if (Model.TrangThai == "ChoXacNhan")
+                    {
+                        <span class="badge badge-wait"><i class="fa-solid fa-hourglass-half"></i> @trangThaiText</span>
+                    }
+                    else if (Model.TrangThai == "QuaHan")
+                    {
+                        <span class="badge badge-overdue"><i class="fa-solid fa-circle-exclamation"></i> @trangThaiText</span>
+                    }
+                    else
+                    {
+                        <span class="badge badge-unpaid"><i class="fa-solid fa-clock"></i> @trangThaiText</span>
+                    }
+                </div>
+
+                @if (Model.TrangThai == "ChoXacNhan" && Model.NgayKhachGuiXacNhan.HasValue)
+                {
+                    <div class="payment-note warning">
+                        Khách thuê đã bấm <strong>Tôi đã thanh toán</strong> lúc @Model.NgayKhachGuiXacNhan.Value.ToString("dd/MM/yyyy HH:mm"). Admin cần kiểm tra tài khoản trước khi xác nhận.
+                    </div>
+                }
+
+                <table class="hoadon-info-table">
+                    <tr><th>Khách thuê</th><td>@(khachThue?.HoTen ?? Model.User?.FullName ?? Model.User?.Email ?? "Chưa có")</td></tr>
+                    <tr><th>Số điện thoại</th><td>@(khachThue?.SoDienThoai ?? Model.User?.PhoneNumber ?? "Chưa có")</td></tr>
+                    <tr><th>Phòng</th><td>@(Model.Tro?.MaPhong) - @(Model.Tro?.TieuDe)</td></tr>
+                    <tr><th>Kỳ hóa đơn</th><td>@Model.Thang/@Model.Nam</td></tr>
+                    <tr><th>Từ ngày</th><td>@Model.TuNgay.ToString("dd/MM/yyyy")</td></tr>
+                    <tr><th>Đến ngày</th><td>@Model.DenNgay.ToString("dd/MM/yyyy")</td></tr>
+                    <tr><th>Ngày lập</th><td>@Model.NgayLap.ToString("dd/MM/yyyy HH:mm")</td></tr>
+                    <tr><th>Ngày thanh toán</th><td>@(Model.NgayThanhToan?.ToString("dd/MM/yyyy HH:mm") ?? "Chưa thanh toán")</td></tr>
+                    <tr><th>Ghi chú</th><td>@(string.IsNullOrWhiteSpace(Model.GhiChu) ? "Không có" : Model.GhiChu)</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="hoadon-card">
+            <div class="hoadon-card-body">
+                <h3 class="payment-title"><i class="fa-solid fa-money-bill-wave"></i> Khoản tiền</h3>
+                <table class="hoadon-info-table money-table">
+                    <tr><th>Tiền phòng</th><td>@Model.TienPhong.ToString("N0") đ</td></tr>
+                    <tr><th>Tiền điện</th><td>@Model.TienDien.ToString("N0") đ</td></tr>
+                    <tr><th>Tiền nước</th><td>@Model.TienNuoc.ToString("N0") đ</td></tr>
+                    <tr><th>Dịch vụ khác</th><td>@Model.TienDichVuKhac.ToString("N0") đ</td></tr>
+                    <tr class="total-row"><th>Tổng tiền</th><td>@Model.TongTien.ToString("N0") đ</td></tr>
+                </table>
+
+                @if (Model.TrangThai != "DaThanhToan")
+                {
+                    <form asp-controller="AdminHoaDon" asp-action="XacNhanThanhToan" asp-route-id="@Model.Id" method="post" class="confirm-paid-form">
+                        @Html.AntiForgeryToken()
+                        <div class="form-grid-small">
+                            <div>
+                                <label>Phương thức</label>
+                                <select name="phuongThuc" class="form-control">
+                                    <option value="ChuyenKhoan">Chuyển khoản</option>
+                                    <option value="TienMat">Tiền mặt</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label>Ghi chú</label>
+                                <input name="ghiChu" class="form-control" placeholder="Ví dụ: Đã kiểm tra giao dịch ngân hàng" />
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-success" data-confirm="Xác nhận hóa đơn này đã thanh toán?" data-confirm-title="Xác nhận thanh toán" data-confirm-ok="Xác nhận">
+                            <i class="fa-solid fa-check"></i> Xác nhận đã thanh toán
+                        </button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="payment-grid" style="margin-top:20px;">
+        <div class="hoadon-card">
+            <div class="hoadon-card-body">
+                <h3 class="payment-title"><i class="fa-solid fa-qrcode"></i> QR thanh toán</h3>
+                @if (caiDat != null && !string.IsNullOrWhiteSpace(qrThanhToan))
+                {
+                    <div class="qr-box">
+                        <img src="@qrThanhToan" alt="QR thanh toán hóa đơn" />
+                        <div class="qr-info">
+                            <p><strong>Ngân hàng:</strong> @caiDat.TenNganHang (@caiDat.MaNganHang)</p>
+                            <p><strong>Số tài khoản:</strong> @caiDat.SoTaiKhoan</p>
+                            <p><strong>Chủ tài khoản:</strong> @caiDat.TenChuTaiKhoan</p>
+                            <p><strong>Số tiền:</strong> @Model.TongTien.ToString("N0") đ</p>
+                            <p><strong>Nội dung:</strong> @noiDung</p>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="payment-note warning">
+                        Chưa cấu hình tài khoản nhận tiền. Vào <a asp-action="CaiDatThanhToan">Cài đặt thanh toán</a> để tạo QR tự động.
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="hoadon-card">
+            <div class="hoadon-card-body">
+                <h3 class="payment-title"><i class="fa-solid fa-clock-rotate-left"></i> Lịch sử thanh toán</h3>
+                @if (Model.LichSuThanhToans != null && Model.LichSuThanhToans.Any())
+                {
+                    <table class="hoadon-table compact-table">
+                        <thead><tr><th>Ngày</th><th>Số tiền</th><th>Phương thức</th><th>Người xác nhận</th><th>Ghi chú</th></tr></thead>
+                        <tbody>
+                            @foreach (var item in Model.LichSuThanhToans.OrderByDescending(x => x.NgayThanhToan))
+                            {
+                                <tr>
+                                    <td>@item.NgayThanhToan.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td>@item.SoTien.ToString("N0") đ</td>
+                                    <td>@(item.PhuongThuc == "TienMat" ? "Tiền mặt" : "Chuyển khoản")</td>
+                                    <td>@(item.NguoiXacNhan?.FullName ?? item.NguoiXacNhan?.Email ?? "Admin")</td>
+                                    <td>@item.GhiChu</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <div class="payment-note">Chưa có lịch sử thanh toán.</div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

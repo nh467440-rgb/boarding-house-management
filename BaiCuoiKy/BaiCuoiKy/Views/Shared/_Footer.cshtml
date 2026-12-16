@@ -1,0 +1,65 @@
+@using Microsoft.EntityFrameworkCore
+@inject BaiCuoiKy.Models.AppDbContext Db
+@{
+    var thongTinNhaTro = await Db.ThongTinNhaTros.AsNoTracking().FirstOrDefaultAsync(t => t.DangSuDung);
+    var tenNhaTro = thongTinNhaTro?.TenNhaTro ?? "House88";
+    var tenChuTro = thongTinNhaTro?.TenChuTro ?? "Chủ nhà trọ";
+    var soDienThoai = thongTinNhaTro?.SoDienThoai ?? "";
+    var email = thongTinNhaTro?.Email ?? "";
+    var diaChi = thongTinNhaTro?.DiaChi ?? "";
+}
+
+<footer class="house-footer">
+    <div class="container">
+        <div class="house-footer-grid">
+            <div class="house-footer-brand">
+                <a asp-controller="Home" asp-action="Index" class="footer-brand-link">@tenNhaTro</a>
+                <p>Hệ thống hỗ trợ tìm kiếm, liên hệ và gửi yêu cầu thuê phòng trọ trực tuyến.</p>
+            </div>
+
+            <div class="house-footer-col">
+                <h4>Điều hướng</h4>
+                <a asp-controller="Home" asp-action="Index">Trang chủ</a>
+                <a asp-controller="Home" asp-action="Category">Danh mục</a>
+                <a asp-controller="Home" asp-action="Search">Tìm kiếm</a>
+                <a asp-controller="Home" asp-action="Privacy">Chính sách</a>
+            </div>
+
+            <div class="house-footer-col">
+                <h4>Tài khoản</h4>
+                @if (User.Identity != null && User.Identity.IsAuthenticated)
+                {
+                    <a asp-controller="Account" asp-action="Profile">Thông tin cá nhân</a>
+                    <a asp-controller="Favorite" asp-action="Index">Phòng yêu thích</a>
+                    <a asp-controller="Tro" asp-action="YeuCauCuaToi">Yêu cầu của tôi</a>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login">Đăng nhập</a>
+                    <a asp-controller="Account" asp-action="Register">Đăng ký</a>
+                }
+            </div>
+
+            <div class="house-footer-col house-footer-contact">
+                <h4>Liên hệ</h4>
+                <span><i class="fas fa-user"></i> @tenChuTro</span>
+                @if (!string.IsNullOrWhiteSpace(soDienThoai))
+                {
+                    <a href="tel:@soDienThoai"><i class="fas fa-phone-alt"></i> @soDienThoai</a>
+                }
+                @if (!string.IsNullOrWhiteSpace(email))
+                {
+                    <a href="mailto:@email"><i class="fas fa-envelope"></i> @email</a>
+                }
+                @if (!string.IsNullOrWhiteSpace(diaChi))
+                {
+                    <span><i class="fas fa-map-marker-alt"></i> @diaChi</span>
+                }
+            </div>
+        </div>
+
+        <div class="house-footer-bottom">
+            <span>© @DateTime.Now.Year @tenNhaTro. All rights reserved.</span>
+        </div>
+    </div>
+</footer>

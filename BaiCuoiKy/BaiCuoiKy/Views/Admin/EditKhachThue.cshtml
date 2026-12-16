@@ -1,0 +1,238 @@
+﻿@model BaiCuoiKy.Models.ViewModel.EditKhachThueViewModel
+
+@{
+    ViewData["Title"] = "Sửa khách thuê";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/khachthue-admin.css" asp-append-version="true" />
+}
+
+<div class="tenant-page">
+    <div class="tenant-page-header">
+        <div>
+            <p class="tenant-label">House88 Admin</p>
+            <h1 class="tenant-title">
+                <i class="fa-solid fa-user-pen tenant-title-icon"></i>
+                Sửa thông tin khách thuê
+            </h1>
+            <p class="tenant-subtitle">
+                Cập nhật hồ sơ khách thuê, phòng đang thuê, tiền cọc và thông tin hợp đồng.
+            </p>
+        </div>
+
+        <a asp-controller="Admin" asp-action="KhachThues" class="btn tenant-btn-secondary">
+            <i class="fa-solid fa-arrow-left me-2"></i>
+            Quay lại
+        </a>
+    </div>
+
+    <div class="tenant-form-card">
+        <div class="tenant-form-header">
+            <div class="tenant-form-icon warning">
+                <i class="fa-solid fa-id-card"></i>
+            </div>
+            <div>
+                <h2>Thông tin khách thuê</h2>
+                <p>Mã khách thuê: <strong>@Model.MaKhachThue</strong></p>
+            </div>
+        </div>
+
+        <form asp-controller="Admin" asp-action="EditKhachThue" method="post">
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="MaKhachThue" />
+            <input type="hidden" asp-for="UserId" />
+
+            <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+            <div class="tenant-section-title">
+                <i class="fa-solid fa-user"></i>
+                <span>Thông tin cá nhân</span>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <label asp-for="HoTen" class="tenant-form-label">Họ tên</label>
+                    <input asp-for="HoTen" class="tenant-form-control" placeholder="Nguyễn Văn A" />
+                    <span asp-validation-for="HoTen" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="SoCCCD" class="tenant-form-label">Số CCCD</label>
+                    <input asp-for="SoCCCD" class="tenant-form-control" placeholder="035099001234" />
+                    <span asp-validation-for="SoCCCD" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="SoDienThoai" class="tenant-form-label">Số điện thoại</label>
+                    <input asp-for="SoDienThoai" class="tenant-form-control" placeholder="0987654321" />
+                    <span asp-validation-for="SoDienThoai" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="Email" class="tenant-form-label">Email / Tên đăng nhập</label>
+                    <input asp-for="Email" class="tenant-form-control" placeholder="khachthue@gmail.com" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="tenant-section-title mt-4">
+                <i class="fa-solid fa-house-user"></i>
+                <span>Thông tin thuê phòng</span>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <label asp-for="TroId" class="tenant-form-label">Phòng đang thuê</label>
+                    <select asp-for="TroId" asp-items="Model.DanhSachPhong" class="tenant-form-control">
+                        <option value="">-- Chọn phòng --</option>
+                    </select>
+                    <span asp-validation-for="TroId" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="NgayVaoO" class="tenant-form-label">Ngày vào ở</label>
+                    <input asp-for="NgayVaoO" type="date" class="tenant-form-control" />
+                    <span asp-validation-for="NgayVaoO" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="TrangThai" class="tenant-form-label">Trạng thái khách thuê</label>
+                    <select asp-for="TrangThai" class="tenant-form-control">
+                        <option value="DangThue">Đang thuê</option>
+                        <option value="TamNgung">Tạm ngưng</option>
+                        <option value="DaRoiDi">Đã rời đi</option>
+                    </select>
+                    <span asp-validation-for="TrangThai" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="tenant-section-title mt-4">
+                <i class="fa-solid fa-wallet"></i>
+                <span>Thông tin tiền cọc</span>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <label asp-for="TienCocYeuCau" class="tenant-form-label">Tiền cọc yêu cầu</label>
+                    <input asp-for="TienCocYeuCau"
+                           type="number"
+                           min="0"
+                           step="1"
+                           class="tenant-form-control" />
+                    <span asp-validation-for="TienCocYeuCau" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="TienCocDaThu" class="tenant-form-label">Tiền cọc đã thu</label>
+                    <input asp-for="TienCocDaThu"
+                           type="number"
+                           min="0"
+                           step="1"
+                           class="tenant-form-control" />
+                    <span asp-validation-for="TienCocDaThu" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="NgayThuCoc" class="tenant-form-label">Ngày thu cọc</label>
+                    <input asp-for="NgayThuCoc"
+                           type="date"
+                           class="tenant-form-control" />
+                    <span asp-validation-for="NgayThuCoc" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="TrangThaiCoc" class="tenant-form-label">Trạng thái cọc</label>
+                    <select asp-for="TrangThaiCoc" class="tenant-form-control">
+                        <option value="ChuaThu">Chưa thu</option>
+                        <option value="ThuMotPhan">Thu một phần</option>
+                        <option value="DaThu">Đã thu</option>
+                        <option value="DaHoan">Đã hoàn</option>
+                        <option value="DaKhauTru">Đã khấu trừ</option>
+                    </select>
+                    <span asp-validation-for="TrangThaiCoc" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="TienKhauTruCoc" class="tenant-form-label">Tiền khấu trừ cọc</label>
+                    <input asp-for="TienKhauTruCoc"
+                           type="number"
+                           min="0"
+                           step="1"
+                           class="tenant-form-control" />
+                    <span asp-validation-for="TienKhauTruCoc" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="TienHoanCoc" class="tenant-form-label">Tiền hoàn cọc</label>
+                    <input asp-for="TienHoanCoc"
+                           type="number"
+                           min="0"
+                           step="1"
+                           class="tenant-form-control" />
+                    <span asp-validation-for="TienHoanCoc" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-12">
+                    <label asp-for="GhiChuCoc" class="tenant-form-label">Ghi chú tiền cọc</label>
+                    <textarea asp-for="GhiChuCoc"
+                              class="tenant-form-control"
+                              rows="3"
+                              placeholder="Ví dụ: Khách đã đóng đủ cọc khi nhận phòng."></textarea>
+                    <span asp-validation-for="GhiChuCoc" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="tenant-section-title mt-4">
+                <i class="fa-solid fa-file-contract"></i>
+                <span>Thông tin hợp đồng</span>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <label asp-for="NgayBatDauHopDong" class="tenant-form-label">Ngày bắt đầu hợp đồng</label>
+                    <input asp-for="NgayBatDauHopDong"
+                           type="date"
+                           class="tenant-form-control" />
+                    <span asp-validation-for="NgayBatDauHopDong" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="NgayKetThucHopDong" class="tenant-form-label">Ngày kết thúc hợp đồng</label>
+                    <input asp-for="NgayKetThucHopDong"
+                           type="date"
+                           class="tenant-form-control" />
+                    <span asp-validation-for="NgayKetThucHopDong" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-12">
+                    <label asp-for="DieuKhoanHopDong" class="tenant-form-label">Điều khoản hợp đồng</label>
+                    <textarea asp-for="DieuKhoanHopDong"
+                              class="tenant-form-control"
+                              rows="4"
+                              placeholder="Ví dụ: Thanh toán tiền phòng trước ngày 05 hằng tháng. Giữ gìn tài sản chung. Không tự ý chuyển nhượng phòng..."></textarea>
+                    <span asp-validation-for="DieuKhoanHopDong" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="tenant-form-actions">
+                <button type="submit" class="btn tenant-btn-primary">
+                    <i class="fa-solid fa-floppy-disk me-2"></i>
+                    Lưu thay đổi
+                </button>
+
+                <a asp-controller="Admin" asp-action="KhachThues" class="btn tenant-btn-secondary">
+                    <i class="fa-solid fa-xmark me-2"></i>
+                    Hủy
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

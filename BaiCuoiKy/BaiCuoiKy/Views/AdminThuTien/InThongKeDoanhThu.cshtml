@@ -1,0 +1,330 @@
+@model IEnumerable<BaiCuoiKy.Models.HoaDon>
+@using BaiCuoiKy.Models
+
+@{
+    Layout = null;
+    ViewBag.Title = "In thống kê doanh thu";
+
+    var hoaDons = Model?.ToList() ?? new List<HoaDon>();
+    var kieuKy = Convert.ToString(ViewBag.KieuKy) ?? "Thang";
+    var thang = ViewBag.Thang ?? DateTime.Now.Month;
+    var nam = ViewBag.Nam ?? DateTime.Now.Year;
+    DateTime? tuNgay = ViewBag.TuNgay is DateTime tg ? tg : null;
+    DateTime? denNgay = ViewBag.DenNgay is DateTime dg ? dg : null;
+
+    var tieuDeKy = kieuKy == "Ngay"
+        ? $"Từ {tuNgay?.ToString("dd/MM/yyyy") ?? "..."} đến {denNgay?.ToString("dd/MM/yyyy") ?? "..."}"
+        : kieuKy == "Nam"
+            ? $"Năm {nam}"
+            : $"Tháng {thang}/{nam}";
+
+    string HienThiTrangThai(string? trangThai)
+    {
+        return trangThai switch
+        {
+            "DaThanhToan" => "Đã thanh toán",
+            "ChoXacNhan" => "Chờ xác nhận",
+            "QuaHan" => "Quá hạn",
+            _ => "Chưa thanh toán"
+        };
+    }
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewBag.Title - House88</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: #E5E7EB;
+            color: #1F2937;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 13px;
+        }
+        .no-print {
+            width: min(1180px, calc(100% - 32px));
+            margin: 18px auto;
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .btn {
+            min-height: 40px;
+            padding: 10px 16px;
+            border-radius: 10px;
+            border: 1px solid #D1D5DB;
+            background: #FFFFFF;
+            color: #1F2937;
+            text-decoration: none;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-primary { background: #2563EB; border-color: #2563EB; color: #FFFFFF; }
+        .report-sheet {
+            width: min(1180px, calc(100% - 32px));
+            margin: 0 auto 32px;
+            background: #FFFFFF;
+            border-radius: 18px;
+            box-shadow: 0 20px 55px rgba(15, 23, 42, .16);
+            padding: 34px;
+        }
+        .report-topline {
+            height: 8px;
+            margin: -34px -34px 24px;
+            border-radius: 18px 18px 0 0;
+            background: #2563EB;
+        }
+        .report-header {
+            display: grid;
+            grid-template-columns: 1.5fr .9fr;
+            gap: 24px;
+            align-items: start;
+            padding-bottom: 22px;
+            border-bottom: 2px solid #E5E7EB;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+        .brand-mark {
+            width: 54px;
+            height: 54px;
+            border-radius: 16px;
+            background: #EFF6FF;
+            color: #2563EB;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            font-weight: 900;
+        }
+        .brand h2, .brand p, .report-title h1, .report-title p { margin: 0; }
+        .brand h2 { font-size: 20px; color: #111827; }
+        .brand p, .report-title p, .meta-box span { color: #6B7280; }
+        .report-title h1 {
+            font-size: 28px;
+            line-height: 1.15;
+            letter-spacing: .02em;
+            color: #111827;
+        }
+        .meta-box {
+            border: 1px solid #E5E7EB;
+            border-radius: 16px;
+            padding: 16px;
+            background: #F8FAFC;
+        }
+        .meta-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 7px 0;
+            border-bottom: 1px dashed #D1D5DB;
+        }
+        .meta-row:last-child { border-bottom: 0; }
+        .meta-row strong { color: #111827; }
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin: 24px 0 16px;
+        }
+        .summary-card {
+            border: 1px solid #E5E7EB;
+            border-radius: 16px;
+            padding: 16px;
+            background: #FFFFFF;
+        }
+        .summary-card span {
+            display: block;
+            color: #6B7280;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .summary-card strong {
+            display: block;
+            font-size: 22px;
+            color: #111827;
+        }
+        .summary-card.success { border-left: 5px solid #22C55E; }
+        .summary-card.danger { border-left: 5px solid #EF4444; }
+        .breakdown {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 22px;
+            padding: 14px;
+            border-radius: 16px;
+            background: #F8FAFC;
+            border: 1px solid #E5E7EB;
+        }
+        .breakdown div { padding: 6px 8px; border-right: 1px solid #E5E7EB; }
+        .breakdown div:last-child { border-right: 0; }
+        .breakdown span { display: block; color: #6B7280; margin-bottom: 5px; font-weight: 700; }
+        .breakdown strong { color: #111827; font-size: 16px; }
+        .table-wrap { overflow-x: auto; border: 1px solid #E5E7EB; border-radius: 16px; }
+        table { width: 100%; border-collapse: collapse; min-width: 980px; }
+        th, td { padding: 11px 12px; border-bottom: 1px solid #E5E7EB; text-align: left; vertical-align: middle; }
+        th { background: #F1F5F9; color: #374151; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+        tr:last-child td { border-bottom: 0; }
+        .money { text-align: right; white-space: nowrap; }
+        .status {
+            display: inline-flex;
+            padding: 6px 9px;
+            border-radius: 999px;
+            font-weight: 800;
+            white-space: nowrap;
+            background: #EFF6FF;
+            color: #1D4ED8;
+        }
+        .status.DaThanhToan { background: #DCFCE7; color: #166534; }
+        .status.ChoXacNhan { background: #FEF3C7; color: #92400E; }
+        .status.QuaHan { background: #FEE2E2; color: #991B1B; }
+        .empty { padding: 26px; text-align: center; color: #6B7280; font-weight: 700; }
+        .signature {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 80px;
+            margin-top: 38px;
+            text-align: center;
+        }
+        .signature strong { display: block; margin-bottom: 8px; color: #111827; }
+        .signature span { display: block; color: #6B7280; min-height: 76px; }
+        @@media print {
+            @@page { size: A4 landscape; margin: 10mm; }
+            body { background: #FFFFFF; }
+            .no-print { display: none !important; }
+            .report-sheet { width: 100%; margin: 0; box-shadow: none; border-radius: 0; padding: 0; }
+            .report-topline { margin: 0 0 18px; border-radius: 0; height: 5px; }
+            .summary-grid { grid-template-columns: repeat(4, 1fr); }
+            .breakdown { grid-template-columns: repeat(4, 1fr); }
+            th, td { padding: 7px 8px; font-size: 11px; }
+            .report-title h1 { font-size: 22px; }
+            .summary-card strong { font-size: 17px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="no-print">
+        <a href="/Admin/Dashboard?section=overview" class="btn">← Quay lại Dashboard</a>
+        <button type="button" class="btn btn-primary" onclick="window.print()">In báo cáo</button>
+    </div>
+
+    <main class="report-sheet">
+        <div class="report-topline"></div>
+
+        <section class="report-header">
+            <div>
+                <div class="brand">
+                    <div class="brand-mark">H88</div>
+                    <div>
+                        <h2>House88</h2>
+                        <p>Hệ thống quản lý và cho thuê phòng trọ</p>
+                    </div>
+                </div>
+                <div class="report-title">
+                    <h1>BÁO CÁO THỐNG KÊ DOANH THU</h1>
+                    <p>Tổng hợp hóa đơn, số tiền đã thu và công nợ theo bộ lọc.</p>
+                </div>
+            </div>
+
+            <div class="meta-box">
+                <div class="meta-row"><span>Kỳ thống kê</span><strong>@tieuDeKy</strong></div>
+                <div class="meta-row"><span>Ngày in</span><strong>@DateTime.Now.ToString("dd/MM/yyyy HH:mm")</strong></div>
+                <div class="meta-row"><span>Số hóa đơn</span><strong>@(ViewBag.TongHoaDon ?? 0)</strong></div>
+            </div>
+        </section>
+
+        <section class="summary-grid">
+            <div class="summary-card">
+                <span>Tổng hóa đơn</span>
+                <strong>@(ViewBag.TongHoaDon ?? 0)</strong>
+            </div>
+            <div class="summary-card">
+                <span>Tổng doanh thu</span>
+                <strong>@(Convert.ToDecimal(ViewBag.TongDoanhThu ?? 0).ToString("N0")) đ</strong>
+            </div>
+            <div class="summary-card success">
+                <span>Đã thu</span>
+                <strong>@(Convert.ToDecimal(ViewBag.TongDaThu ?? 0).ToString("N0")) đ</strong>
+            </div>
+            <div class="summary-card danger">
+                <span>Còn nợ/chờ xử lý</span>
+                <strong>@(Convert.ToDecimal(ViewBag.TongConNo ?? 0).ToString("N0")) đ</strong>
+            </div>
+        </section>
+
+        <section class="breakdown">
+            <div><span>Tiền phòng</span><strong>@(Convert.ToDecimal(ViewBag.TienPhong ?? 0).ToString("N0")) đ</strong></div>
+            <div><span>Tiền điện</span><strong>@(Convert.ToDecimal(ViewBag.TienDien ?? 0).ToString("N0")) đ</strong></div>
+            <div><span>Tiền nước</span><strong>@(Convert.ToDecimal(ViewBag.TienNuoc ?? 0).ToString("N0")) đ</strong></div>
+            <div><span>Dịch vụ khác</span><strong>@(Convert.ToDecimal(ViewBag.TienDichVuKhac ?? 0).ToString("N0")) đ</strong></div>
+        </section>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Phòng</th>
+                        <th>Khách thuê</th>
+                        <th>Kỳ</th>
+                        <th>Ngày lập</th>
+                        <th class="money">Tiền phòng</th>
+                        <th class="money">Điện</th>
+                        <th class="money">Nước</th>
+                        <th class="money">Dịch vụ</th>
+                        <th class="money">Tổng</th>
+                        <th>Trạng thái</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (hoaDons.Any())
+                    {
+                        var stt = 1;
+                        foreach (var item in hoaDons)
+                        {
+                            <tr>
+                                <td>@stt</td>
+                                <td><strong>@(item.Tro?.MaPhong ?? "-")</strong><br /><span>@(item.Tro?.TieuDe ?? "")</span></td>
+                                <td>@(item.User?.FullName ?? item.User?.Email ?? "Khách thuê")</td>
+                                <td>@item.Thang/@item.Nam</td>
+                                <td>@item.NgayLap.ToString("dd/MM/yyyy")</td>
+                                <td class="money">@item.TienPhong.ToString("N0")</td>
+                                <td class="money">@item.TienDien.ToString("N0")</td>
+                                <td class="money">@item.TienNuoc.ToString("N0")</td>
+                                <td class="money">@item.TienDichVuKhac.ToString("N0")</td>
+                                <td class="money"><strong>@item.TongTien.ToString("N0")</strong></td>
+                                <td><span class="status @item.TrangThai">@HienThiTrangThai(item.TrangThai)</span></td>
+                            </tr>
+                            stt++;
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="11" class="empty">Không có dữ liệu thống kê theo bộ lọc đã chọn.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <section class="signature">
+            <div>
+                <strong>Người lập thống kê</strong>
+                <span>Ký và ghi rõ họ tên</span>
+            </div>
+            <div>
+                <strong>Chủ trọ / Quản lý</strong>
+                <span>Ký và ghi rõ họ tên</span>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

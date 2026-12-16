@@ -1,0 +1,209 @@
+/* ===== House88 final UI polish ===== */
+:root {
+  --h88-primary: #2563EB;
+  --h88-primary-dark: #1D4ED8;
+  --h88-bg: #F8FAFC;
+  --h88-card: #FFFFFF;
+  --h88-border: #E5E7EB;
+  --h88-text: #1F2937;
+  --h88-muted: #6B7280;
+  --h88-success: #22C55E;
+  --h88-danger: #EF4444;
+  --h88-warning: #F59E0B;
+  --h88-radius: 18px;
+  --h88-shadow: 0 14px 34px rgba(15, 23, 42, .08);
+}
+
+/* Footer: ép CSS riêng để không bị mất style ở trang Home/Privacy/Details */
+.house-footer {
+  background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%) !important;
+  color: #CBD5E1 !important;
+  padding: 48px 0 20px !important;
+  margin-top: 0 !important;
+  border-top: 1px solid rgba(148, 163, 184, .18);
+}
+.house-footer .container { max-width: 1180px; }
+.house-footer-grid {
+  display: grid !important;
+  grid-template-columns: 1.35fr .9fr .9fr 1.1fr;
+  gap: 28px;
+  align-items: start;
+}
+.footer-brand-link {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 8px;
+  color: #FFFFFF !important;
+  font-size: 28px !important;
+  line-height: 1.1;
+  font-weight: 900 !important;
+  letter-spacing: -.4px;
+  text-decoration: none !important;
+  margin-bottom: 12px;
+}
+.footer-brand-link::before {
+  content: "\f015";
+  font-family: "Font Awesome 6 Free";
+  font-weight: 900;
+  color: #60A5FA;
+  font-size: 22px;
+}
+.house-footer-brand p {
+  max-width: 390px;
+  color: #94A3B8 !important;
+  line-height: 1.7;
+  margin: 0;
+  font-size: 14px;
+}
+.house-footer-col {
+  display: flex !important;
+  flex-direction: column;
+  gap: 10px;
+}
+.house-footer-col h4 {
+  margin: 0 0 6px !important;
+  color: #FFFFFF !important;
+  font-size: 15px !important;
+  font-weight: 900 !important;
+}
+.house-footer-col a,
+.house-footer-col span {
+  color: #CBD5E1 !important;
+  text-decoration: none !important;
+  display: inline-flex !important;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.house-footer-col a:hover { color: #60A5FA !important; transform: translateX(2px); }
+.house-footer-contact i { width: 16px; margin-top: 3px; color: #60A5FA; }
+.house-footer-bottom {
+  margin-top: 28px !important;
+  padding-top: 18px !important;
+  border-top: 1px solid rgba(148, 163, 184, .18) !important;
+  color: #94A3B8 !important;
+  font-size: 13px;
+}
+
+/* Button consistency */
+.btn, .tenant-btn-primary, .tenant-btn-secondary, .btn-contact {
+  font-weight: 800;
+  letter-spacing: -.01em;
+}
+.btn i + *, .tenant-btn-primary i + *, .tenant-btn-secondary i + * { margin-left: 4px; }
+.thutien-header-actions {
+  gap: 10px !important;
+  flex-wrap: wrap !important;
+  justify-content: flex-end;
+}
+.thutien-header-actions .btn,
+.btn-house88-action {
+  min-height: 42px;
+  border-radius: 12px !important;
+  padding: 10px 15px !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 8px 18px rgba(15, 23, 42, .07);
+  border-width: 1px !important;
+  white-space: nowrap;
+}
+.btn-house88-excel { background: #16A34A !important; border-color: #16A34A !important; color: #fff !important; }
+.btn-house88-secondary { background: #fff !important; border-color: #CBD5E1 !important; color: #374151 !important; }
+.btn-house88-primary { background: #2563EB !important; border-color: #2563EB !important; color: #fff !important; }
+.btn-house88-secondary:hover { color: #2563EB !important; border-color: #2563EB !important; background: #EFF6FF !important; }
+.btn-house88-primary:hover { background: #1D4ED8 !important; border-color: #1D4ED8 !important; }
+.btn-house88-excel:hover { background: #15803D !important; border-color: #15803D !important; }
+
+/* Tenant create form: chia thành các khối rõ ràng */
+.tenant-form-card { max-width: 1180px; margin: 0 auto; }
+.tenant-create-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 18px;
+  padding: 20px;
+  background: #F8FAFC;
+}
+.tenant-create-main,
+.tenant-create-side { display: grid; gap: 18px; align-content: start; }
+.tenant-section-card {
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  border-radius: 18px;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, .06);
+  overflow: hidden;
+}
+.tenant-section-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 1px solid #E5E7EB;
+}
+.tenant-section-head h3 { margin: 0; color: #111827; font-size: 17px; font-weight: 900; }
+.tenant-section-head p { margin: 3px 0 0; color: #6B7280; font-size: 13px; }
+.tenant-section-icon {
+  width: 42px; height: 42px; border-radius: 14px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #EFF6FF; color: #2563EB; flex: 0 0 42px;
+}
+.tenant-section-body { padding: 18px; }
+.tenant-field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.tenant-field-grid.one { grid-template-columns: 1fr; }
+.tenant-span-2 { grid-column: span 2; }
+.tenant-form-control { min-height: 45px; }
+textarea.tenant-form-control { min-height: 112px; resize: vertical; }
+.tenant-form-actions {
+  background: #FFFFFF;
+  border-top: 1px solid #E5E7EB;
+  padding: 18px 20px !important;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+}
+.tenant-help-card {
+  background: linear-gradient(135deg, #2563EB, #1D4ED8);
+  border-radius: 18px;
+  color: #FFFFFF;
+  padding: 18px;
+  box-shadow: 0 14px 34px rgba(37, 99, 235, .22);
+}
+.tenant-help-card h4 { margin: 0 0 8px; font-weight: 900; }
+.tenant-help-card p { margin: 0; color: rgba(255,255,255,.86); font-size: 13px; line-height: 1.6; }
+
+/* Create room page tighter blocks */
+.create-room-container { max-width: 1180px !important; }
+.create-section-card, .admin-note, .create-room-actions { border-radius: 18px !important; }
+.create-room-header { border-radius: 18px !important; }
+textarea.form-control-custom { min-height: 118px !important; }
+.create-layout { grid-template-columns: minmax(0, 1fr) 360px !important; }
+
+/* Details page alignment */
+.details-page .container { max-width: 1180px; }
+.details-layout { grid-template-columns: minmax(0, 1fr) 340px !important; gap: 22px !important; }
+.details-card, .sidebar-card { border-radius: 18px !important; box-shadow: 0 12px 28px rgba(15,23,42,.07) !important; }
+.details-quick-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+.details-fact { border: 1px solid #E5E7EB; background: #F8FAFC; border-radius: 14px; padding: 12px; }
+.details-fact span { display: block; color: #6B7280; font-size: 12px; font-weight: 800; margin-bottom: 4px; }
+.details-fact strong { color: #111827; font-size: 15px; font-weight: 900; }
+.details-deposit { margin: 0; padding: 12px 14px; border-radius: 14px; background: #FFF7ED; border: 1px solid #FED7AA; color: #C2410C; font-weight: 900; }
+.service-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.service-item { border: 1px solid #E5E7EB; border-radius: 14px; padding: 12px; background: #F8FAFC; }
+.contact-actions .btn-contact { border-radius: 12px; }
+
+@media (max-width: 992px) {
+  .house-footer-grid { grid-template-columns: 1fr 1fr !important; }
+  .tenant-create-layout, .create-layout, .details-layout { grid-template-columns: 1fr !important; }
+  .tenant-form-actions { position: static; }
+}
+@media (max-width: 640px) {
+  .house-footer-grid, .tenant-field-grid, .details-quick-facts, .service-list { grid-template-columns: 1fr !important; }
+  .tenant-span-2 { grid-column: auto; }
+  .thutien-header-actions { justify-content: stretch; }
+  .thutien-header-actions .btn { width: 100%; }
+}

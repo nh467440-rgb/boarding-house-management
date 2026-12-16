@@ -1,0 +1,129 @@
+@model IEnumerable<BaiCuoiKy.Models.HoaDon>
+@using BaiCuoiKy.Models
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Chi tiết công nợ";
+    ViewBag.ActiveSection = "thutien";
+
+    var hoaDons = Model?.ToList() ?? new List<HoaDon>();
+    var phong = ViewBag.Phong as Tro;
+    var khachThue = ViewBag.KhachThue as KhachThue;
+    var hopDongs = ViewBag.HopDongs as List<HopDong> ?? new List<HopDong>();
+    int? troId = ViewBag.TroId == null ? null : (int?)Convert.ToInt32(ViewBag.TroId);
+    var userId = Convert.ToString(ViewBag.UserId);
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-thutien.css" asp-append-version="true" />
+}
+
+<div class="thutien-page">
+    <div class="admin-page-header thutien-page-header">
+        <div>
+            <h1 class="admin-page-title">Chi tiết công nợ</h1>
+            <p class="admin-page-subtitle">Theo dõi hợp đồng, hóa đơn đã thu và hóa đơn còn nợ của từng phòng/khách thuê.</p>
+        </div>
+
+        <div class="thutien-header-actions">
+            <a asp-controller="AdminThuTien" asp-action="Index" class="btn btn-secondary">
+                <i class="fa-solid fa-arrow-left"></i>
+                Quay lại thu tiền
+            </a>
+            <a asp-controller="AdminThuTien"
+               asp-action="XuatExcelHoaDon"
+               asp-route-troId="@troId"
+               asp-route-userId="@userId"
+               class="btn btn-success">
+                <i class="fa-solid fa-file-excel"></i>
+                Xuất Excel
+            </a>
+        </div>
+    </div>
+
+    <div class="congno-profile-card">
+        <div class="congno-profile-main">
+            <div class="congno-avatar"><i class="fa-solid fa-user"></i></div>
+            <div>
+                <h2>@(khachThue?.HoTen ?? "Chưa có khách thuê")</h2>
+                <p>
+                    Phòng: <strong>@(phong?.MaPhong ?? khachThue?.Tro?.MaPhong ?? "-")</strong>
+                    · SĐT: <strong>@(khachThue?.SoDienThoai ?? "-")</strong>
+                    · Email: <strong>@(khachThue?.Email ?? "-")</strong>
+                </p>
+            </div>
+        </div>
+
+        @if (phong != null)
+        {
+            <a asp-controller="AdminHoaDon" asp-action="CreateFromRoom" asp-route-troId="@phong.Id" class="btn btn-primary">
+                <i class="fa-solid fa-plus"></i>
+                Tạo hóa đơn phòng này
+            </a>
+        }
+    </div>
+
+    <div class="thutien-stats-grid one-line-stats congno-stats">
+        <div class="thutien-stat-card plain">
+            <span class="stat-icon invoice"><i class="fa-solid fa-file-invoice"></i></span>
+            <div><strong>@(ViewBag.TongHoaDon ?? 0)</strong><p>Tổng hóa đơn</p></div>
+        </div>
+        <div class="thutien-stat-card plain">
+            <span class="stat-icon wait"><i class="fa-solid fa-clock"></i></span>
+            <div><strong>@(ViewBag.SoHoaDonConNo ?? 0)</strong><p>Hóa đơn còn nợ</p></div>
+        </div>
+        <div class="thutien-stat-card plain">
+            <span class="stat-icon meter"><i class="fa-solid fa-money-bill-wave"></i></span>
+            <div><strong>@(Convert.ToDecimal(ViewBag.TongDaThanhToan ?? 0).ToString("N0")) đ</strong><p>Đã thanh toán</p></div>
+        </div>
+        <div class="thutien-stat-card plain danger-soft">
+            <span class="stat-icon debt"><i class="fa-solid fa-triangle-exclamation"></i></span>
+            <div><strong>@(Convert.ToDecimal(ViewBag.TongConNo ?? 0).ToString("N0")) đ</strong><p>Còn nợ/chờ xử lý</p></div>
+        </div>
+    </div>
+
+    <div class="thutien-grid detail-grid">
+        <div class="thutien-card">
+            <div class="thutien-card-header">
+                <div>
+                    <h3>Hóa đơn của phòng/khách thuê</h3>
+                    <p>Danh sách toàn bộ hóa đơn, trạng thái thanh toán và số tiền còn phải xử lý.</p>
+                </div>
+            </div>
+
+            @await Html.PartialAsync("_BangHoaDonThuTien", hoaDons)
+        </div>
+
+        <div class="thutien-card">
+            <div class="thutien-card-header">
+                <div>
+                    <h3>Hợp đồng liên quan</h3>
+                    <p>Thông tin hợp đồng đang hiệu lực hoặc đã kết thúc.</p>
+                </div>
+            </div>
+
+            @if (hopDongs.Any())
+            {
+                <div class="contract-mini-list">
+                    @foreach (var hd in hopDongs)
+                    {
+                        <a class="contract-mini-item" asp-controller="AdminHopDong" asp-action="Details" asp-route-id="@hd.Id">
+                            <div>
+                                <strong>@(string.IsNullOrWhiteSpace(hd.SoHopDong) ? $"HĐ #{hd.Id}" : hd.SoHopDong)</strong>
+                                <span>@hd.NgayBatDau.ToString("dd/MM/yyyy") - @(hd.NgayKetThuc?.ToString("dd/MM/yyyy") ?? "Chưa kết thúc")</span>
+                                <small>Tiền cọc: @hd.TienCocDaThu.ToString("N0") / @hd.TienCoc.ToString("N0") đ</small>
+                            </div>
+                            <span class="contract-status @(hd.TrangThai == "DangHieuLuc" ? "active" : "ended")">
+                                @(hd.TrangThai == "DangHieuLuc" ? "Đang hiệu lực" : "Đã kết thúc")
+                            </span>
+                        </a>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="empty-state">Chưa tìm thấy hợp đồng liên quan.</div>
+            }
+        </div>
+    </div>
+</div>

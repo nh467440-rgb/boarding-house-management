@@ -1,0 +1,111 @@
+@model BaiCuoiKy.Models.Ai.ForecastDashboardModel
+@{
+    ViewData["Title"] = "AI dự báo";
+    ViewBag.Title = "AI dự báo";
+    ViewBag.ActiveSection = "ai-forecast";
+    Layout = "_AdminLayout";
+    string Label(string target) => target switch { "REVENUE" => "Doanh thu", "OCCUPANCY" => "Tỷ lệ lấp đầy (%)", _ => "Nhu cầu thuê" };
+    var currentMonth = new DateOnly(DateTime.Today.Year, DateTime.Today.Month, 1);
+    var inputWindowStart = currentMonth.AddMonths(-11);
+    var firstForecastMonth = currentMonth.AddMonths(1);
+    var latestForecast = Model.Forecasts.OrderByDescending(item => item.GeneratedAt).FirstOrDefault();
+    var monthlyForecasts = Model.Forecasts
+        .GroupBy(item => item.PeriodStart)
+        .OrderBy(month => month.Key)
+        .Select(month => (
+            PeriodStart: month.Key,
+            Items: month.GroupBy(item => item.Target)
+                .Select(target => target.OrderByDescending(item => item.GeneratedAt).First())
+                .ToList()))
+        .ToList();
+}
+@section Styles { <link rel="stylesheet" href="~/css/admin-ai.css" asp-append-version="true" /> }
+
+<div class="ai-page ai-forecast">
+    <header class="ai-header">
+        <div class="ai-heading">
+            <span class="ai-eyebrow">AI DỰ BÁO</span>
+            <h1>Dự báo doanh thu, lấp đầy và nhu cầu thuê</h1>
+            <p>AI dự báo ba tháng tiếp theo từ lịch sử và số liệu tháng hiện tại được cập nhật đến ngày chạy.</p>
+        </div>
+        <div class="ai-actions">
+            <a class="ai-action secondary" asp-controller="AdminAiNotifications" asp-action="Index"><i class="fa-solid fa-bell"></i> Trung tâm thông báo</a>
+            <form asp-action="Generate" method="post">@Html.AntiForgeryToken()<button class="ai-action" type="submit"><i class="fa-solid fa-wand-magic-sparkles"></i> Tạo dự báo</button></form>
+        </div>
+    </header>
+    @if (Model.Notice is not null) { <div class="alert alert-warning ai-alert">@Model.Notice</div> }
+    @if (TempData["AiError"] is string error) { <div class="alert alert-danger ai-alert">@error</div> }
+    @if (TempData["AiNotice"] is string notice) { <div class="alert alert-success ai-alert">@notice</div> }
+
+    <div class="ai-metrics ai-metrics-three">
+        <div class="ai-metric"><span>Tháng dữ liệu đầu vào (tháng hiện tại tạm tính)</span><strong>@Model.HistoricalMonths</strong></div>
+        <div class="ai-metric success"><span>Trạng thái mô hình</span><strong>@Model.ModelStatus</strong></div>
+        <div class="ai-metric"><span>Sai số kiểm định trên dữ liệu quá khứ (WAPE)</span><strong>@Model.ValidationSummary</strong></div>
+    </div>
+
+    <div class="ai-note">
+        <i class="fa-solid fa-calendar-days"></i>
+        <span>
+            <strong>Dữ liệu dự báo:</strong>
+            @if (Model.HistoricalMonths >= 12)
+            {
+                <text>Dùng 12 tháng gần nhất (@inputWindowStart.ToString("yyyy-MM")–@currentMonth.ToString("yyyy-MM")) để dự báo @firstForecastMonth.ToString("MM/yyyy")–@firstForecastMonth.AddMonths(2).ToString("MM/yyyy").</text>
+            }
+            else
+            {
+                <text>Hiện có @Model.CompletedMonths tháng đã hoàn tất; cần tối thiểu 6 tháng để tạo dự báo.</text>
+            }
+            Doanh thu và lượt đặt của tháng hiện tại được ước tính theo tốc độ phát sinh đến ngày chạy; con số có thể thay đổi khi có dữ liệu mới. Đủ 24 tháng đã hoàn tất thì AI huấn luyện mô hình; nếu ít hơn, AI dùng phương pháp mùa vụ.
+            @if (latestForecast?.CurrentMonthRevenuePaidToDate is decimal paidRevenue &&
+                 latestForecast.CurrentMonthRevenueEstimate is decimal estimatedRevenue)
+            {
+                <text> Đã thu tháng @currentMonth.ToString("MM/yyyy"): @paidRevenue.ToString("N0") đ; ước tính cả tháng: @estimatedRevenue.ToString("N0") đ.</text>
+            }
+            WAPE đo sai số trên dữ liệu quá khứ; các ô bên dưới mới là kết quả dự báo cho tương lai.
+        </span>
+    </div>
+
+    <section class="ai-panel">
+        <div class="ai-panel-heading"><h2>Kết quả dự báo</h2><p>Mỗi ô thể hiện dự báo của một tháng</p></div>
+        @if (monthlyForecasts.Count == 0)
+        {
+            <div class="ai-empty">Chưa có kết quả. Tạo dự báo để AI phân tích dữ liệu.</div>
+        }
+        else
+        {
+            <div class="ai-forecast-month-grid">
+                @foreach (var month in monthlyForecasts)
+                {
+                    var occupancyForecast = month.Items.FirstOrDefault(item => item.Target == "OCCUPANCY");
+                    var highestRisk = month.Items.OrderByDescending(item => item.RiskScore).First();
+                    var inputMonths = month.Items.SelectMany(item => item.InputMonths)
+                        .Distinct()
+                        .OrderBy(inputMonth => inputMonth)
+                        .ToList();
+                    <article class="ai-forecast-month-card">
+                        <header class="ai-forecast-month-heading">
+                            <h3>Tháng @month.PeriodStart.ToString("MM/yyyy")</h3>
+                            <span class="ai-status">@highestRisk.SeverityLevel</span>
+                        </header>
+                        <div class="ai-forecast-values">
+                            @foreach (var item in month.Items.OrderBy(item => item.Target switch { "REVENUE" => 1, "OCCUPANCY" => 2, _ => 3 }))
+                            {
+                                <div class="ai-forecast-value">
+                                    <span>@Label(item.Target)</span>
+                                    <strong>@(item.Target == "REVENUE" ? item.PredictedValue.ToString("N0") + " đ" : item.PredictedValue.ToString("N1"))</strong>
+                                    <small>Khoảng: @(item.LowerBound?.ToString("N1") ?? "—") – @(item.UpperBound?.ToString("N1") ?? "—")</small>
+                                </div>
+                            }
+                        </div>
+                        <p class="ai-forecast-reason">@highestRisk.Reason</p>
+                        <div class="ai-forecast-month-footer">
+                            <span>Rủi ro: @highestRisk.RiskScore.ToString("P1")</span>
+                            <span>Giá thuê tham khảo: @(occupancyForecast?.SuggestedRent is decimal rent ? rent.ToString("N0") + " đ/tháng" : "Chưa đủ dữ liệu")</span>
+                            <small>Dữ liệu đầu vào: @(inputMonths.Count > 0 ? string.Join(", ", inputMonths) : "Không có thông tin tháng")</small>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+    </section>
+</div>

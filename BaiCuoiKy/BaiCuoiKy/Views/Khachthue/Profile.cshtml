@@ -1,0 +1,61 @@
+﻿@model BaiCuoiKy.Models.KhachThue
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Thông tin cá nhân";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/khachthue-portal.css" asp-append-version="true" />
+}
+
+<div class="khach-page">
+    <div class="khach-header">
+        <div>
+            <h1 class="khach-title">Thông tin cá nhân</h1>
+            <p class="khach-subtitle">Thông tin khách thuê do Admin quản lý và liên kết với tài khoản đăng nhập.</p>
+        </div>
+    </div>
+
+    @if (Model == null)
+    {
+        <div class="khach-card khach-empty">
+            <i class="fa-solid fa-user-slash"></i>
+            <h3>Chưa có hồ sơ khách thuê</h3>
+            <p>Tài khoản này chưa được liên kết với hồ sơ khách thuê.</p>
+        </div>
+    }
+    else
+    {
+        <div class="khach-two-col">
+            <div class="khach-card">
+                <h2 class="khach-section-title">Hồ sơ khách thuê</h2>
+                <div class="khach-info-list">
+                    <div class="khach-info-row"><span>Mã khách thuê</span><strong>@Model.MaKhachThue</strong></div>
+                    <div class="khach-info-row"><span>Họ tên</span><strong>@Model.HoTen</strong></div>
+                    <div class="khach-info-row"><span>CCCD</span><strong>@Model.SoCCCD</strong></div>
+                    <div class="khach-info-row"><span>Số điện thoại</span><strong>@Model.SoDienThoai</strong></div>
+                    <div class="khach-info-row"><span>Email</span><strong>@Model.Email</strong></div>
+                    <div class="khach-info-row"><span>Trạng thái</span><strong>@Model.TrangThai</strong></div>
+                </div>
+            </div>
+
+            <div class="khach-card">
+                <h2 class="khach-section-title">Thông tin thuê</h2>
+                <div class="khach-info-list">
+                    <div class="khach-info-row"><span>Phòng</span><strong>@(Model.Tro?.MaPhong ?? "Chưa có phòng")</strong></div>
+                    <div class="khach-info-row"><span>Ngày vào ở</span><strong>@Model.NgayVaoO.ToString("dd/MM/yyyy")</strong></div>
+                    <div class="khach-info-row"><span>Tiền cọc yêu cầu</span><strong>@Model.TienCocYeuCau.ToString("N0") đ</strong></div>
+                    <div class="khach-info-row"><span>Tiền cọc đã thu</span><strong>@Model.TienCocDaThu.ToString("N0") đ</strong></div>
+                    <div class="khach-info-row"><span>Ngày thu cọc</span><strong>@(Model.NgayThuCoc?.ToString("dd/MM/yyyy") ?? "Chưa thu")</strong></div>
+                    <div class="khach-info-row"><span>Trạng thái cọc</span><strong>@Model.TrangThaiCoc</strong></div>
+                </div>
+
+                <div class="khach-actions">
+                    <a asp-controller="Account" asp-action="ChangePassword" class="khach-btn khach-btn-primary">
+                        <i class="fa-solid fa-key"></i> Đổi mật khẩu
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

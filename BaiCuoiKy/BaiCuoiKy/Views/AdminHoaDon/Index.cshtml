@@ -1,0 +1,33 @@
+@model IEnumerable<BaiCuoiKy.Models.HoaDon>
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Thu tiền & hóa đơn";
+    ViewBag.ActiveSection = "thutien";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-hoadon.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin-thutien.css" asp-append-version="true" />
+}
+
+<div class="finance-hub-tabs">
+    <a asp-controller="AdminThuTien" asp-action="Index">
+        <i class="fa-solid fa-hand-holding-dollar"></i>
+        Cần thu / công nợ
+    </a>
+    <a asp-controller="AdminHoaDon" asp-action="Index" class="active">
+        <i class="fa-solid fa-file-invoice-dollar"></i>
+        Danh sách hóa đơn
+    </a>
+    <a asp-controller="Admin" asp-action="RoomStatus">
+        <i class="fa-solid fa-door-open"></i>
+        Tạo hóa đơn từ phòng
+    </a>
+    <a asp-controller="AdminLichSu" asp-action="Index" asp-route-tab="thanhtoan">
+        <i class="fa-solid fa-clock-rotate-left"></i>
+        Lịch sử thanh toán
+    </a>
+</div>
+
+@await Html.PartialAsync("~/Views/AdminHoaDon/_HoaDonFull.cshtml", Model)

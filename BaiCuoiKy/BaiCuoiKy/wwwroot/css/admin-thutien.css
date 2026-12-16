@@ -1,0 +1,596 @@
+.thutien-page {
+    padding: 24px;
+    background: #F8FAFC;
+    min-height: calc(100vh - 72px);
+}
+
+.thutien-page-header {
+    margin-bottom: 18px;
+}
+
+.thutien-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: nowrap;
+}
+
+.thutien-filter-card,
+.thutien-card,
+.money-card,
+.thutien-stat-card {
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06);
+}
+
+.thutien-filter-card {
+    border-radius: 18px;
+    padding: 18px;
+    margin-bottom: 16px;
+}
+
+.thutien-filter-grid {
+    display: grid;
+    grid-template-columns: 120px 120px minmax(170px, 1fr) minmax(170px, 1fr) auto;
+    gap: 14px;
+    align-items: end;
+}
+
+.thutien-filter-grid label {
+    display: block;
+    margin-bottom: 7px;
+    font-weight: 800;
+    color: #374151;
+    font-size: 13px;
+}
+
+.thutien-filter-grid .form-control {
+    width: 100%;
+    height: 42px;
+    border: 1px solid #D1D5DB;
+    border-radius: 12px;
+    padding: 0 12px;
+    color: #1F2937;
+    background: #FFFFFF;
+}
+
+.filter-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: nowrap;
+}
+
+.thutien-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.thutien-stat-card {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px;
+    border-radius: 18px;
+    text-decoration: none;
+    color: #1F2937;
+    transition: 0.2s ease;
+}
+
+.thutien-stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 18px 38px rgba(15, 23, 42, 0.11);
+    border-color: #BFDBFE;
+}
+
+.stat-icon {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+}
+
+.stat-icon.wait { background: #FFF7ED; color: #F59E0B; }
+.stat-icon.debt { background: #FEF2F2; color: #EF4444; }
+.stat-icon.invoice { background: #EFF6FF; color: #2563EB; }
+.stat-icon.meter { background: #ECFDF5; color: #16A34A; }
+
+.thutien-stat-card strong {
+    display: block;
+    line-height: 1;
+    font-size: clamp(20px, 2vw, 26px);
+    font-weight: 900;
+    color: #111827;
+}
+
+.thutien-stat-card p {
+    margin: 4px 0 0;
+    color: #6B7280;
+    font-weight: 800;
+    font-size: 12.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.thutien-money-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.money-card {
+    padding: 18px;
+    border-radius: 18px;
+}
+
+.money-card span {
+    display: block;
+    color: #6B7280;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.money-card strong {
+    display: block;
+    font-size: clamp(22px, 2.5vw, 30px);
+    line-height: 1.1;
+    font-weight: 900;
+    color: #111827;
+}
+
+.money-card.collected { border-left: 5px solid #22C55E; }
+.money-card.debt { border-left: 5px solid #EF4444; }
+
+.thutien-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr);
+    gap: 16px;
+    align-items: start;
+}
+
+.thutien-card {
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.thutien-card-header {
+    padding: 18px 20px;
+    border-bottom: 1px solid #F1F5F9;
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    align-items: center;
+}
+
+.thutien-card-header h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 900;
+    color: #111827;
+}
+
+.thutien-card-header p {
+    margin: 4px 0 0;
+    color: #6B7280;
+    font-size: 13px;
+}
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.thutien-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 820px;
+}
+
+.thutien-table th,
+.thutien-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #F1F5F9;
+    text-align: left;
+    vertical-align: middle;
+}
+
+.thutien-table th {
+    background: #F8FAFC;
+    color: #6B7280;
+    font-size: 12px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 900;
+    white-space: nowrap;
+}
+
+.status-badge.DaThanhToan { background: #ECFDF5; color: #16A34A; }
+.status-badge.ChoXacNhan { background: #FFF7ED; color: #F59E0B; }
+.status-badge.QuaHan { background: #FEF2F2; color: #EF4444; }
+.status-badge.ChuaThanhToan { background: #EFF6FF; color: #2563EB; }
+
+.room-warning-list {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.room-warning-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+    padding: 14px;
+    border-radius: 15px;
+    border: 1px solid #E5E7EB;
+    text-decoration: none;
+    color: #1F2937;
+    transition: 0.2s ease;
+}
+
+.room-warning-item:hover {
+    background: #F8FAFC;
+    border-color: #BFDBFE;
+    transform: translateX(2px);
+}
+
+.room-warning-item strong,
+.room-warning-item span {
+    display: block;
+}
+
+.room-warning-item span {
+    margin-top: 4px;
+    color: #6B7280;
+    font-size: 13px;
+}
+
+.empty-state {
+    padding: 32px;
+    text-align: center;
+    color: #6B7280;
+    font-weight: 800;
+}
+
+.empty-state.ok {
+    color: #16A34A;
+}
+
+@media (max-width: 1200px) {
+    .thutien-page {
+        overflow-x: hidden;
+    }
+
+    .thutien-stats-grid {
+        grid-template-columns: repeat(3, minmax(160px, 1fr));
+        overflow-x: auto;
+        padding-bottom: 4px;
+    }
+
+    .thutien-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .thutien-filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .filter-actions {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 768px) {
+    .thutien-page {
+        padding: 16px;
+    }
+
+    .thutien-page-header,
+    .thutien-card-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .thutien-header-actions,
+    .filter-actions {
+        width: 100%;
+        flex-direction: column;
+    }
+
+    .thutien-header-actions .btn,
+    .filter-actions .btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .thutien-filter-grid,
+    .thutien-money-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ===== Thu tiền nâng cấp: lọc phòng, Excel, chi tiết công nợ ===== */
+.btn-success {
+    background: #22C55E;
+    color: #FFFFFF;
+    border-color: #22C55E;
+}
+
+.btn-success:hover {
+    background: #16A34A;
+    border-color: #16A34A;
+    color: #FFFFFF;
+}
+
+.btn-outline-primary {
+    border: 1px solid #2563EB;
+    color: #2563EB;
+    background: #FFFFFF;
+}
+
+.btn-outline-primary:hover {
+    background: #EFF6FF;
+    color: #1D4ED8;
+}
+
+.thutien-filter-grid.has-room-filter {
+    grid-template-columns: 110px 110px minmax(210px, 1.2fr) minmax(170px, 1fr) minmax(170px, 1fr) auto;
+}
+
+.selected-room-card,
+.congno-profile-card {
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 18px;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06);
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.selected-room-main,
+.congno-profile-main {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+
+.selected-room-icon,
+.congno-avatar {
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #EFF6FF;
+    color: #2563EB;
+    font-size: 20px;
+}
+
+.selected-room-card h3,
+.congno-profile-card h2 {
+    margin: 0;
+    color: #111827;
+    font-size: 18px;
+    font-weight: 900;
+}
+
+.selected-room-card p,
+.congno-profile-card p {
+    margin: 5px 0 0;
+    color: #6B7280;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.text-danger { color: #EF4444 !important; }
+
+.one-line-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(150px, 1fr));
+    overflow-x: auto;
+    padding-bottom: 4px;
+}
+
+.thutien-stat-card.plain {
+    cursor: default;
+}
+
+.thutien-stat-card.plain:hover {
+    transform: none;
+}
+
+.danger-soft {
+    border-color: #FECACA !important;
+}
+
+.link-cell {
+    color: #2563EB;
+    text-decoration: none;
+    font-weight: 800;
+}
+
+.link-cell:hover {
+    color: #1D4ED8;
+    text-decoration: underline;
+}
+
+.table-actions,
+.room-warning-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+}
+
+.room-warning-block {
+    text-decoration: none;
+}
+
+.room-warning-actions .btn {
+    white-space: nowrap;
+}
+
+.detail-grid {
+    grid-template-columns: minmax(0, 1.8fr) minmax(320px, .9fr);
+}
+
+.contract-mini-list {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.contract-mini-item {
+    border: 1px solid #E5E7EB;
+    border-radius: 15px;
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    text-decoration: none;
+    color: #1F2937;
+    transition: 0.2s ease;
+}
+
+.contract-mini-item:hover {
+    background: #F8FAFC;
+    border-color: #BFDBFE;
+}
+
+.contract-mini-item strong,
+.contract-mini-item span,
+.contract-mini-item small {
+    display: block;
+}
+
+.contract-mini-item strong {
+    font-weight: 900;
+    color: #111827;
+}
+
+.contract-mini-item span,
+.contract-mini-item small {
+    margin-top: 4px;
+    color: #6B7280;
+    font-size: 13px;
+}
+
+.contract-status {
+    padding: 7px 10px;
+    border-radius: 999px;
+    font-weight: 900;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.contract-status.active {
+    background: #ECFDF5;
+    color: #16A34A;
+}
+
+.contract-status.ended {
+    background: #F3F4F6;
+    color: #6B7280;
+}
+
+@media (max-width: 1280px) {
+    .thutien-filter-grid.has-room-filter {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .thutien-filter-grid.has-room-filter .filter-actions {
+        grid-column: auto;
+    }
+}
+
+@media (max-width: 900px) {
+    .selected-room-card,
+    .congno-profile-card {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .detail-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ===== Gộp thu tiền + hóa đơn ===== */
+.finance-hub-tabs {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: #fff;
+    border: 1px solid #E5E7EB;
+    border-radius: 16px;
+    padding: 10px;
+    margin-bottom: 16px;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, .05);
+}
+
+.finance-hub-tabs a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    color: #475569;
+    text-decoration: none;
+    font-weight: 800;
+    background: #F8FAFC;
+    border: 1px solid transparent;
+}
+
+.finance-hub-tabs a.active,
+.finance-hub-tabs a:hover {
+    background: #EFF6FF;
+    color: #2563EB;
+    border-color: #BFDBFE;
+}
+
+.thutien-header-actions.compact-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.finance-hub-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.finance-hub-tabs a {
+    white-space: nowrap;
+}

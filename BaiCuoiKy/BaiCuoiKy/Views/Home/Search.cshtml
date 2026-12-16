@@ -1,0 +1,222 @@
+﻿@model IEnumerable<BaiCuoiKy.Models.Tro>
+@using BaiCuoiKy.Models
+
+@functions {
+    private string RoomImage(Tro item)
+    {
+        var raw = item.AnhPhongs?.FirstOrDefault(a => a.IsMain)?.Url
+                  ?? item.AnhPhongs?.FirstOrDefault()?.Url;
+
+        if (string.IsNullOrWhiteSpace(raw)) return Url.Content("~/images/Tro.png");
+        raw = raw.Trim().Replace("\\", "/");
+
+        if (raw.StartsWith("http://") || raw.StartsWith("https://")) return raw;
+        if (raw.StartsWith("~/")) return Url.Content(raw);
+        if (raw.StartsWith("/")) return Url.Content("~" + raw);
+        if (raw.StartsWith("wwwroot/")) return Url.Content("~/" + raw.Substring("wwwroot/".Length));
+        if (raw.StartsWith("images/")) return Url.Content("~/" + raw);
+        if (raw.StartsWith("rooms/")) return Url.Content("~/images/" + raw);
+
+        return Url.Content("~/images/rooms/" + raw);
+    }
+}
+
+@{
+    ViewData["Title"] = "Kết quả tìm kiếm - House88";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/House88.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Search.css" asp-append-version="true" />
+}
+
+<div class="search-page">
+
+    <!-- HEADER SEARCH -->
+    <section class="search-hero">
+        <div class="search-hero__decor search-hero__decor--one"></div>
+        <div class="search-hero__decor search-hero__decor--two"></div>
+
+        <div class="container search-hero__inner">
+            <div class="search-hero__heading">
+                <div class="search-badge">
+                    <span></span>
+                    Bộ lọc tìm kiếm
+                </div>
+
+                <h1>Kết quả tìm kiếm</h1>
+                <p>Lọc phòng trọ theo khu vực, loại hình, mức giá và từ khóa mong muốn.</p>
+            </div>
+
+            <div class="search-filter-card">
+                <form asp-action="Search" asp-controller="Home" method="get" class="search-filter-form">
+
+                    <div class="form-group">
+                        <label>Khu vực</label>
+                        <div class="form-control-icon">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <select name="khuvuc">
+                                <option value="">Tất cả khu vực</option>
+                                @if (ViewBag.KhuVucs != null)
+                                {
+                                    foreach (var kv in ViewBag.KhuVucs)
+                                    {
+                                        <option value="@kv" selected="@(ViewBag.KhuVucDaChon == kv ? "selected" : null)">
+                                            @kv
+                                        </option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Loại hình</label>
+                        <div class="form-control-icon">
+                            <i class="fas fa-home"></i>
+                            <select name="categoryId">
+                                <option value="">Tất cả loại hình</option>
+                                @if (ViewBag.Categories != null)
+                                {
+                                    foreach (var cat in ViewBag.Categories)
+                                    {
+                                        <option value="@cat.Id" selected="@(ViewBag.CategoryIdDaChon == cat.Id ? "selected" : null)">
+                                            @cat.TenDanhMuc
+                                        </option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Mức giá</label>
+                        <div class="form-control-icon">
+                            <i class="fas fa-coins"></i>
+                            <select name="gia">
+                                <option value="">Tất cả mức giá</option>
+                                <option value="0-2000000" selected="@(ViewBag.GiaDaChon == "0-2000000" ? "selected" : null)">
+                                    Dưới 2 triệu
+                                </option>
+                                <option value="2000000-5000000" selected="@(ViewBag.GiaDaChon == "2000000-5000000" ? "selected" : null)">
+                                    2 - 5 triệu
+                                </option>
+                                <option value="5000000-max" selected="@(ViewBag.GiaDaChon == "5000000-max" ? "selected" : null)">
+                                    Trên 5 triệu
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group form-group--keyword">
+                        <label>Từ khóa</label>
+                        <div class="form-control-icon">
+                            <i class="fas fa-search"></i>
+                            <input type="text" name="tukhoa" value="@ViewBag.TuKhoa" placeholder="Tên đường, phường, khu vực..." />
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-filter">
+                        <i class="fas fa-filter"></i>
+                        Lọc kết quả
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- RESULT -->
+    <section class="search-result-section">
+        <div class="container">
+
+            <div class="search-result-head">
+                <div>
+                    <div class="section-label">
+                        <span></span>
+                        Danh sách phòng trọ
+                    </div>
+
+                    <h2>Kết quả phù hợp</h2>
+
+                    <p>
+                        Tìm thấy
+                        <strong>@(Model != null ? Model.Count() : 0)</strong>
+                        phòng phù hợp với tiêu chí của bạn.
+                    </p>
+                </div>
+
+                <a href="@Url.Action("Search", "Home")" class="btn-reset-filter">
+                    <i class="fas fa-rotate-right"></i>
+                    Xóa bộ lọc
+                </a>
+            </div>
+
+            @if (Model != null && Model.Any())
+            {
+                <div class="room-grid search-room-grid">
+                    @foreach (var item in Model)
+                    {
+                        var img = RoomImage(item);
+
+                        <a href="@Url.Action("Details", "Tro", new { id = item.Id })" class="room-card">
+                            <div class="room-card__image">
+                                <img src="@img" alt="@item.TieuDe" loading="lazy" />
+
+                             
+                            </div>
+
+                            <div class="room-card__body">
+                                <div class="room-card__price">
+                                    @item.Gia.ToString("N0")
+                                    <span>VNĐ/tháng</span>
+                                </div>
+
+                                <h3>@item.TieuDe</h3>
+
+                              
+
+                                <div class="room-meta">
+                                    <span>
+                                        <i class="fas fa-vector-square"></i>
+                                        @item.DienTich m²
+                                    </span>
+
+                                    <span>
+                                        <i class="fas fa-circle-check"></i>
+                                        Còn phòng
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="room-card__footer">
+                                <span>Xem chi tiết</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </div>
+                        </a>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="search-empty">
+                    <div class="search-empty__icon">
+                        <i class="fas fa-search-minus"></i>
+                    </div>
+
+                    <h3>Không tìm thấy phòng trọ nào</h3>
+
+                    <p>
+                        Vui lòng thử thay đổi khu vực, mức giá hoặc bỏ bớt từ khóa để xem thêm kết quả phù hợp hơn.
+                    </p>
+
+                    <a href="@Url.Action("Search", "Home")" class="btn-empty-reset">
+                        <i class="fas fa-rotate-right"></i>
+                        Xóa bộ lọc
+                    </a>
+                </div>
+            }
+
+        </div>
+    </section>
+
+</div>

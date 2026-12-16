@@ -1,0 +1,91 @@
+@model List<BaiCuoiKy.Models.Booking>
+@{
+    ViewData["Title"] = "Yêu cầu thuê phòng của tôi - House88";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/booking-flow.css" asp-append-version="true" />
+}
+
+<div class="booking-flow-page">
+    <div class="booking-flow-card">
+        <div class="booking-flow-header">
+            <div>
+                <span class="booking-flow-eyebrow">Theo dõi yêu cầu</span>
+                <h1>Yêu cầu thuê phòng của tôi</h1>
+                <p>Ở bước này bạn vẫn là tài khoản người dùng. Sau khi bạn chuyển tiền cọc, Admin sẽ kiểm tra ngân hàng rồi duyệt thành khách thuê.</p>
+            </div>
+            <a asp-controller="Home" asp-action="Index" class="btn-flow-back">
+                <i class="fa-solid fa-house"></i> Trang chủ
+            </a>
+        </div>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success">@TempData["Success"]</div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger">@TempData["Error"]</div>
+        }
+
+        @if (Model != null && Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table booking-flow-table">
+                    <thead>
+                        <tr>
+                            <th>Phòng</th>
+                            <th>Ngày gửi</th>
+                            <th>Ngày dự kiến vào</th>
+                            <th>Tiền cọc</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <a asp-controller="Tro" asp-action="Details" asp-route-id="@item.TroId">
+                                        @(item.Tro?.MaPhong) - @(item.Tro?.TieuDe)
+                                    </a>
+                                </td>
+                                <td>@item.NgayDat.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>@item.NgayNhan.ToString("dd/MM/yyyy")</td>
+                                <td>@item.TienCoc.ToString("N0") VNĐ</td>
+                                <td>
+                                    @if (item.TrangThai == "ChoDuyet")
+                                    {
+                                        <span class="flow-status warning">Chờ Admin kiểm tra cọc</span>
+                                    }
+                                    else if (item.TrangThai == "HoanTat")
+                                    {
+                                        <span class="flow-status success">Đã duyệt - đã thành khách thuê</span>
+                                    }
+                                    else if (item.TrangThai == "DaTuChoi")
+                                    {
+                                        <span class="flow-status danger">Từ chối</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="flow-status muted">@item.TrangThai</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="empty-flow">
+                <i class="fa-regular fa-clipboard"></i>
+                <h3>Chưa có yêu cầu thuê phòng</h3>
+                <p>Bạn có thể xem phòng và gửi yêu cầu thuê khi thấy phòng phù hợp.</p>
+                <a asp-controller="Home" asp-action="Index" class="btn-flow-primary">Xem phòng</a>
+            </div>
+        }
+    </div>
+</div>

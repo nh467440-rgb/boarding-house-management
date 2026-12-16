@@ -1,0 +1,165 @@
+﻿@model List<BaiCuoiKy.Models.YeuCauSuaChua>
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Quản lý yêu cầu sửa chữa";
+
+    Func<string, string> hienThiTrangThai = ViewBag.HienThiTrangThai as Func<string, string> ?? (x => x);
+    string currentStatus = Convert.ToString(ViewBag.TrangThai) ?? "All";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-suachua.css" asp-append-version="true" />
+}
+
+<div class="repair-page">
+    <div class="repair-header">
+        <div>
+            <h1 class="repair-title">Quản lý yêu cầu sửa chữa</h1>
+            <p class="repair-subtitle">Tiếp nhận yêu cầu, báo giá sửa chữa và xác nhận thanh toán từ khách thuê.</p>
+        </div>
+        <a asp-controller="AdminSuaChua" asp-action="Create" class="repair-btn repair-btn-primary">
+            <i class="fa-solid fa-plus"></i>
+            Thêm yêu cầu
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="repair-alert repair-alert-success"><i class="fa-solid fa-circle-check"></i> @TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="repair-alert repair-alert-danger"><i class="fa-solid fa-triangle-exclamation"></i> @TempData["Error"]</div>
+    }
+
+    <div class="repair-card repair-filter-card">
+        <form asp-controller="AdminSuaChua" asp-action="Index" method="get" class="repair-filter-form">
+            <div class="repair-form-group">
+                <label>Tìm kiếm</label>
+                <input type="text" name="searchKeyword" value="@ViewBag.SearchKeyword" placeholder="Mã phòng, tên khách, nội dung..." />
+            </div>
+            <div class="repair-form-group">
+                <label>Trạng thái</label>
+                <select name="trangThai">
+                    <option value="All" selected="@(currentStatus == "All" || string.IsNullOrWhiteSpace(currentStatus))">Tất cả</option>
+                    <option value="Moi" selected="@(currentStatus == "Moi")">Mới gửi</option>
+                    <option value="DaTiepNhan" selected="@(currentStatus == "DaTiepNhan")">Đã tiếp nhận</option>
+                    <option value="ChoKhachThanhToan" selected="@(currentStatus == "ChoKhachThanhToan")">Chờ khách thanh toán</option>
+                    <option value="ChoXacNhanThanhToan" selected="@(currentStatus == "ChoXacNhanThanhToan")">Chờ xác nhận thanh toán</option>
+                    <option value="DaThanhToan" selected="@(currentStatus == "DaThanhToan")">Đã thanh toán</option>
+                    <option value="HoanThanh" selected="@(currentStatus == "HoanThanh")">Hoàn thành</option>
+                    <option value="Huy" selected="@(currentStatus == "Huy")">Đã hủy</option>
+                </select>
+            </div>
+            <button type="submit" class="repair-btn repair-btn-primary"><i class="fa-solid fa-filter"></i> Lọc</button>
+            <a asp-controller="AdminSuaChua" asp-action="Index" class="repair-btn repair-btn-light">Làm mới</a>
+        </form>
+    </div>
+
+    <div class="repair-grid">
+        @if (Model == null || !Model.Any())
+        {
+            <div class="repair-card repair-empty">
+                <i class="fa-solid fa-screwdriver-wrench"></i>
+                <h3>Chưa có yêu cầu sửa chữa</h3>
+                <p>Khi khách thuê gửi yêu cầu, danh sách sẽ hiển thị tại đây.</p>
+            </div>
+        }
+        else
+        {
+            @foreach (var item in Model)
+            {
+                var badgeClass = item.TrangThai switch
+                {
+                    "Moi" => "warning",
+                    "DaTiepNhan" => "info",
+                    "ChoKhachThanhToan" => "danger",
+                    "ChoXacNhanThanhToan" => "warning",
+                    "DaThanhToan" => "success",
+                    "HoanThanh" => "success",
+                    "Huy" => "muted",
+                    _ => "info"
+                };
+
+                <div class="repair-card repair-item">
+                    <div class="repair-item-top">
+                        <div>
+                            <h2>@item.TieuDe</h2>
+                            <p class="repair-meta">
+                                <i class="fa-solid fa-door-open"></i>
+                                @(item.Tro?.MaPhong ?? "Không rõ phòng") - @(item.KhachThue?.HoTen ?? "Không rõ khách")
+                            </p>
+                        </div>
+                        <span class="repair-badge repair-badge-@badgeClass">@hienThiTrangThai(item.TrangThai)</span>
+                    </div>
+
+                    <div class="repair-content">@item.NoiDung</div>
+
+                    <div class="repair-info-grid">
+                        <div><span>Ngày gửi</span><strong>@item.NgayGui.ToString("dd/MM/yyyy HH:mm")</strong></div>
+                        <div><span>Chi phí</span><strong>@item.ChiPhiSuaChua.ToString("N0") đ</strong></div>
+                        <div><span>Khách cần trả</span><strong>@(item.CanKhachThanhToan ? "Có" : "Không")</strong></div>
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(item.GhiChuAdmin))
+                    {
+                        <div class="repair-note"><strong>Ghi chú Admin:</strong> @item.GhiChuAdmin</div>
+                    }
+
+                    <form asp-controller="AdminSuaChua" asp-action="BaoGia" method="post" class="repair-price-form">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="Id" value="@item.Id" />
+                        <div class="repair-form-group">
+                            <label>Báo giá sửa chữa</label>
+                            <input type="number" min="0" step="1000" name="ChiPhiSuaChua" value="@item.ChiPhiSuaChua.ToString("0")" />
+                        </div>
+                        <div class="repair-form-group">
+                            <label>Ghi chú xử lý</label>
+                            <input type="text" name="GhiChuAdmin" value="@item.GhiChuAdmin" placeholder="Ví dụ: thay khóa cửa, sửa vòi nước..." />
+                        </div>
+                        <label class="repair-checkbox">
+                            <input type="checkbox" name="CanKhachThanhToan" value="true" checked="@item.CanKhachThanhToan" />
+                            <span>Yêu cầu khách thanh toán chi phí này</span>
+                        </label>
+                        <button type="submit" class="repair-btn repair-btn-primary">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            Lưu báo giá
+                        </button>
+                    </form>
+
+                    <div class="repair-actions">
+                        @if (item.TrangThai == "Moi")
+                        {
+                            <form asp-controller="AdminSuaChua" asp-action="TiepNhan" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <button type="submit" class="repair-btn repair-btn-info">Tiếp nhận</button>
+                            </form>
+                        }
+                        @if (item.TrangThai == "ChoXacNhanThanhToan")
+                        {
+                            <form asp-controller="AdminSuaChua" asp-action="XacNhanDaThanhToan" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <button type="submit" class="repair-btn repair-btn-success">Xác nhận đã thanh toán</button>
+                            </form>
+                        }
+                        @if (item.TrangThai != "HoanThanh" && item.TrangThai != "Huy")
+                        {
+                            <form asp-controller="AdminSuaChua" asp-action="HoanThanh" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <button type="submit" class="repair-btn repair-btn-success">Hoàn thành</button>
+                            </form>
+                            <form asp-controller="AdminSuaChua" asp-action="Huy" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <button type="submit" class="repair-btn repair-btn-danger">Hủy</button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            }
+        }
+    </div>
+</div>

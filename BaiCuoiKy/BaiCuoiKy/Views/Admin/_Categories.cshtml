@@ -1,0 +1,249 @@
+﻿@model IEnumerable<BaiCuoiKy.Models.Category>
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Quản lý danh mục";
+    ViewBag.ActiveSection = "categories";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Admin-Categories.css" asp-append-version="true" />
+}
+
+<div class="admin-categories-page">
+
+    <div class="admin-page-header">
+        <div>
+            <h1 class="admin-page-title">Quản lý danh mục</h1>
+            <p class="admin-page-subtitle">Thêm, sửa, xóa các danh mục phòng trọ trên hệ thống</p>
+        </div>
+
+        <a asp-controller="Admin"
+           asp-action="Dashboard"
+           asp-route-section="overview"
+           class="admin-btn admin-btn-secondary">
+            <i class="fas fa-arrow-left"></i>
+            Quay lại Dashboard
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="admin-card admin-form-card">
+        <div class="admin-card-header">
+            <div class="admin-card-title-group">
+                <div class="admin-card-icon admin-card-icon-primary">
+                    <i class="fas fa-plus-circle"></i>
+                </div>
+
+                <div>
+                    <h3>Thêm danh mục mới</h3>
+                    <p>Tạo danh mục để phân loại các loại phòng trọ</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-card-body">
+            <form asp-controller="Category" asp-action="AddCategory" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="admin-form-grid">
+                    <div class="admin-form-group">
+                        <label>Tên danh mục</label>
+                        <input type="text"
+                               name="TenDanhMuc"
+                               class="admin-input"
+                               placeholder="Ví dụ: Phòng đơn"
+                               required />
+                    </div>
+
+                    <div class="admin-form-group">
+                        <label>Mô tả</label>
+                        <input type="text"
+                               name="MoTa"
+                               class="admin-input"
+                               placeholder="Mô tả ngắn..." />
+                    </div>
+
+                    <div class="admin-form-actions">
+                        <button type="submit" class="admin-btn admin-btn-primary">
+                            <i class="fas fa-plus"></i>
+                            Thêm danh mục
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="admin-card">
+        <div class="admin-card-header">
+            <div class="admin-card-title-group">
+                <div class="admin-card-icon admin-card-icon-info">
+                    <i class="fas fa-list"></i>
+                </div>
+
+                <div>
+                    <h3>Danh sách danh mục phòng</h3>
+                    <p>Quản lý tên danh mục, mô tả và trạng thái hiển thị</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-card-body">
+            <div class="admin-table-wrapper">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th style="width:80px;">Mã</th>
+                            <th>Tên danh mục</th>
+                            <th>Mô tả</th>
+                            <th style="width:150px;">Trạng thái</th>
+                            <th class="text-center" style="width:320px;">Thao tác</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var item in Model)
+                            {
+                                var formId = $"update-category-{item.Id}";
+
+                                <tr>
+                                    <td>
+                                        <strong>#@item.Id</strong>
+                                        <input form="@formId" type="hidden" name="Id" value="@item.Id" />
+                                    </td>
+
+                                    <td>
+                                        <input form="@formId"
+                                               type="text"
+                                               name="TenDanhMuc"
+                                               value="@item.TenDanhMuc"
+                                               class="admin-input admin-input-sm"
+                                               required />
+                                    </td>
+
+                                    <td>
+                                        <input form="@formId"
+                                               type="text"
+                                               name="MoTa"
+                                               value="@item.MoTa"
+                                               class="admin-input admin-input-sm"
+                                               placeholder="Chưa có mô tả" />
+                                    </td>
+
+                                    <td>
+                                        @if (item.TrangThai)
+                                        {
+                                            <span class="admin-badge admin-badge-success">
+                                                <i class="fas fa-circle"></i>
+                                                Hoạt động
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="admin-badge admin-badge-secondary">
+                                                <i class="fas fa-circle"></i>
+                                                Đã ẩn
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td class="text-center">
+
+                                        <form id="@formId"
+                                              asp-controller="Category"
+                                              asp-action="UpdateCategory"
+                                              method="post">
+                                            @Html.AntiForgeryToken()
+                                        </form>
+
+                                        <div class="admin-actions">
+
+                                            <button form="@formId"
+                                                    type="submit"
+                                                    class="admin-btn admin-btn-warning admin-btn-sm">
+                                                <i class="fas fa-save"></i>
+                                                Lưu
+                                            </button>
+
+                                            <form asp-controller="Category"
+                                                  asp-action="ToggleStatus"
+                                                  asp-route-id="@item.Id"
+                                                  method="post"
+                                                  class="d-inline">
+                                                @Html.AntiForgeryToken()
+
+                                                <button type="submit"
+                                                        class="admin-btn admin-btn-secondary admin-btn-sm">
+                                                    @if (item.TrangThai)
+                                                    {
+                                                        <i class="fas fa-eye-slash"></i>
+                                                        @:Ẩn
+                                                    }
+                                                    else
+                                                    {
+                                                        <i class="fas fa-eye"></i>
+                                                        @:Hiện
+                                                    }
+                                                </button>
+                                            </form>
+
+                                            <form asp-controller="Category"
+                                                  asp-action="DeleteCategory"
+                                                  asp-route-id="@item.Id"
+                                                  method="post"
+                                                  class="d-inline"
+                                                  >
+                                                @Html.AntiForgeryToken()
+
+                                                <button type="submit"
+                                                        class="admin-btn admin-btn-danger admin-btn-sm"
+                                                        data-confirm="Bạn có chắc chắn muốn xóa danh mục này không?"
+                                                        data-confirm-title="Xóa danh mục"
+                                                        data-confirm-ok="Xóa"
+                                                        data-confirm-type="danger">
+                                                    <i class="fas fa-trash"></i>
+                                                    Xóa
+                                                </button>
+                                            </form>
+
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="5" class="admin-empty-state">
+                                    <i class="fas fa-folder-open"></i>
+                                    <p>Chưa có danh mục nào</p>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>

@@ -1,0 +1,69 @@
+﻿@using Microsoft.EntityFrameworkCore
+@inject BaiCuoiKy.Models.AppDbContext Db
+@{
+    var layoutThongTinNhaTro = await Db.ThongTinNhaTros.AsNoTracking().FirstOrDefaultAsync(t => t.DangSuDung);
+    var layoutTenNhaTro = layoutThongTinNhaTro?.TenNhaTro ?? "House88";
+
+    var currentController = Convert.ToString(ViewContext.RouteData.Values["controller"]) ?? "";
+    var currentAction = Convert.ToString(ViewContext.RouteData.Values["action"]) ?? "";
+
+    // Trang chủ và các trang tài khoản không cần nút quay lại.
+    // Tránh trường hợp User đăng nhập xong về trang chủ nhưng bấm quay lại lại trở về Login.
+    var hidePublicBackButton =
+        (currentController.Equals("Home", StringComparison.OrdinalIgnoreCase) && currentAction.Equals("Index", StringComparison.OrdinalIgnoreCase)) ||
+        currentController.Equals("Account", StringComparison.OrdinalIgnoreCase);
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - @layoutTenNhaTro</title>
+
+    <link rel="stylesheet" href="/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <link rel="stylesheet" href="/css/site.css?v=1001" />
+    <link rel="stylesheet" href="/css/navbar.css?v=1001" />
+    <link rel="stylesheet" href="/css/house88-final-polish.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/css/confirm-modal.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/css/chat-widget.css" asp-append-version="true" />
+
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+
+<body>
+    <header>
+        @await Html.PartialAsync("_Navbar")
+    </header>
+
+    <main role="main" class="main-content">
+        @if (!hidePublicBackButton)
+        {
+            <div class="house88-public-back-wrap">
+                <button type="button" class="house88-back-btn" data-house88-back data-fallback="@Url.Action("Index", "Home")">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    Quay lại
+                </button>
+            </div>
+        }
+
+        @RenderBody()
+    </main>
+
+    @await Html.PartialAsync("_Footer")
+    @await Html.PartialAsync("_FloatingContact")
+    @await Html.PartialAsync("_ChatWidget")
+
+    <script src="/lib/jquery/dist/jquery.min.js"></script>
+    <script src="/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="/js/confirm-modal.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

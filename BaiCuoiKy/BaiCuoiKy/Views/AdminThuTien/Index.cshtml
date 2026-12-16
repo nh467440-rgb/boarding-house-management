@@ -1,0 +1,225 @@
+@model IEnumerable<BaiCuoiKy.Models.HoaDon>
+@using BaiCuoiKy.Models
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Thu tiền & hóa đơn";
+    ViewBag.ActiveSection = "thutien";
+
+    var hoaDons = Model?.ToList() ?? new List<HoaDon>();
+    var rooms = ViewBag.PhongCanXuLy as List<Tro> ?? new List<Tro>();
+    var danhSachPhong = ViewBag.DanhSachPhong as List<Tro> ?? new List<Tro>();
+    var phongDangChon = ViewBag.PhongDangChon as Tro;
+    var khachThuePhong = ViewBag.KhachThuePhong as KhachThue;
+    var thang = Convert.ToInt32(ViewBag.Thang ?? DateTime.Now.Month);
+    var nam = Convert.ToInt32(ViewBag.Nam ?? DateTime.Now.Year);
+    var trangThai = Convert.ToString(ViewBag.TrangThai);
+    var canhBao = Convert.ToString(ViewBag.CanhBao);
+    int? troId = ViewBag.TroId == null ? null : (int?)Convert.ToInt32(ViewBag.TroId);
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-thutien.css" asp-append-version="true" />
+}
+
+<div class="thutien-page">
+    <div class="admin-page-header thutien-page-header">
+        <div>
+            <h1 class="admin-page-title">Thu tiền & hóa đơn</h1>
+            <p class="admin-page-subtitle">Gộp quản lý thu tiền và quản lý hóa đơn vào một khu vực để dễ theo dõi, tạo hóa đơn và xác nhận thanh toán.</p>
+        </div>
+
+        <div class="thutien-header-actions compact-actions">
+            <a asp-controller="AdminThuTien"
+               asp-action="XuatExcelHoaDon"
+               asp-route-thang="@thang"
+               asp-route-nam="@nam"
+               asp-route-trangThai="@trangThai"
+               asp-route-troId="@troId"
+               class="btn btn-house88-action btn-house88-excel">
+                <i class="fa-solid fa-file-excel"></i>
+                Xuất Excel
+            </a>
+        </div>
+    </div>
+
+    <div class="finance-hub-tabs admin-layer-tabs">
+        <a asp-controller="AdminThuTien" asp-action="Index" class="active">
+            <i class="fa-solid fa-hand-holding-dollar"></i>
+            Cần thu / công nợ
+        </a>
+        <a asp-controller="AdminHoaDon" asp-action="Index">
+            <i class="fa-solid fa-file-invoice-dollar"></i>
+            Danh sách hóa đơn
+        </a>
+        <a asp-controller="Admin" asp-action="RoomStatus">
+            <i class="fa-solid fa-door-open"></i>
+            Tạo hóa đơn từ phòng
+        </a>
+        <a asp-controller="AdminLichSu" asp-action="Index" asp-route-tab="thanhtoan">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            Lịch sử thanh toán
+        </a>
+    </div>
+
+    <form asp-controller="AdminThuTien" asp-action="Index" method="get" class="thutien-filter-card">
+        <div class="thutien-filter-grid has-room-filter">
+            <div>
+                <label>Tháng</label>
+                <select name="thang" class="form-control">
+                    @for (int i = 1; i <= 12; i++)
+                    {
+                        <option value="@i" selected="@(thang == i)">Tháng @i</option>
+                    }
+                </select>
+            </div>
+
+            <div>
+                <label>Năm</label>
+                <input type="number" name="nam" class="form-control" value="@nam" min="2020" max="2100" />
+            </div>
+
+            <div>
+                <label>Phòng</label>
+                <select name="troId" class="form-control">
+                    <option value="">Tất cả phòng</option>
+                    @foreach (var phong in danhSachPhong)
+                    {
+                        <option value="@phong.Id" selected="@(troId == phong.Id)">@phong.MaPhong - @phong.TieuDe</option>
+                    }
+                </select>
+            </div>
+
+            <div>
+                <label>Trạng thái hóa đơn</label>
+                <select name="trangThai" class="form-control">
+                    <option value="" selected="@(string.IsNullOrWhiteSpace(trangThai))">Tất cả</option>
+                    <option value="CanThanhToan" selected="@(trangThai == "CanThanhToan")">Cần thanh toán</option>
+                    <option value="ChuaThanhToan" selected="@(trangThai == "ChuaThanhToan")">Chưa thanh toán</option>
+                    <option value="ChoXacNhan" selected="@(trangThai == "ChoXacNhan")">Chờ xác nhận</option>
+                    <option value="QuaHan" selected="@(trangThai == "QuaHan")">Quá hạn</option>
+                    <option value="DaThanhToan" selected="@(trangThai == "DaThanhToan")">Đã thanh toán</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Cảnh báo phòng</label>
+                <select name="canhBao" class="form-control">
+                    <option value="" selected="@(string.IsNullOrWhiteSpace(canhBao))">Tất cả cảnh báo</option>
+                    <option value="ChuaCoHoaDon" selected="@(canhBao == "ChuaCoHoaDon")">Chưa có hóa đơn</option>
+                </select>
+            </div>
+
+            <div class="filter-actions">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-filter"></i>
+                    Lọc
+                </button>
+                <a asp-controller="AdminThuTien" asp-action="Index" class="btn btn-secondary">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    Xóa lọc
+                </a>
+            </div>
+        </div>
+    </form>
+
+    @if (phongDangChon != null)
+    {
+        <div class="selected-room-card">
+            <div class="selected-room-main">
+                <span class="selected-room-icon"><i class="fa-solid fa-door-open"></i></span>
+                <div>
+                    <h3>@phongDangChon.MaPhong - @phongDangChon.TieuDe</h3>
+                    <p>
+                        Khách thuê: <strong>@(khachThuePhong?.HoTen ?? "Chưa có khách đang thuê")</strong>
+                        · Đã thu: <strong>@(Convert.ToDecimal(ViewBag.TongDaThuPhong ?? 0).ToString("N0")) đ</strong>
+                        · Còn nợ/chờ xử lý: <strong class="text-danger">@(Convert.ToDecimal(ViewBag.TongNoPhong ?? 0).ToString("N0")) đ</strong>
+                    </p>
+                </div>
+            </div>
+            <a asp-controller="AdminThuTien"
+               asp-action="ChiTietCongNo"
+               asp-route-troId="@phongDangChon.Id"
+               class="btn btn-outline-primary">
+                <i class="fa-solid fa-receipt"></i>
+                Xem chi tiết công nợ
+            </a>
+        </div>
+    }
+
+    <div class="thutien-stats-grid one-line-stats">
+        <a class="thutien-stat-card" asp-controller="AdminThuTien" asp-action="Index" asp-route-thang="@thang" asp-route-nam="@nam" asp-route-troId="@troId" asp-route-trangThai="ChoXacNhan">
+            <span class="stat-icon wait"><i class="fa-solid fa-hourglass-half"></i></span>
+            <div><strong>@(ViewBag.ChoXacNhanThang ?? 0)</strong><p>Chờ xác nhận</p></div>
+        </a>
+
+        <a class="thutien-stat-card" asp-controller="AdminThuTien" asp-action="Index" asp-route-thang="@thang" asp-route-nam="@nam" asp-route-troId="@troId" asp-route-trangThai="CanThanhToan">
+            <span class="stat-icon debt"><i class="fa-solid fa-triangle-exclamation"></i></span>
+            <div><strong>@(Convert.ToInt32(ViewBag.ChuaThanhToanThang ?? 0) + Convert.ToInt32(ViewBag.QuaHanThang ?? 0))</strong><p>Cần thu</p></div>
+        </a>
+
+        <a class="thutien-stat-card" asp-controller="AdminThuTien" asp-action="Index" asp-route-thang="@thang" asp-route-nam="@nam" asp-route-troId="@troId" asp-route-canhBao="ChuaCoHoaDon">
+            <span class="stat-icon invoice"><i class="fa-solid fa-file-circle-plus"></i></span>
+            <div><strong>@(ViewBag.PhongChuaCoHoaDon ?? 0)</strong><p>Thiếu hóa đơn</p></div>
+        </a>
+    </div>
+
+    <div class="thutien-money-grid">
+        <div class="money-card collected">
+            <span>Đã thu trong kỳ</span>
+            <strong>@(Convert.ToDecimal(ViewBag.TongDaThu ?? 0).ToString("N0")) đ</strong>
+        </div>
+        <div class="money-card debt">
+            <span>Còn cần xử lý</span>
+            <strong>@(Convert.ToDecimal(ViewBag.TongCanThu ?? 0).ToString("N0")) đ</strong>
+        </div>
+    </div>
+
+    <div class="thutien-grid">
+        <div class="thutien-card">
+            <div class="thutien-card-header">
+                <div>
+                    <h3>Danh sách hóa đơn cần thu</h3>
+                    <p>Ưu tiên hóa đơn chờ xác nhận, quá hạn và chưa thanh toán trong kỳ đang lọc.</p>
+                </div>
+                <a asp-controller="AdminHoaDon" asp-action="Index" asp-route-trangThai="CanThanhToan" class="btn btn-sm btn-outline-primary">
+                    Xem tất cả hóa đơn
+                </a>
+            </div>
+
+            @await Html.PartialAsync("_BangHoaDonThuTien", hoaDons)
+        </div>
+
+        <div class="thutien-card">
+            <div class="thutien-card-header">
+                <div>
+                    <h3>Phòng cần xử lý</h3>
+                    <p>Phòng đang thuê nhưng chưa có hóa đơn trong kỳ lọc.</p>
+                </div>
+            </div>
+
+            @if (rooms.Any())
+            {
+                <div class="room-warning-list">
+                    @foreach (var room in rooms)
+                    {
+                        <div class="room-warning-item room-warning-block">
+                            <div>
+                                <strong>@room.MaPhong - @room.TieuDe</strong>
+                                <span>Giá phòng: @room.Gia.ToString("N0") đ</span>
+                            </div>
+                            <div class="room-warning-actions">
+                                <a asp-controller="AdminThuTien" asp-action="ChiTietCongNo" asp-route-troId="@room.Id" class="btn btn-sm btn-outline-primary">Công nợ</a>
+                                <a asp-controller="AdminHoaDon" asp-action="CreateFromRoom" asp-route-troId="@room.Id" class="btn btn-sm btn-primary">Tạo HĐ</a>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="empty-state ok"><i class="fa-solid fa-circle-check"></i> Không có phòng thiếu hóa đơn trong kỳ này.</div>
+            }
+        </div>
+    </div>
+</div>

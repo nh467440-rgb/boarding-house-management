@@ -1,0 +1,68 @@
+@model IEnumerable<BaiCuoiKy.Models.Notification>
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Thông báo của tôi";
+    ViewBag.ActiveSection = "khach-thongbao";
+    var unread = Model?.Count(x => !x.IsRead) ?? 0;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/customer-notifications.css" asp-append-version="true" />
+}
+
+<div class="customer-notification-page">
+    <div class="notice-header">
+        <div>
+            <span class="eyebrow">Trung tâm thông báo</span>
+            <h1>Thông báo của tôi</h1>
+            <p>Cập nhật từ Admin về hóa đơn, thanh toán, sửa chữa, hợp đồng và các yêu cầu liên quan.</p>
+        </div>
+        @if (unread > 0)
+        {
+            <form asp-controller="KhachThongBao" asp-action="MarkAllAsRead" method="post">
+                <button type="submit" class="mark-btn"><i class="fa-solid fa-check-double"></i> Đánh dấu đã đọc</button>
+            </form>
+        }
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="notice-success">@TempData["Success"]</div>
+    }
+
+    <div class="notice-summary">
+        <div><strong>@(Model?.Count() ?? 0)</strong><span>Tổng thông báo</span></div>
+        <div><strong>@unread</strong><span>Chưa đọc</span></div>
+        <div><strong>@((Model?.Count(x => x.IsRead) ?? 0))</strong><span>Đã đọc</span></div>
+    </div>
+
+    <div class="notice-card">
+        @if (Model != null && Model.Any())
+        {
+            foreach (var item in Model.OrderByDescending(x => x.CreatedAt))
+            {
+                <a asp-controller="KhachThongBao" asp-action="Read" asp-route-id="@item.Id" class="notice-item @(item.IsRead ? "read" : "unread")">
+                    <div class="notice-icon"><i class="fa-solid @(item.IsRead ? "fa-envelope-open" : "fa-bell")"></i></div>
+                    <div class="notice-content">
+                        <div class="notice-line">
+                            <strong>@item.Message</strong>
+                            @if (!item.IsRead)
+                            {
+                                <span>Mới</span>
+                            }
+                        </div>
+                        <small>@item.CreatedAt.ToString("dd/MM/yyyy HH:mm")</small>
+                    </div>
+                </a>
+            }
+        }
+        else
+        {
+            <div class="notice-empty">
+                <i class="fa-regular fa-bell-slash"></i>
+                <h3>Chưa có thông báo</h3>
+                <p>Khi Admin xác nhận thanh toán, phản hồi sửa chữa hoặc gửi cập nhật mới, thông báo sẽ xuất hiện tại đây.</p>
+            </div>
+        }
+    </div>
+</div>

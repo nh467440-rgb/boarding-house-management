@@ -1,0 +1,526 @@
+﻿@model BaiCuoiKy.Models.ViewModel.CreateHoaDonFromRoomViewModel
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Tạo hóa đơn theo phòng";
+    ViewBag.ActiveSection = "hoadon";
+
+    var today = DateTime.Now;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-hoadon.css" asp-append-version="true" />
+}
+
+<div class="hoadon-page">
+    <div class="hoadon-page-header">
+        <div>
+            <h1 class="hoadon-page-title">
+                <i class="fa-solid fa-file-invoice-dollar me-2"></i>
+                Tạo hóa đơn phòng @Model.MaPhong
+            </h1>
+            <p class="hoadon-page-subtitle">
+                Nhập chỉ số điện nước trong tháng để hệ thống tự tính tiền phòng, điện, nước và dịch vụ.
+            </p>
+        </div>
+
+        <div class="form-actions">
+            <a asp-controller="Admin"
+               asp-action="RoomStatus"
+               class="btn btn-secondary">
+                <i class="fa-solid fa-grip"></i>
+                Sơ đồ phòng
+            </a>
+
+            <a asp-controller="AdminHoaDon"
+               asp-action="Index"
+               class="btn btn-secondary">
+                <i class="fa-solid fa-list"></i>
+                Danh sách hóa đơn
+            </a>
+        </div>
+    </div>
+
+    <form asp-controller="AdminHoaDon"
+          asp-action="CreateFromRoom"
+          method="post"
+          id="invoiceForm">
+
+        @Html.AntiForgeryToken()
+
+        <input type="hidden" asp-for="TroId" />
+        <input type="hidden" asp-for="KhachThueId" />
+        <input type="hidden" asp-for="UserId" />
+        <input type="hidden" asp-for="HopDongId" />
+
+        <input type="hidden" asp-for="TienPhong" id="TienPhong" />
+        <input type="hidden" asp-for="DonGiaDien" id="DonGiaDien" />
+        <input type="hidden" asp-for="DonGiaNuoc" id="DonGiaNuoc" />
+        <input type="hidden" asp-for="TienDichVuKhac" id="TienDichVuKhac" />
+
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+        <div class="hoadon-detail-grid">
+            <div class="hoadon-card">
+                <div class="hoadon-card-header">
+                    <div class="hoadon-card-title-group">
+                        <div class="hoadon-card-icon">
+                            <i class="fa-solid fa-house"></i>
+                        </div>
+                        <div>
+                            <h3>Thông tin phòng</h3>
+                            <p>Dữ liệu được lấy từ phòng đang có khách thuê.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hoadon-card-body">
+                    <table class="hoadon-info-table">
+                        <tr>
+                            <th>Mã phòng</th>
+                            <td><strong>@Model.MaPhong</strong></td>
+                        </tr>
+
+                        <tr>
+                            <th>Tên phòng</th>
+                            <td>@Model.TenPhong</td>
+                        </tr>
+
+                        <tr>
+                            <th>Giá phòng tháng</th>
+                            <td><strong>@Model.GiaPhongTheoThang.ToString("N0") đ</strong></td>
+                        </tr>
+
+                        <tr>
+                            <th>Tính từ ngày nhận phòng</th>
+                            <td>@Model.TuNgay.ToString("dd/MM/yyyy")</td>
+                        </tr>
+
+                        <tr>
+                            <th>Đến ngày tạo hóa đơn</th>
+                            <td>@Model.DenNgay.ToString("dd/MM/yyyy")</td>
+                        </tr>
+
+                        <tr>
+                            <th>Số ngày tính tiền</th>
+                            <td>
+                                <strong>@Model.SoNgayTinhTien</strong> ngày
+                                <br />
+                                <small class="text-muted">
+                                    Giá phòng chia theo @Model.SoNgayTrongThang ngày của tháng @Model.Thang/@Model.Nam
+                                </small>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <th>Tiền phòng thực tế</th>
+                            <td>
+                                <strong class="text-primary">@Model.TienPhong.ToString("N0") đ</strong>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <th>Tiền phòng thực tế</th>
+                            <td>
+                                <strong class="text-primary">@Model.TienPhong.ToString("N0") đ</strong>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <th>Ngày lập</th>
+                            <td>@today.ToString("dd/MM/yyyy HH:mm")</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="hoadon-card">
+                <div class="hoadon-card-header">
+                    <div class="hoadon-card-title-group">
+                        <div class="hoadon-card-icon">
+                            <i class="fa-solid fa-user"></i>
+                        </div>
+                        <div>
+                            <h3>Khách thuê</h3>
+                            <p>Thông tin người đang thuê phòng.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hoadon-card-body">
+                    <table class="hoadon-info-table">
+                        <tr>
+                            <th>Họ tên</th>
+                            <td><strong>@Model.TenKhachThue</strong></td>
+                        </tr>
+
+                        <tr>
+                            <th>Số điện thoại</th>
+                            <td>@Model.SoDienThoai</td>
+                        </tr>
+
+                        <tr>
+                            <th>Email</th>
+                            <td>@Model.Email</td>
+                        </tr>
+
+                        <tr>
+                            <th>Ngày vào ở</th>
+                            <td>@(Model.NgayVaoO?.ToString("dd/MM/yyyy") ?? "Chưa có")</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="hoadon-card mt-4">
+            <div class="hoadon-card-header">
+                <div class="hoadon-card-title-group">
+                    <div class="hoadon-card-icon">
+                        <i class="fa-solid fa-calendar-days"></i>
+                    </div>
+
+                    <div>
+                        <h3>Kỳ hóa đơn</h3>
+                        <p>Chọn tháng và năm cần lập hóa đơn.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hoadon-card-body">
+                <div class="hoadon-form-grid">
+                    <div>
+                        <label asp-for="Thang" class="form-label">Tháng</label>
+                        <input asp-for="Thang"
+                               type="number"
+                               min="1"
+                               max="12"
+                               class="form-control" />
+                        <span asp-validation-for="Thang" class="text-danger"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="Nam" class="form-label">Năm</label>
+                        <input asp-for="Nam"
+                               type="number"
+                               min="2000"
+                               max="2100"
+                               class="form-control" />
+                        <span asp-validation-for="Nam" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="hoadon-detail-grid mt-4">
+            <div class="hoadon-card">
+                <div class="hoadon-card-header">
+                    <div class="hoadon-card-title-group">
+                        <div class="hoadon-card-icon">
+                            <i class="fa-solid fa-bolt"></i>
+                        </div>
+
+                        <div>
+                            <h3>Chỉ số điện</h3>
+                            <p>Đơn giá điện: <strong>@Model.DonGiaDien.ToString("N0") đ</strong> / kWh</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hoadon-card-body">
+                    <div class="hoadon-form-grid">
+                        <div>
+                            <label asp-for="ChiSoDienCu" class="form-label">Chỉ số điện cũ</label>
+                            <input asp-for="ChiSoDienCu"
+                                   type="number"
+                                   min="0"
+                                   step="1"
+                                   class="form-control calc-input"
+                                   id="ChiSoDienCu" />
+                            <span asp-validation-for="ChiSoDienCu" class="text-danger"></span>
+                        </div>
+
+                        <div>
+                            <label asp-for="ChiSoDienMoi" class="form-label">Chỉ số điện mới</label>
+                            <input asp-for="ChiSoDienMoi"
+                                   type="number"
+                                   min="0"
+                                   step="1"
+                                   class="form-control calc-input"
+                                   id="ChiSoDienMoi" />
+                            <span asp-validation-for="ChiSoDienMoi" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="hoadon-preview-box">
+                        <div>
+                            <span>Điện tiêu thụ</span>
+                            <strong id="DienTieuThuPreview">0 kWh</strong>
+                        </div>
+
+                        <div>
+                            <span>Tiền điện</span>
+                            <strong id="TienDienPreview">0 đ</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hoadon-card">
+                <div class="hoadon-card-header">
+                    <div class="hoadon-card-title-group">
+                        <div class="hoadon-card-icon">
+                            <i class="fa-solid fa-droplet"></i>
+                        </div>
+
+                        <div>
+                            <h3>Chỉ số nước</h3>
+                            <p>Đơn giá nước: <strong>@Model.DonGiaNuoc.ToString("N0") đ</strong> / m³</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hoadon-card-body">
+                    <div class="hoadon-form-grid">
+                        <div>
+                            <label asp-for="ChiSoNuocCu" class="form-label">Chỉ số nước cũ</label>
+                            <input asp-for="ChiSoNuocCu"
+                                   type="number"
+                                   min="0"
+                                   step="1"
+                                   class="form-control calc-input"
+                                   id="ChiSoNuocCu" />
+                            <span asp-validation-for="ChiSoNuocCu" class="text-danger"></span>
+                        </div>
+
+                        <div>
+                            <label asp-for="ChiSoNuocMoi" class="form-label">Chỉ số nước mới</label>
+                            <input asp-for="ChiSoNuocMoi"
+                                   type="number"
+                                   min="0"
+                                   step="1"
+                                   class="form-control calc-input"
+                                   id="ChiSoNuocMoi" />
+                            <span asp-validation-for="ChiSoNuocMoi" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="hoadon-preview-box">
+                        <div>
+                            <span>Nước tiêu thụ</span>
+                            <strong id="NuocTieuThuPreview">0 m³</strong>
+                        </div>
+
+                        <div>
+                            <span>Tiền nước</span>
+                            <strong id="TienNuocPreview">0 đ</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="hoadon-detail-grid mt-4">
+            <div class="hoadon-card">
+                <div class="hoadon-card-header">
+                    <div class="hoadon-card-title-group">
+                        <div class="hoadon-card-icon">
+                            <i class="fa-solid fa-concierge-bell"></i>
+                        </div>
+
+                        <div>
+                            <h3>Dịch vụ áp dụng</h3>
+                            <p>Dịch vụ được lấy theo phòng đang thuê.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hoadon-card-body">
+                    @if (Model.DichVus != null && Model.DichVus.Any())
+                    {
+                        <table class="hoadon-info-table">
+                            <thead>
+                                <tr>
+                                    <th>Dịch vụ</th>
+                                    <th>Đơn vị</th>
+                                    <th>Đơn giá</th>
+                                    <th>Cách tính</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @foreach (var dv in Model.DichVus)
+                                {
+                                    <tr>
+                                        <td><strong>@dv.TenDichVu</strong></td>
+                                        <td>@dv.DonViTinh</td>
+                                        <td>@dv.DonGia.ToString("N0") đ</td>
+                                        <td>
+                                            @if (dv.LoaiTinh == "Dien")
+                                            {
+                                                <span class="badge badge-unpaid">Nhân số điện</span>
+                                            }
+                                            else if (dv.LoaiTinh == "Nuoc")
+                                            {
+                                                <span class="badge badge-unpaid">Nhân số nước</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge badge-paid">Cố định</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            Phòng này chưa gán dịch vụ nào. Vui lòng gán dịch vụ cho phòng trước khi tạo hóa đơn.
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="hoadon-card">
+                <div class="hoadon-card-header">
+                    <div class="hoadon-card-title-group">
+                        <div class="hoadon-card-icon">
+                            <i class="fa-solid fa-calculator"></i>
+                        </div>
+
+                        <div>
+                            <h3>Tổng thanh toán</h3>
+                            <p>Hệ thống tự tính theo dữ liệu đã nhập.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hoadon-card-body">
+                    <table class="hoadon-info-table">
+                        <tr>
+                            <th>Tiền phòng</th>
+                            <td>
+                                @Model.TienPhong.ToString("N0") đ
+                                <br />
+                                <small class="text-muted">
+                                    Tính từ @Model.TuNgay.ToString("dd/MM/yyyy")
+                                    đến @Model.DenNgay.ToString("dd/MM/yyyy")
+                                    (@Model.SoNgayTinhTien/@Model.SoNgayTrongThang ngày)
+                                </small>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <th>Tiền điện</th>
+                            <td id="TienDienRow">0 đ</td>
+                        </tr>
+
+                        <tr>
+                            <th>Tiền nước</th>
+                            <td id="TienNuocRow">0 đ</td>
+                        </tr>
+
+                        <tr>
+                            <th>Dịch vụ khác</th>
+                            <td>@Model.TienDichVuKhac.ToString("N0") đ</td>
+                        </tr>
+
+                        <tr class="hoadon-total-row">
+                            <th>Tổng tiền</th>
+                            <td>
+                                <strong id="TongTienPreview">
+                                    @((Model.TienPhong + Model.TienDichVuKhac).ToString("N0")) đ
+                                </strong>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <div class="mt-3">
+                        <label asp-for="GhiChu" class="form-label">Ghi chú</label>
+                        <textarea asp-for="GhiChu"
+                                  class="form-control"
+                                  rows="3"
+                                  placeholder="Ví dụ: Hóa đơn tháng này đã bao gồm internet, rác, giữ xe..."></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-actions mt-4">
+            <button type="submit"
+                    class="btn btn-primary"
+                    data-confirm="Xác nhận tạo hóa đơn cho phòng này?" data-confirm-title="Tạo hóa đơn" data-confirm-ok="Tạo hóa đơn">
+                <i class="fa-solid fa-floppy-disk"></i>
+                Tạo hóa đơn
+            </button>
+
+            <a asp-controller="Admin"
+               asp-action="RoomStatus"
+               class="btn btn-secondary">
+                <i class="fa-solid fa-xmark"></i>
+                Hủy
+            </a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        const tienPhong = Number(document.getElementById("TienPhong").value || 0);
+        const donGiaDien = Number(document.getElementById("DonGiaDien").value || 0);
+        const donGiaNuoc = Number(document.getElementById("DonGiaNuoc").value || 0);
+        const tienDichVuKhac = Number(document.getElementById("TienDichVuKhac").value || 0);
+
+        const dienCu = document.getElementById("ChiSoDienCu");
+        const dienMoi = document.getElementById("ChiSoDienMoi");
+        const nuocCu = document.getElementById("ChiSoNuocCu");
+        const nuocMoi = document.getElementById("ChiSoNuocMoi");
+
+        const dienTieuThuPreview = document.getElementById("DienTieuThuPreview");
+        const tienDienPreview = document.getElementById("TienDienPreview");
+        const nuocTieuThuPreview = document.getElementById("NuocTieuThuPreview");
+        const tienNuocPreview = document.getElementById("TienNuocPreview");
+
+        const tienDienRow = document.getElementById("TienDienRow");
+        const tienNuocRow = document.getElementById("TienNuocRow");
+        const tongTienPreview = document.getElementById("TongTienPreview");
+
+        function formatMoney(value) {
+            return new Intl.NumberFormat("vi-VN").format(value) + " đ";
+        }
+
+        function tinhHoaDon() {
+            const dCu = Number(dienCu.value || 0);
+            const dMoi = Number(dienMoi.value || 0);
+            const nCu = Number(nuocCu.value || 0);
+            const nMoi = Number(nuocMoi.value || 0);
+
+            const dienTieuThu = Math.max(dMoi - dCu, 0);
+            const nuocTieuThu = Math.max(nMoi - nCu, 0);
+
+            const tienDien = dienTieuThu * donGiaDien;
+            const tienNuoc = nuocTieuThu * donGiaNuoc;
+            const tongTien = tienPhong + tienDien + tienNuoc + tienDichVuKhac;
+
+            dienTieuThuPreview.innerText = dienTieuThu + " kWh";
+            tienDienPreview.innerText = formatMoney(tienDien);
+
+            nuocTieuThuPreview.innerText = nuocTieuThu + " m³";
+            tienNuocPreview.innerText = formatMoney(tienNuoc);
+
+            tienDienRow.innerText = formatMoney(tienDien);
+            tienNuocRow.innerText = formatMoney(tienNuoc);
+            tongTienPreview.innerText = formatMoney(tongTien);
+        }
+
+        document.querySelectorAll(".calc-input").forEach(input => {
+            input.addEventListener("input", tinhHoaDon);
+        });
+
+        tinhHoaDon();
+    </script>
+}

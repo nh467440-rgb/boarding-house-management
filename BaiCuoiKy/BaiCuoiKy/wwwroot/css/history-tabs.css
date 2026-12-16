@@ -1,0 +1,320 @@
+.history-page{padding:24px;color:#1f2937}.history-header{margin-bottom:18px}.history-tabs{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}.history-tabs a{display:inline-flex;align-items:center;gap:8px;padding:12px 16px;border:1px solid #e5e7eb;border-radius:14px;background:#fff;color:#334155;text-decoration:none;font-weight:800;box-shadow:0 8px 20px rgba(15,23,42,.05)}.history-tabs a.active{background:#2563eb;color:#fff;border-color:#2563eb}.history-card{background:#fff;border:1px solid #e5e7eb;border-radius:18px;box-shadow:0 8px 24px rgba(15,23,42,.06);padding:18px}.history-card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.history-card-head h2{margin:0;font-size:18px;font-weight:800}.history-card-head span{background:#f1f5f9;color:#475569;border-radius:999px;padding:7px 12px;font-weight:700;font-size:13px}.table-wrap{overflow-x:auto}.history-table{width:100%;border-collapse:collapse}.history-table th,.history-table td{padding:13px 12px;border-bottom:1px solid #e5e7eb;text-align:left;vertical-align:middle}.history-table th{font-size:12px;color:#6b7280;text-transform:uppercase}.history-table small{display:block;color:#6b7280;margin-top:3px}.history-table a{color:#2563eb;font-weight:800;text-decoration:none}.text-right{text-align:right!important}.money{font-weight:800;color:#2563eb}.status-pill{display:inline-flex;border-radius:999px;padding:6px 10px;background:#eff6ff;color:#2563eb;font-weight:800;font-size:12px}.empty-cell{text-align:center;color:#6b7280;padding:24px!important}.eyebrow{display:inline-flex;padding:6px 10px;border-radius:999px;background:#dbeafe;color:#2563eb;font-weight:700;font-size:12px;margin-bottom:8px}@media(max-width:768px){.history-page{padding:16px}.history-card{padding:12px}}
+
+/* ===== Lịch sử nâng cấp: timeline phòng + giao dịch kiểu ngân hàng ===== */
+.history-filter-card {
+    background: #fff;
+    border: 1px solid #E5E7EB;
+    border-radius: 18px;
+    padding: 18px;
+    margin-bottom: 18px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, .06);
+}
+
+.history-filter-grid {
+    display: grid;
+    grid-template-columns: 1.2fr .8fr .8fr 1.4fr auto;
+    gap: 14px;
+    align-items: end;
+}
+
+.history-filter-grid label {
+    display: block;
+    font-weight: 700;
+    color: #374151;
+    margin-bottom: 7px;
+    font-size: 13px;
+}
+
+.history-filter-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.compact-history-header {
+    margin-bottom: 14px;
+}
+
+.room-timeline-list {
+    display: grid;
+    gap: 18px;
+}
+
+.room-timeline-card {
+    border: 1px solid #E5E7EB;
+    border-radius: 18px;
+    overflow: hidden;
+    background: #FFFFFF;
+}
+
+.room-timeline-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 18px;
+    background: linear-gradient(135deg, #F8FAFC, #EEF2FF);
+    border-bottom: 1px solid #E5E7EB;
+}
+
+.room-timeline-title strong {
+    display: block;
+    color: #1F2937;
+    font-size: 18px;
+}
+
+.room-timeline-title span {
+    display: block;
+    color: #6B7280;
+    margin-top: 3px;
+}
+
+.room-timeline-title a,
+.timeline-link {
+    color: #2563EB;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.timeline {
+    padding: 18px;
+    display: grid;
+    gap: 14px;
+}
+
+.timeline-item {
+    display: grid;
+    grid-template-columns: 42px 1fr;
+    gap: 12px;
+    position: relative;
+}
+
+.timeline-dot {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #DBEAFE;
+    color: #2563EB;
+}
+
+.timeline-item.out .timeline-dot {
+    background: #FEE2E2;
+    color: #EF4444;
+}
+
+.timeline-content {
+    border: 1px solid #E5E7EB;
+    border-radius: 16px;
+    padding: 14px;
+    background: #FFFFFF;
+}
+
+.timeline-topline {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: center;
+}
+
+.timeline-topline strong {
+    color: #111827;
+}
+
+.timeline-topline span {
+    background: #EFF6FF;
+    color: #2563EB;
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.timeline-item.out .timeline-topline span {
+    background: #FEF2F2;
+    color: #DC2626;
+}
+
+.timeline-content p {
+    color: #4B5563;
+    margin: 8px 0;
+}
+
+.timeline-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.timeline-meta span {
+    background: #F3F4F6;
+    color: #374151;
+    border-radius: 999px;
+    padding: 5px 9px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.timeline-note,
+.bank-note,
+.bank-transfer-note {
+    background: #F8FAFC;
+    border: 1px dashed #CBD5E1;
+    border-radius: 12px;
+    padding: 9px 11px;
+    color: #475569;
+    margin: 8px 0;
+}
+
+.bank-transaction-list {
+    display: grid;
+    gap: 14px;
+}
+
+.bank-transaction-card {
+    border: 1px solid #E5E7EB;
+    border-radius: 18px;
+    background: #FFFFFF;
+    padding: 16px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 16px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, .05);
+}
+
+.bank-main {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    gap: 12px;
+}
+
+.bank-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #DCFCE7;
+    color: #16A34A;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+}
+
+.bank-title {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.bank-title strong {
+    color: #111827;
+    font-size: 16px;
+}
+
+.bank-title span {
+    background: #EEF2FF;
+    color: #2563EB;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.bank-main p {
+    margin: 5px 0 8px;
+    color: #6B7280;
+}
+
+.bank-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.bank-meta span {
+    color: #475569;
+    background: #F8FAFC;
+    border: 1px solid #E5E7EB;
+    border-radius: 999px;
+    padding: 5px 9px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.bank-amount-block {
+    text-align: right;
+    min-width: 160px;
+}
+
+.bank-amount-block strong {
+    display: block;
+    color: #16A34A;
+    font-size: 20px;
+    margin-bottom: 8px;
+}
+
+.bank-amount-block a,
+.qr-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #BFDBFE;
+    color: #2563EB;
+    background: #EFF6FF;
+    border-radius: 999px;
+    padding: 7px 11px;
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 12px;
+    margin-left: 6px;
+    cursor: pointer;
+}
+
+.history-qr-box {
+    grid-column: 1 / -1;
+    display: none;
+    align-items: center;
+    gap: 14px;
+    background: #F8FAFC;
+    border: 1px solid #E5E7EB;
+    border-radius: 16px;
+    padding: 14px;
+}
+
+.history-qr-box.show {
+    display: flex;
+}
+
+.history-qr-box img {
+    width: 120px;
+    height: 120px;
+    object-fit: contain;
+    background: #fff;
+    border-radius: 12px;
+    border: 1px solid #E5E7EB;
+}
+
+.history-qr-box b,
+.history-qr-box span {
+    display: block;
+}
+
+.big-empty {
+    padding: 40px !important;
+    text-align: center;
+    color: #6B7280;
+}
+
+@media (max-width: 992px) {
+    .history-filter-grid,
+    .bank-transaction-card {
+        grid-template-columns: 1fr;
+    }
+
+    .bank-amount-block {
+        text-align: left;
+    }
+}

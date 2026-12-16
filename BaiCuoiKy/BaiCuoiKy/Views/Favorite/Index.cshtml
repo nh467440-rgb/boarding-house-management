@@ -1,0 +1,138 @@
+﻿@model IEnumerable<BaiCuoiKy.Models.Tro>
+
+@functions {
+    private string RoomImage(BaiCuoiKy.Models.Tro item)
+    {
+        var raw = item.AnhPhongs?.FirstOrDefault(a => a.IsMain)?.Url
+                  ?? item.AnhPhongs?.FirstOrDefault()?.Url;
+
+        if (string.IsNullOrWhiteSpace(raw)) return Url.Content("~/images/Tro.png");
+        raw = raw.Trim().Replace("\\", "/");
+
+        if (raw.StartsWith("http://") || raw.StartsWith("https://")) return raw;
+        if (raw.StartsWith("~/")) return Url.Content(raw);
+        if (raw.StartsWith("/")) return Url.Content("~" + raw);
+        if (raw.StartsWith("wwwroot/")) return Url.Content("~/" + raw.Substring("wwwroot/".Length));
+        if (raw.StartsWith("images/")) return Url.Content("~/" + raw);
+        if (raw.StartsWith("rooms/")) return Url.Content("~/images/" + raw);
+
+        return Url.Content("~/images/rooms/" + raw);
+    }
+}
+
+@{
+    ViewData["Title"] = "Phòng trọ đã lưu";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Favorites.css" asp-append-version="true" />
+}
+
+<div class="favorites-page">
+    <div class="container py-5">
+
+        <!-- Header -->
+        <div class="favorites-header">
+            <div class="favorites-heading">
+                <div class="favorites-header-icon">
+                    <i class="fa-solid fa-heart"></i>
+                </div>
+
+                <div>
+                    <p class="favorites-label">Danh sách của bạn</p>
+                    <h2 class="favorites-title">Phòng trọ yêu thích</h2>
+                    <p class="favorites-subtitle">
+                        Lưu lại những phòng trọ phù hợp để xem lại và đặt phòng nhanh hơn.
+                    </p>
+                </div>
+            </div>
+
+            <span class="favorites-count">
+                <i class="fa-solid fa-bookmark me-1"></i>
+                @(Model?.Count() ?? 0) phòng lưu
+            </span>
+        </div>
+
+        <!-- Cards -->
+        <div class="row g-4">
+            @if (Model != null && Model.Any())
+            {
+                @foreach (var item in Model)
+                {
+                    <div class="col-lg-4 col-md-6">
+                        <div class="favorite-card">
+
+                            <!-- Image -->
+                            <div class="favorite-image">
+                                <img src="@RoomImage(item)"
+                                     alt="@item.TieuDe">
+
+                                <div class="favorite-price">
+                                    <i class="fa-solid fa-tag me-1"></i>
+                                    @item.Gia.ToString("N0") VNĐ/tháng
+                                </div>
+
+                                <div class="favorite-image-overlay"></div>
+                            </div>
+
+                            <!-- Body -->
+                            <div class="favorite-body">
+                                <h5 class="favorite-card-title">
+                                    @item.TieuDe
+                                </h5>
+
+                            
+
+                                <div class="favorite-actions">
+                                    <a asp-controller="Tro"
+                                       asp-action="Details"
+                                       asp-route-id="@item.Id"
+                                       class="btn-favorite-detail">
+                                        <span>Xem chi tiết</span>
+                                        <i class="fa-solid fa-arrow-right ms-2"></i>
+                                    </a>
+
+                                    <form asp-controller="Favorite"
+                                          asp-action="ToggleFavorite"
+                                          asp-route-troId="@item.Id"
+                                          method="post"
+                                          class="m-0">
+                                        <button type="submit" class="btn-favorite-remove">
+                                            <i class="fa-solid fa-trash-can me-1"></i>
+                                            Xóa
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="col-12">
+                    <div class="favorites-empty">
+                        <div class="favorites-empty-icon">
+                            <i class="fa-solid fa-heart-crack"></i>
+                        </div>
+
+                        <h3>Danh sách yêu thích đang trống</h3>
+
+                        <p>
+                            Hãy tìm kiếm và lưu lại những căn phòng ưng ý nhất tại House88.
+                        </p>
+
+                        <a asp-controller="Home"
+                           asp-action="Search"
+                           class="btn-explore">
+                            <i class="fa-solid fa-magnifying-glass me-2"></i>
+                            Khám phá ngay
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+
+    </div>
+</div>

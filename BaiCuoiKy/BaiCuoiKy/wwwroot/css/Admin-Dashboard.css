@@ -1,0 +1,445 @@
+﻿:root {
+    --primary: #2563EB;
+    --primary-hover: #1D4ED8;
+    --success: #22C55E;
+    --warning: #F59E0B;
+    --danger: #EF4444;
+    --info: #3B82F6;
+    --bg: #F8FAFC;
+    --card: #FFFFFF;
+    --border: #E5E7EB;
+    --text: #1F2937;
+    --muted: #6B7280;
+    --sidebar: #1E293B;
+}
+
+.admin-dashboard-page {
+    width: 100%;
+    max-width: 100%;
+    padding: 24px;
+    background: var(--bg);
+    min-height: 100vh;
+    margin: 0;
+}
+
+.admin-content-renderer {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+}
+
+/* =========================
+   OVERVIEW STATS
+========================= */
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(220px, 1fr));
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.08);
+    padding: 22px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: 0.2s ease;
+}
+
+    .stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 22px rgba(0,0,0,.10);
+    }
+
+.stat-icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 24px;
+    flex-shrink: 0;
+}
+
+.stat-icon-primary {
+    background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+}
+
+.stat-icon-success {
+    background: linear-gradient(135deg, var(--success), #16A34A);
+}
+
+.stat-icon-warning {
+    background: linear-gradient(135deg, var(--warning), #D97706);
+}
+
+.stat-info h3 {
+    margin: 0;
+    font-size: 30px;
+    line-height: 1;
+    font-weight: 800;
+    color: var(--text);
+}
+
+.stat-info p {
+    margin: 8px 0 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+/* =========================
+   DASHBOARD GRID
+========================= */
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 24px;
+    margin-bottom: 24px;
+}
+
+.chart-wrapper {
+    position: relative;
+    width: 100%;
+    height: 320px;
+}
+
+.recent-activities {
+    margin-bottom: 24px;
+}
+
+.activity-empty {
+    min-height: 130px;
+    border: 1px dashed #CBD5E1;
+    border-radius: 12px;
+    background: #F8FAFC;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    text-align: center;
+}
+
+    .activity-empty i {
+        font-size: 36px;
+        color: #CBD5E1;
+        margin-bottom: 12px;
+    }
+
+    .activity-empty p {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+@media (max-width: 1200px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 992px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(220px, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .admin-dashboard-page {
+        padding: 16px;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .stat-card {
+        padding: 18px;
+    }
+
+    .stat-info h3 {
+        font-size: 26px;
+    }
+
+    .chart-wrapper {
+        position: relative;
+        width: 100%;
+        height: 320px;
+    }
+
+        .chart-wrapper canvas {
+            width: 100% !important;
+            height: 100% !important;
+            display: block;
+        }
+}
+
+/* ===== DASHBOARD UPGRADE ===== */
+.stat-link {
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stat-link:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 18px 38px rgba(15, 23, 42, 0.12);
+}
+
+.stat-icon-money {
+    background: #ECFDF5;
+    color: #16A34A;
+}
+
+.stat-icon-danger,
+.admin-card-icon-danger {
+    background: #FEF2F2;
+    color: #EF4444;
+}
+
+.room-quick-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.room-quick-links a {
+    text-decoration: none;
+    padding: 9px 12px;
+    border-radius: 999px;
+    background: #F8FAFC;
+    border: 1px solid #E5E7EB;
+    color: #374151;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.warning-grid {
+    align-items: stretch;
+}
+
+.warning-list,
+.activity-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.warning-item,
+.activity-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 14px;
+    border: 1px solid #E5E7EB;
+    border-radius: 14px;
+    background: #FFFFFF;
+    text-decoration: none;
+    color: #1F2937;
+    transition: 0.2s ease;
+}
+
+.warning-item:hover,
+.activity-item:hover {
+    background: #F8FAFC;
+    border-color: #BFDBFE;
+}
+
+.warning-item i {
+    color: #2563EB;
+}
+
+.warning-item span {
+    flex: 1;
+    font-weight: 700;
+}
+
+.warning-item strong {
+    color: #2563EB;
+    font-size: 13px;
+}
+
+.activity-dot {
+    width: 38px;
+    height: 38px;
+    border-radius: 13px;
+    background: #EFF6FF;
+    color: #2563EB;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.activity-item {
+    align-items: flex-start;
+}
+
+.activity-item strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 800;
+    color: #111827;
+}
+
+.activity-item p {
+    margin: 4px 0 0;
+    color: #6B7280;
+    font-size: 13px;
+}
+
+.small-empty {
+    min-height: 96px;
+}
+
+/* FIX 1 HÀNG CHO THẺ THỐNG KÊ NHANH + FORM IN DOANH THU Ở DASHBOARD */
+.stats-grid.dashboard-clickable-stats {
+    grid-template-columns: repeat(6, minmax(148px, 1fr));
+    gap: 12px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    scrollbar-width: thin;
+}
+
+.stats-grid.dashboard-clickable-stats .stat-card {
+    min-width: 148px;
+    padding: 14px 12px;
+    gap: 10px;
+    min-height: 84px;
+}
+
+.stats-grid.dashboard-clickable-stats .stat-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    font-size: 18px;
+}
+
+.stats-grid.dashboard-clickable-stats .stat-info h3 {
+    font-size: 20px;
+    white-space: nowrap;
+}
+
+.stats-grid.dashboard-clickable-stats .stat-info p {
+    font-size: 12px;
+    line-height: 1.25;
+    margin-top: 4px;
+}
+
+.dashboard-print-revenue-card {
+    margin-bottom: 24px;
+}
+
+.dashboard-report-filter-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr 1fr .8fr .8fr 1.4fr 1.1fr auto;
+    gap: 14px;
+    align-items: end;
+}
+
+.dashboard-report-filter-grid label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.dashboard-report-filter-grid .form-control {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    background: #fff;
+    color: var(--text);
+    min-height: 42px;
+}
+
+.dashboard-report-actions .btn {
+    min-height: 42px;
+    white-space: nowrap;
+}
+
+@media (max-width: 1280px) {
+    .dashboard-report-filter-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .stats-grid.dashboard-clickable-stats {
+        grid-template-columns: repeat(6, minmax(145px, 145px));
+    }
+
+    .dashboard-report-filter-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.dashboard-report-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: nowrap;
+}
+
+.dashboard-report-actions .btn {
+    white-space: nowrap;
+}
+
+.btn-success {
+    background: #22C55E;
+    border-color: #22C55E;
+    color: #FFFFFF;
+}
+
+.btn-success:hover {
+    background: #16A34A;
+    border-color: #16A34A;
+    color: #FFFFFF;
+}
+
+/* Booking/contact admin badges */
+.admin-stat-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: #EFF6FF;
+    color: #1D4ED8;
+    font-weight: 800;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.admin-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+.admin-badge.warning { background: #FEF3C7; color: #92400E; }
+.admin-badge.success { background: #DCFCE7; color: #166534; }
+.admin-badge.danger { background: #FEE2E2; color: #991B1B; }
+.admin-badge.info { background: #DBEAFE; color: #1D4ED8; }
+.admin-badge.muted { background: #F3F4F6; color: #4B5563; }
+
+/* Overview chỉ còn cảnh báo thiếu hóa đơn, không tách riêng cảnh báo chỉ số điện/nước */
+.warning-grid {
+    grid-template-columns: 1fr;
+}

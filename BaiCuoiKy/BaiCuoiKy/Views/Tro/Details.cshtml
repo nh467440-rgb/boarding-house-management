@@ -1,0 +1,325 @@
+@model BaiCuoiKy.Models.Tro
+@using Microsoft.EntityFrameworkCore
+@inject BaiCuoiKy.Models.AppDbContext Db
+
+@{
+    var thongTin = await Db.ThongTinNhaTros.AsNoTracking().FirstOrDefaultAsync(t => t.DangSuDung);
+    var tenChuTro = thongTin?.TenChuTro ?? Model.User?.FullName ?? "Chủ phòng";
+    var soDienThoai = thongTin?.SoDienThoai ?? Model.User?.PhoneNumber ?? "";
+    var diaChi = thongTin?.DiaChi ?? "";
+    ViewData["Title"] = Model.TieuDe;
+    bool isFavorited = (ViewBag.IsFavorited as bool?) ?? false;
+}
+
+@functions {
+    private string RoomImageUrl(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url)) return Url.Content("~/images/Tro.png");
+        url = url.Trim().Replace("\\", "/");
+        if (url.StartsWith("wwwroot/", StringComparison.OrdinalIgnoreCase)) url = url.Substring("wwwroot/".Length);
+        if (url.StartsWith("http", StringComparison.OrdinalIgnoreCase) || url.StartsWith("/")) return url;
+        if (url.StartsWith("images/", StringComparison.OrdinalIgnoreCase)) return Url.Content("~/" + url);
+        return Url.Content("~/images/" + url.TrimStart('/'));
+    }
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Details.css" asp-append-version="true" />
+}
+
+<div class="details-page">
+    <div class="container py-5">
+        <div class="details-layout">
+            <div class="details-main">
+                <div class="details-card overflow-hidden">
+                    <div class="room-gallery">
+                        <div id="roomImageCarousel" class="carousel slide" data-bs-ride="carousel">
+                            <div class="carousel-inner">
+                                @if (Model.AnhPhongs != null && Model.AnhPhongs.Any())
+                                {
+                                    var index = 0;
+                                    foreach (var anh in Model.AnhPhongs)
+                                    {
+                                        <div class="carousel-item @(index == 0 ? "active" : "")">
+                                            <img src="@RoomImageUrl(anh.Url)" class="d-block w-100" alt="Ảnh phòng @Model.TieuDe" />
+                                        </div>
+                                        index++;
+                                    }
+                                }
+                                else
+                                {
+                                    <div class="carousel-item active">
+                                        <img src="@RoomImageUrl(null)" class="d-block w-100" alt="Ảnh mặc định" />
+                                    </div>
+                                }
+                            </div>
+                            <button class="carousel-control-prev" type="button" data-bs-target="#roomImageCarousel" data-bs-slide="prev">
+                                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                <span class="visually-hidden">Previous</span>
+                            </button>
+                            <button class="carousel-control-next" type="button" data-bs-target="#roomImageCarousel" data-bs-slide="next">
+                                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                <span class="visually-hidden">Next</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="details-info">
+                        <div class="details-title-row">
+                            <div>
+                                <p class="details-label">Thông tin phòng trọ</p>
+                                <h2 class="details-title">@Model.TieuDe</h2>
+                            </div>
+
+                            @if (User.Identity?.IsAuthenticated == true)
+                            {
+                                <button class="btn-favorite @(isFavorited ? "active" : "")"
+                                        data-id="@Model.Id"
+                                        data-url="@Url.Action("ToggleFavorite", "Tro")"
+                                        onclick="toggleFavorite(this)"
+                                        title="Lưu phòng yêu thích">
+                                    <i class="@(isFavorited ? "fas" : "far") fa-heart"></i>
+                                </button>
+                            }
+                            else
+                            {
+                                <a href="@Url.Action("Login", "Account")" class="btn-favorite" title="Đăng nhập để lưu phòng">
+                                    <i class="far fa-heart"></i>
+                                </a>
+                            }
+                        </div>
+
+                        <p class="details-price">
+                            @String.Format("{0:N0}", Model.Gia)
+                            <span>VNĐ / tháng</span>
+                        </p>
+
+                        <div class="details-meta">
+                            <span><i class="fas fa-ruler-combined"></i> @Model.DienTich m²</span>
+                            <span><i class="fas fa-tag"></i> @(Model.Category?.TenDanhMuc ?? "Chưa phân loại")</span>
+                            <span><i class="fas fa-circle-info"></i> @(Model.TrangThai.ToString())</span>
+                        </div>
+
+                        <div class="details-quick-facts">
+                            <div class="details-fact">
+                                <span>Giá thuê</span>
+                                <strong>@String.Format("{0:N0}", Model.Gia) đ</strong>
+                            </div>
+                            <div class="details-fact">
+                                <span>Tiền cọc</span>
+                                <strong>@String.Format("{0:N0}", Model.TienCoc) đ</strong>
+                            </div>
+                            <div class="details-fact">
+                                <span>Diện tích</span>
+                                <strong>@Model.DienTich m²</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="details-card details-section">
+                    <div class="section-heading">
+                        <div class="section-icon"><i class="fas fa-align-left"></i></div>
+                        <div>
+                            <h3>Mô tả chi tiết</h3>
+                            <p>Thông tin mô tả, tiện ích và điều kiện thuê phòng</p>
+                        </div>
+                    </div>
+                    <div class="details-description">
+                        @if (!string.IsNullOrWhiteSpace(Model.MoTa))
+                        {
+                            @Html.Raw(Model.MoTa)
+                        }
+                        else
+                        {
+                            <p>Phòng chưa có mô tả chi tiết.</p>
+                        }
+                    </div>
+                </div>
+
+                @if (Model.TroDichVus != null && Model.TroDichVus.Any())
+                {
+                    <div class="details-card details-section">
+                        <div class="section-heading">
+                            <div class="section-icon"><i class="fas fa-concierge-bell"></i></div>
+                            <div>
+                                <h3>Dịch vụ đi kèm</h3>
+                                <p>Các dịch vụ đang áp dụng cho phòng trọ này</p>
+                            </div>
+                        </div>
+                        <div class="service-list">
+                            @foreach (var item in Model.TroDichVus)
+                            {
+                                <div class="service-item">
+                                    <i class="fas fa-check-circle text-success me-2"></i>
+                                    <strong>@item.DichVu.TenDichVu</strong>
+                                    <span class="text-muted d-block mt-1">
+                                        @String.Format("{0:N0}", item.DichVu.DonGia) VNĐ / @item.DichVu.DonViTinh
+                                    </span>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+
+                <div class="details-card details-section">
+                    <div class="section-heading">
+                        <div class="section-icon"><i class="fas fa-star"></i></div>
+                        <div>
+                            <h3>Đánh giá & nhận xét</h3>
+                            <p>Nhận xét của khách thuê về phòng trọ này</p>
+                        </div>
+                    </div>
+
+                    @if (Model.Reviews != null && Model.Reviews.Any())
+                    {
+                        <div class="review-list">
+                            @foreach (var review in Model.Reviews.OrderByDescending(r => r.NgayDanhGia))
+                            {
+                                <div class="review-item">
+                                    <div class="review-avatar">
+                                        @(string.IsNullOrEmpty(review.User?.FullName) ? "U" : review.User.FullName.Substring(0, 1).ToUpper())
+                                    </div>
+                                    <div class="review-content">
+                                        <div class="review-header">
+                                            <h5>@(review.User?.FullName ?? "Người dùng")</h5>
+                                            <span>@review.NgayDanhGia.ToString("dd/MM/yyyy")</span>
+                                        </div>
+                                        <div class="review-rating">
+                                            @for (int i = 1; i <= 5; i++)
+                                            {
+                                                <i class="fas fa-star @(i <= review.Rating ? "active" : "")"></i>
+                                            }
+                                        </div>
+                                        <p>@review.Comment</p>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="reviews-empty">
+                            <div class="reviews-empty-icon"><i class="far fa-comments"></i></div>
+                            <h5>Chưa có đánh giá nào</h5>
+                            <p>Hãy là người đầu tiên để lại nhận xét cho phòng trọ này.</p>
+                        </div>
+                    }
+
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <div class="submit-review">
+                            <h4>Gửi đánh giá của bạn</h4>
+                            <form asp-controller="Home" asp-action="PostReview" method="post">
+                                <input type="hidden" name="TroId" value="@Model.Id" />
+                                <div class="form-group-custom">
+                                    <label>Xếp hạng sao</label>
+                                    <select name="Rating" class="form-select form-control-custom" required>
+                                        <option value="5">⭐⭐⭐⭐⭐ 5 Sao</option>
+                                        <option value="4">⭐⭐⭐⭐ 4 Sao</option>
+                                        <option value="3">⭐⭐⭐ 3 Sao</option>
+                                        <option value="2">⭐⭐ 2 Sao</option>
+                                        <option value="1">⭐ 1 Sao</option>
+                                    </select>
+                                </div>
+                                <div class="form-group-custom">
+                                    <label>Nhận xét</label>
+                                    <textarea name="Comment" class="form-control form-control-custom" rows="4" placeholder="Nhập nhận xét của bạn..." required></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-submit-review w-100">
+                                    <i class="fas fa-paper-plane me-2"></i>
+                                    Gửi đánh giá
+                                </button>
+                            </form>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="login-review-note">
+                            <i class="fas fa-lock me-1"></i>
+                            Vui lòng <a asp-controller="Account" asp-action="Login">đăng nhập</a> để gửi đánh giá.
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="details-sidebar">
+                <div class="sidebar-card contact-card">
+                    <div class="contact-avatar">
+                        @(string.IsNullOrEmpty(tenChuTro) ? "C" : tenChuTro.Substring(0, 1).ToUpper())
+                    </div>
+                    <div class="contact-info">
+                        <h4>@tenChuTro</h4>
+                        <p>Chủ nhà trọ</p>
+                    </div>
+
+                    <div class="contact-actions">
+                        <p class="details-deposit">
+                            <i class="fas fa-wallet me-1"></i>
+                            Cọc: @String.Format("{0:N0}", Model.TienCoc) VNĐ
+                        </p>
+
+                        @if (!string.IsNullOrWhiteSpace(soDienThoai))
+                        {
+                            <a href="tel:@soDienThoai" class="btn-contact btn-phone">
+                                <i class="fas fa-phone-alt"></i>
+                                Gọi điện
+                            </a>
+                        }
+
+
+                        @if (Model.TrangThai == BaiCuoiKy.Models.TrangThaiPhong.DangTrong)
+                        {
+                            @if (User.Identity?.IsAuthenticated == true)
+                            {
+                                <a asp-controller="Tro" asp-action="LienHePhong" asp-route-id="@Model.Id" class="btn-contact btn-message">
+                                    <i class="fas fa-comments"></i>
+                                    Liên hệ thêm
+                                </a>
+                                <a asp-controller="Tro" asp-action="ThuePhong" asp-route-id="@Model.Id" class="btn-contact btn-book">
+                                    <i class="fas fa-calendar-check"></i>
+                                    Thuê phòng
+                                </a>
+                            }
+                            else
+                            {
+                                <a asp-controller="Account" asp-action="Login" class="btn-contact btn-book">
+                                    <i class="fas fa-right-to-bracket"></i>
+                                    Đăng nhập để thuê phòng
+                                </a>
+                            }
+                        }
+                        else if (Model.TrangThai == BaiCuoiKy.Models.TrangThaiPhong.DaChoThue)
+                        {
+                            <div class="room-unavailable"><i class="fas fa-info-circle me-1"></i> Phòng đã có người thuê</div>
+                        }
+                        else if (Model.TrangThai == BaiCuoiKy.Models.TrangThaiPhong.DangXuLy)
+                        {
+                            <div class="room-unavailable"><i class="fas fa-clock me-1"></i> Phòng đang có yêu cầu chờ duyệt</div>
+                        }
+                    </div>
+                </div>
+
+                <div class="sidebar-card map-card">
+                    <div class="sidebar-card-title">
+                        <i class="fas fa-map-location-dot"></i>
+                        Địa chỉ nhà trọ
+                    </div>
+                    <div class="map-placeholder">
+                        <i class="fas fa-location-dot"></i>
+                        <span>@(string.IsNullOrWhiteSpace(diaChi) ? "Chưa cấu hình địa chỉ trong cài đặt" : diaChi)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/Details.js"></script>
+    <script>
+        window.bookingUrl = '@Url.Action("Create", "Booking")';
+        window.successMessage = '@TempData["Success"]';
+        window.errorMessage = '@TempData["Error"]';
+    </script>
+}

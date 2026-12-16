@@ -1,0 +1,26 @@
+@using Microsoft.EntityFrameworkCore
+@inject BaiCuoiKy.Models.AppDbContext Db
+@{
+    var thongTinNhaTro = await Db.ThongTinNhaTros.AsNoTracking().FirstOrDefaultAsync(t => t.DangSuDung);
+    var soDienThoai = thongTinNhaTro?.SoDienThoai;
+    var email = thongTinNhaTro?.Email;
+}
+
+@if (!string.IsNullOrWhiteSpace(soDienThoai) || !string.IsNullOrWhiteSpace(email))
+{
+    <div class="floating-contact-box" aria-label="Liên hệ nhanh">
+        @if (!string.IsNullOrWhiteSpace(soDienThoai))
+        {
+            <a class="floating-contact-btn floating-phone" href="tel:@soDienThoai" title="Gọi điện">
+                <i class="fa-solid fa-phone"></i>
+            </a>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(email))
+        {
+            <a class="floating-contact-btn floating-mail" href="mailto:@email" title="Gửi email">
+                <i class="fa-solid fa-envelope"></i>
+            </a>
+        }
+    </div>
+}

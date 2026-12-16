@@ -1,0 +1,217 @@
+.repair-customer-page .repair-alert {
+    border-radius: 14px;
+    padding: 13px 15px;
+    margin-bottom: 16px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.repair-alert-success { background: #DCFCE7; color: #166534; }
+.repair-alert-danger { background: #FEE2E2; color: #991B1B; }
+
+.repair-customer-layout {
+    align-items: start;
+    margin-bottom: 20px;
+}
+
+.repair-room-box,
+.repair-price-box {
+    background: #F8FAFC;
+    border: 1px solid #E5E7EB;
+    border-radius: 14px;
+    padding: 13px;
+    margin-bottom: 14px;
+}
+
+.repair-room-box span,
+.repair-price-box span {
+    display: block;
+    color: #6B7280;
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+
+.repair-room-box strong,
+.repair-price-box strong {
+    color: #1F2937;
+}
+
+.repair-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 14px;
+}
+
+.repair-form-group label {
+    color: #374151;
+    font-weight: 800;
+    font-size: 14px;
+}
+
+.repair-form-group input,
+.repair-form-group textarea {
+    border: 1px solid #D1D5DB;
+    border-radius: 12px;
+    padding: 12px;
+    outline: none;
+}
+
+.repair-form-group input:focus,
+.repair-form-group textarea:focus {
+    border-color: #2563EB;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.repair-btn {
+    border: none;
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.repair-btn-primary { background: #2563EB; color: #FFFFFF; }
+.repair-btn-success { background: #22C55E; color: #FFFFFF; }
+
+.repair-guide-list {
+    display: grid;
+    gap: 13px;
+}
+
+.repair-guide-list div {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    color: #374151;
+}
+
+.repair-guide-list i {
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    background: #DBEAFE;
+    color: #1D4ED8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    flex: 0 0 auto;
+}
+
+.repair-list-card {
+    margin-top: 20px;
+}
+
+.repair-customer-list {
+    display: grid;
+    gap: 16px;
+}
+
+.repair-customer-item {
+    border: 1px solid #E5E7EB;
+    border-radius: 16px;
+    padding: 16px;
+    background: #FFFFFF;
+}
+
+.repair-item-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    align-items: flex-start;
+    margin-bottom: 12px;
+}
+
+.repair-item-top h3 {
+    margin: 0 0 7px;
+    color: #1F2937;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.repair-meta {
+    margin: 0;
+    color: #6B7280;
+    font-size: 13px;
+}
+
+.repair-content {
+    background: #F8FAFC;
+    border: 1px solid #E5E7EB;
+    border-radius: 14px;
+    padding: 13px;
+    color: #374151;
+    line-height: 1.55;
+}
+
+.repair-note {
+    border-left: 4px solid #2563EB;
+    background: #EFF6FF;
+    color: #1E3A8A;
+    border-radius: 12px;
+    padding: 12px;
+    margin: 12px 0;
+}
+
+.repair-badge {
+    display: inline-flex;
+    border-radius: 999px;
+    padding: 7px 11px;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.repair-badge-warning { background: #FEF3C7; color: #92400E; }
+.repair-badge-info { background: #DBEAFE; color: #1E40AF; }
+.repair-badge-danger { background: #FEE2E2; color: #991B1B; }
+.repair-badge-success { background: #DCFCE7; color: #166534; }
+.repair-badge-muted { background: #F3F4F6; color: #4B5563; }
+
+.repair-payment-box {
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 18px;
+    align-items: center;
+    border: 1px dashed #2563EB;
+    background: #EFF6FF;
+    border-radius: 16px;
+    padding: 14px;
+    margin-top: 14px;
+}
+
+.repair-payment-box img {
+    width: 180px;
+    max-width: 100%;
+    border-radius: 12px;
+    background: #FFFFFF;
+    padding: 8px;
+}
+
+.repair-payment-box h4 {
+    margin: 0 0 8px;
+    color: #1E3A8A;
+}
+
+.repair-payment-box p {
+    margin: 6px 0;
+    color: #374151;
+}
+
+.repair-confirm-form {
+    margin-top: 12px;
+}
+
+@media (max-width: 900px) {
+    .repair-payment-box {
+        grid-template-columns: 1fr;
+    }
+}

@@ -1,0 +1,191 @@
+﻿@model List<BaiCuoiKy.Models.YeuCauSuaChua>
+@using BaiCuoiKy.Models.ViewModel
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Yêu cầu sửa chữa";
+
+    var khachThue = ViewBag.KhachThue as BaiCuoiKy.Models.KhachThue;
+    var yeuCauMoi = ViewBag.YeuCauMoi as CreateYeuCauSuaChuaViewModel ?? new CreateYeuCauSuaChuaViewModel();
+    var qrSuaChua = ViewBag.QrSuaChua as Dictionary<int, string> ?? new Dictionary<int, string>();
+    var noiDungSuaChua = ViewBag.NoiDungSuaChua as Dictionary<int, string> ?? new Dictionary<int, string>();
+}
+
+@functions {
+    private string HienThiTrangThai(string trangThai)
+    {
+        return trangThai switch
+        {
+            "Moi" => "Mới gửi",
+            "DaTiepNhan" => "Đã tiếp nhận",
+            "ChoKhachThanhToan" => "Chờ bạn thanh toán",
+            "ChoXacNhanThanhToan" => "Chờ Admin xác nhận",
+            "DaThanhToan" => "Đã thanh toán",
+            "HoanThanh" => "Hoàn thành",
+            "Huy" => "Đã hủy",
+            _ => "Không xác định"
+        };
+    }
+
+    private string BadgeClass(string trangThai)
+    {
+        return trangThai switch
+        {
+            "Moi" => "warning",
+            "DaTiepNhan" => "info",
+            "ChoKhachThanhToan" => "danger",
+            "ChoXacNhanThanhToan" => "warning",
+            "DaThanhToan" => "success",
+            "HoanThanh" => "success",
+            "Huy" => "muted",
+            _ => "info"
+        };
+    }
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/khachthue-portal.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/repair-common.css" asp-append-version="true" />
+}
+
+<div class="khach-page repair-customer-page">
+    <div class="khach-header">
+        <div>
+            <h1 class="khach-title">Yêu cầu sửa chữa</h1>
+            <p class="khach-subtitle">Gửi tình trạng cần sửa trong phòng đang thuê và theo dõi báo giá từ Admin.</p>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="repair-alert repair-alert-success"><i class="fa-solid fa-circle-check"></i> @TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="repair-alert repair-alert-danger"><i class="fa-solid fa-triangle-exclamation"></i> @TempData["Error"]</div>
+    }
+
+    <div class="khach-two-col repair-customer-layout">
+        <div class="khach-card">
+            <h2 class="khach-section-title">Gửi yêu cầu mới</h2>
+
+            @if (khachThue == null || khachThue.TroId == null)
+            {
+                <div class="khach-empty">
+                    <i class="fa-solid fa-door-closed"></i>
+                    <p>Bạn chưa có phòng đang thuê nên chưa thể gửi yêu cầu sửa chữa.</p>
+                </div>
+            }
+            else
+            {
+                <div class="repair-room-box">
+                    <span>Phòng đang thuê</span>
+                    <strong>@(khachThue.Tro?.MaPhong ?? "") - @(khachThue.Tro?.TieuDe ?? "")</strong>
+                </div>
+
+                <form asp-controller="Khachthue" asp-action="GuiYeuCauSuaChua" method="post" class="repair-customer-form">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="TroId" value="@yeuCauMoi.TroId" />
+
+                    <div class="repair-form-group">
+                        <label>Tiêu đề</label>
+                        <input type="text" name="TieuDe" placeholder="Ví dụ: Hỏng bóng đèn, rò nước..." required />
+                    </div>
+
+                    <div class="repair-form-group">
+                        <label>Nội dung cần sửa</label>
+                        <textarea name="NoiDung" rows="5" placeholder="Mô tả rõ vị trí, tình trạng và thời gian phát hiện..." required></textarea>
+                    </div>
+
+                    <button type="submit" class="repair-btn repair-btn-primary">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        Gửi yêu cầu
+                    </button>
+                </form>
+            }
+        </div>
+
+        <div class="khach-card">
+            <h2 class="khach-section-title">Lưu ý thanh toán</h2>
+            <div class="repair-guide-list">
+                <div><i class="fa-solid fa-1"></i><span>Admin tiếp nhận và kiểm tra yêu cầu sửa chữa.</span></div>
+                <div><i class="fa-solid fa-2"></i><span>Nếu phát sinh chi phí cần khách trả, hệ thống sẽ hiện mã QR theo đúng số tiền báo giá.</span></div>
+                <div><i class="fa-solid fa-3"></i><span>Sau khi chuyển khoản, nhấn “Tôi đã thanh toán” để Admin xác nhận.</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="khach-card repair-list-card">
+        <h2 class="khach-section-title">Danh sách yêu cầu của tôi</h2>
+
+        @if (Model == null || !Model.Any())
+        {
+            <div class="khach-empty">
+                <i class="fa-solid fa-screwdriver-wrench"></i>
+                <p>Bạn chưa gửi yêu cầu sửa chữa nào.</p>
+            </div>
+        }
+        else
+        {
+            <div class="repair-customer-list">
+                @foreach (var item in Model)
+                {
+                    <div class="repair-customer-item">
+                        <div class="repair-item-top">
+                            <div>
+                                <h3>@item.TieuDe</h3>
+                                <p class="repair-meta"><i class="fa-regular fa-clock"></i> @item.NgayGui.ToString("dd/MM/yyyy HH:mm")</p>
+                            </div>
+                            <span class="repair-badge repair-badge-@BadgeClass(item.TrangThai)">@HienThiTrangThai(item.TrangThai)</span>
+                        </div>
+
+                        <p class="repair-content">@item.NoiDung</p>
+
+                        @if (!string.IsNullOrWhiteSpace(item.GhiChuAdmin))
+                        {
+                            <div class="repair-note"><strong>Phản hồi Admin:</strong> @item.GhiChuAdmin</div>
+                        }
+
+                        @if (item.ChiPhiSuaChua > 0)
+                        {
+                            <div class="repair-price-box">
+                                <span>Chi phí sửa chữa</span>
+                                <strong>@item.ChiPhiSuaChua.ToString("N0") đ</strong>
+                            </div>
+                        }
+
+                        @if (item.CanKhachThanhToan && item.ChiPhiSuaChua > 0 && item.TrangThai != "DaThanhToan" && item.TrangThai != "HoanThanh" && item.TrangThai != "Huy")
+                        {
+                            <div class="repair-payment-box">
+                                @if (qrSuaChua.ContainsKey(item.Id))
+                                {
+                                    <img src="@qrSuaChua[item.Id]" alt="QR thanh toán sửa chữa" />
+                                    <div>
+                                        <h4>Thanh toán chi phí sửa chữa</h4>
+                                        <p>Số tiền: <strong>@item.ChiPhiSuaChua.ToString("N0") đ</strong></p>
+                                        <p>Nội dung CK: <strong>@noiDungSuaChua[item.Id]</strong></p>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <p>Admin chưa cấu hình QR thanh toán. Vui lòng liên hệ trực tiếp để thanh toán.</p>
+                                }
+                            </div>
+
+                            @if (item.TrangThai == "ChoKhachThanhToan")
+                            {
+                                <form asp-controller="Khachthue" asp-action="GuiXacNhanThanhToanSuaChua" method="post" class="repair-confirm-form">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@item.Id" />
+                                    <button type="submit" class="repair-btn repair-btn-success">
+                                        <i class="fa-solid fa-check"></i>
+                                        Tôi đã thanh toán
+                                    </button>
+                                </form>
+                            }
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>

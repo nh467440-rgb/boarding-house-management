@@ -1,0 +1,69 @@
+@model List<BaiCuoiKy.Models.ViewModel.AdminChatThreadViewModel>
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Tin nhắn hỗ trợ";
+    ViewBag.ActiveSection = "chat";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-chat.css" asp-append-version="true" />
+}
+
+<div class="admin-chat-page">
+    <div class="admin-chat-header-card">
+        <div>
+            <h1>Tin nhắn hỗ trợ</h1>
+            <p>Tiếp nhận và phản hồi tin nhắn khách thuê gửi từ bong bóng chat.</p>
+        </div>
+    </div>
+
+    <div class="admin-chat-card">
+        @if (Model.Any())
+        {
+            <div class="admin-chat-list">
+                @foreach (var item in Model)
+                {
+                    <a class="admin-chat-thread @(item.SoTinChuaDoc > 0 ? "unread" : "")"
+                       asp-controller="AdminChat"
+                       asp-action="Details"
+                       asp-route-userId="@item.UserId">
+                        <div class="admin-chat-avatar">
+                            <i class="fa-solid fa-user"></i>
+                        </div>
+
+                        <div class="admin-chat-thread-main">
+                            <div class="admin-chat-thread-top">
+                                <strong>@item.TenKhach</strong>
+                                <span>@item.NgayGuiCuoi.ToString("HH:mm dd/MM/yyyy")</span>
+                            </div>
+
+                            <div class="admin-chat-thread-meta">
+                                <span><i class="fa-solid fa-door-open"></i> @(item.MaPhong ?? "Chưa có phòng")</span>
+                                @if (!string.IsNullOrWhiteSpace(item.Email))
+                                {
+                                    <span><i class="fa-solid fa-envelope"></i> @item.Email</span>
+                                }
+                            </div>
+
+                            <p>@item.TinNhanCuoi</p>
+                        </div>
+
+                        @if (item.SoTinChuaDoc > 0)
+                        {
+                            <div class="admin-chat-badge">@item.SoTinChuaDoc</div>
+                        }
+                    </a>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="admin-chat-empty">
+                <i class="fa-solid fa-comments"></i>
+                <h3>Chưa có tin nhắn</h3>
+                <p>Khi khách thuê gửi tin nhắn từ bong bóng chat, cuộc trò chuyện sẽ hiển thị tại đây.</p>
+            </div>
+        }
+    </div>
+</div>

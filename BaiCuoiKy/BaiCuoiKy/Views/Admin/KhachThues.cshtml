@@ -1,0 +1,259 @@
+﻿@model IEnumerable<BaiCuoiKy.Models.KhachThue>
+
+@{
+    ViewData["Title"] = "Quản lý khách thuê";
+    ViewBag.Title = "Quản lý khách thuê";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    var searchKeyword = ViewBag.SearchKeyword as string;
+    var status = ViewBag.Status as string;
+
+    var totalTenants = Convert.ToInt32(ViewBag.TotalTenants ?? Model.Count());
+    var dangThueTenants = Convert.ToInt32(ViewBag.DangThueTenants ?? Model.Count(x => x.TrangThai == "DangThue"));
+    var tamNgungTenants = Convert.ToInt32(ViewBag.TamNgungTenants ?? Model.Count(x => x.TrangThai == "TamNgung"));
+    var daRoiDiTenants = Convert.ToInt32(ViewBag.DaRoiDiTenants ?? Model.Count(x => x.TrangThai == "DaRoiDi"));
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/khachthue-admin.css" asp-append-version="true" />
+}
+
+<div class="tenant-page">
+    <div class="tenant-page-header">
+        <div>
+            <p class="tenant-label">House88 Admin</p>
+            <h1 class="tenant-title">
+                <i class="fa-solid fa-users tenant-title-icon"></i>
+                Quản lý khách thuê
+            </h1>
+            <p class="tenant-subtitle">
+                Theo dõi thông tin khách thuê, phòng đang thuê, trạng thái và tài khoản đăng nhập.
+            </p>
+        </div>
+
+        <a asp-controller="Admin" asp-action="CreateKhachThue" class="btn tenant-btn-primary">
+            <i class="fa-solid fa-user-plus me-2"></i>
+            Thêm khách thuê
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="tenant-alert tenant-alert-success">
+            <i class="fa-solid fa-circle-check"></i>
+            <span>@TempData["Success"]</span>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="tenant-alert tenant-alert-danger">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span>@TempData["Error"]</span>
+        </div>
+    }
+
+    <div class="tenant-stat-grid">
+        <a asp-controller="Admin"
+           asp-action="KhachThues"
+           class="tenant-stat-card">
+            <div class="tenant-stat-icon primary">
+                <i class="fa-solid fa-users"></i>
+            </div>
+            <div>
+                <span>Tổng khách thuê</span>
+                <strong>@totalTenants</strong>
+            </div>
+        </a>
+
+        <a asp-controller="Admin"
+           asp-action="KhachThues"
+           asp-route-status="DangThue"
+           class="tenant-stat-card">
+            <div class="tenant-stat-icon success">
+                <i class="fa-solid fa-user-check"></i>
+            </div>
+            <div>
+                <span>Đang thuê</span>
+                <strong>@dangThueTenants</strong>
+            </div>
+        </a>
+
+        <a asp-controller="Admin"
+           asp-action="KhachThues"
+           asp-route-status="TamNgung"
+           class="tenant-stat-card">
+            <div class="tenant-stat-icon warning">
+                <i class="fa-solid fa-user-clock"></i>
+            </div>
+            <div>
+                <span>Tạm ngưng</span>
+                <strong>@tamNgungTenants</strong>
+            </div>
+        </a>
+
+        <a asp-controller="Admin"
+           asp-action="KhachThues"
+           asp-route-status="DaRoiDi"
+           class="tenant-stat-card">
+            <div class="tenant-stat-icon danger">
+                <i class="fa-solid fa-user-slash"></i>
+            </div>
+            <div>
+                <span>Đã rời đi</span>
+                <strong>@daRoiDiTenants</strong>
+            </div>
+        </a>
+    </div>
+
+    <div class="tenant-card">
+        <div class="tenant-card-header">
+            <div>
+                <h2>Danh sách khách thuê</h2>
+                <p>Tìm kiếm và quản lý thông tin khách thuê trong hệ thống.</p>
+            </div>
+        </div>
+
+        <form asp-controller="Admin" asp-action="KhachThues" method="get" class="tenant-filter">
+            <div class="tenant-search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text"
+                       name="searchKeyword"
+                       value="@searchKeyword"
+                       placeholder="Tìm theo tên, mã khách, CCCD, SĐT, email..." />
+            </div>
+
+            <select name="status" class="tenant-filter-select">
+                <option value="All" selected="@(status == "All" || string.IsNullOrEmpty(status))">Tất cả trạng thái</option>
+                <option value="DangThue" selected="@(status == "DangThue")">Đang thuê</option>
+                <option value="TamNgung" selected="@(status == "TamNgung")">Tạm ngưng</option>
+                <option value="DaRoiDi" selected="@(status == "DaRoiDi")">Đã rời đi</option>
+            </select>
+
+            <button type="submit" class="btn tenant-btn-primary">
+                <i class="fa-solid fa-filter me-1"></i>
+                Lọc
+            </button>
+
+            <a asp-controller="Admin" asp-action="KhachThues" class="btn tenant-btn-secondary">
+                <i class="fa-solid fa-rotate-left me-1"></i>
+                Làm mới
+            </a>
+        </form>
+
+        <div class="tenant-table-wrapper">
+            <table class="tenant-table">
+                <thead>
+                    <tr>
+                        <th>Mã khách</th>
+                        <th>Khách thuê</th>
+                        <th>CCCD</th>
+                        <th>Liên hệ</th>
+                        <th>Phòng</th>
+                        <th>Ngày vào ở</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <span class="tenant-code">@item.MaKhachThue</span>
+                                </td>
+
+                                <td>
+                                    <div class="tenant-user">
+                                        <div class="tenant-avatar">
+                                            @(string.IsNullOrWhiteSpace(item.HoTen) ? "K" : item.HoTen.Substring(0, 1).ToUpper())
+                                        </div>
+                                        <div>
+                                            <strong>@item.HoTen</strong>
+                                            <span>@item.Email</span>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>@item.SoCCCD</td>
+
+                                <td>
+                                    <div class="tenant-contact">
+                                        <i class="fa-solid fa-phone"></i>
+                                        <span>@item.SoDienThoai</span>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    @if (item.Tro != null)
+                                    {
+                                        <span class="tenant-room">
+                                            <i class="fa-solid fa-door-open"></i>
+                                            @item.Tro.MaPhong
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="tenant-muted">Chưa gán phòng</span>
+                                    }
+                                </td>
+
+                                <td>@item.NgayVaoO.ToString("dd/MM/yyyy")</td>
+
+                                <td>
+                                    @if (item.TrangThai == "DangThue")
+                                    {
+                                        <span class="tenant-badge success">Đang thuê</span>
+                                    }
+                                    else if (item.TrangThai == "TamNgung")
+                                    {
+                                        <span class="tenant-badge warning">Tạm ngưng</span>
+                                    }
+                                    else if (item.TrangThai == "DaRoiDi")
+                                    {
+                                        <span class="tenant-badge danger">Đã rời đi</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="tenant-badge info">@item.TrangThai</span>
+                                    }
+                                </td>
+
+                                <td>
+                                    <div class="tenant-actions">
+                                        <a asp-controller="Admin"
+                                           asp-action="EditKhachThue"
+                                           asp-route-id="@item.Id"
+                                           class="btn tenant-btn-edit">
+                                            <i class="fa-solid fa-pen"></i>
+                                            Sửa
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8">
+                                <div class="tenant-empty">
+                                    <i class="fa-solid fa-users-slash"></i>
+                                    <h5>Chưa có khách thuê</h5>
+                                    <p>Hãy thêm khách thuê đầu tiên vào hệ thống.</p>
+                                    <a asp-controller="Admin" asp-action="CreateKhachThue" class="btn tenant-btn-primary">
+                                        <i class="fa-solid fa-user-plus me-1"></i>
+                                        Thêm khách thuê
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

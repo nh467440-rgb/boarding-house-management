@@ -1,0 +1,437 @@
+﻿@model BaiCuoiKy.Models.ViewModel.CreateTroViewModel
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Thêm phòng trọ mới";
+    ViewBag.ActiveSection = "rooms";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/CreateRoom.css" asp-append-version="true" />
+}
+
+<div class="create-room-page">
+    <div class="create-room-container">
+
+        <div class="create-room-header">
+            <div class="create-room-header-left">
+                <div class="create-room-header-icon">
+                    <i class="fas fa-plus-circle"></i>
+                </div>
+
+                <div>
+                    <p class="create-room-label">Quản lý phòng trọ</p>
+                    <h2 class="create-room-title">Thêm phòng trọ mới</h2>
+                    <p class="create-room-subtitle">
+                        Nhập thông tin phòng, giá thuê, trạng thái, dịch vụ và hình ảnh phòng trọ.
+                    </p>
+                </div>
+            </div>
+
+            <a asp-controller="Admin"
+               asp-action="Dashboard"
+               asp-route-section="rooms"
+               class="btn btn-back">
+                <i class="fas fa-arrow-left me-1"></i>
+                Quay lại
+            </a>
+        </div>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+                <i class="fas fa-check-circle me-2"></i>
+                @TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+                <i class="fas fa-exclamation-circle me-2"></i>
+                @TempData["Error"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <form id="createForm"
+              asp-controller="Tro"
+              asp-action="Create"
+              method="post"
+              enctype="multipart/form-data">
+
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+            <div class="create-layout">
+
+                <div class="create-main-column">
+
+                    <div class="create-section-card">
+                        <div class="section-header">
+                            <div class="section-icon">
+                                <i class="fas fa-house-user"></i>
+                            </div>
+
+                            <div>
+                                <h3>Thông tin chính</h3>
+                                <p>Tên phòng, mã phòng và danh mục phòng trọ</p>
+                            </div>
+                        </div>
+
+                        <div class="section-body">
+                            <div class="form-grid two-cols">
+
+                                <div class="form-group-custom span-2">
+                                    <label asp-for="TieuDe" class="form-label-custom">
+                                        <i class="fas fa-heading"></i>
+                                        Tên phòng / Tiêu đề phòng
+                                    </label>
+
+                                    <input asp-for="TieuDe"
+                                           class="form-control form-control-custom"
+                                           placeholder="Ví dụ: Phòng trọ mới xây, sạch sẽ, thoáng mát..." />
+
+                                    <span asp-validation-for="TieuDe" class="text-danger small"></span>
+                                </div>
+
+                                <div class="form-group-custom">
+                                    <label asp-for="MaPhong" class="form-label-custom">
+                                        <i class="fas fa-door-open"></i>
+                                        Mã phòng
+                                    </label>
+
+                                    <input asp-for="MaPhong"
+                                           class="form-control form-control-custom"
+                                           placeholder="Ví dụ: P101, P202..." />
+
+                                    <span asp-validation-for="MaPhong" class="text-danger small"></span>
+                                </div>
+
+                                <div class="form-group-custom">
+                                    <label asp-for="CategoryId" class="form-label-custom">
+                                        <i class="fas fa-tags"></i>
+                                        Danh mục
+                                    </label>
+
+                                    <select asp-for="CategoryId" class="form-select form-control-custom">
+                                        <option value="">-- Chọn danh mục --</option>
+
+                                        @if (Model.Categories != null && Model.Categories.Any())
+                                        {
+                                            foreach (var category in Model.Categories)
+                                            {
+                                                <option value="@category.Id">@category.TenDanhMuc</option>
+                                            }
+                                        }
+                                    </select>
+
+                                    <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="create-section-card">
+                        <div class="section-header">
+                            <div class="section-icon section-icon-success">
+                                <i class="fas fa-money-bill-wave"></i>
+                            </div>
+
+                            <div>
+                                <h3>Giá thuê và thông số</h3>
+                                <p>Giá phòng, tiền cọc và diện tích sử dụng</p>
+                            </div>
+                        </div>
+
+                        <div class="section-body">
+                            <div class="form-grid three-cols">
+
+                                <div class="form-group-custom">
+                                    <label asp-for="Gia" class="form-label-custom">
+                                        <i class="fas fa-money-bill-wave"></i>
+                                        Giá thuê
+                                    </label>
+
+                                    <input asp-for="Gia"
+                                           class="form-control form-control-custom"
+                                           type="number"
+                                           placeholder="Ví dụ: 2000000" />
+
+                                    <span asp-validation-for="Gia" class="text-danger small"></span>
+                                </div>
+
+                                <div class="form-group-custom">
+                                    <label asp-for="DienTich" class="form-label-custom">
+                                        <i class="fas fa-ruler-combined"></i>
+                                        Diện tích m²
+                                    </label>
+
+                                    <input asp-for="DienTich"
+                                           class="form-control form-control-custom"
+                                           type="number"
+                                           step="0.1"
+                                           placeholder="Ví dụ: 25" />
+
+                                    <span asp-validation-for="DienTich" class="text-danger small"></span>
+                                </div>
+
+                                <div class="form-group-custom">
+                                    <label asp-for="TienCoc" class="form-label-custom">
+                                        <i class="fas fa-wallet"></i>
+                                        Tiền cọc
+                                    </label>
+
+                                    <input asp-for="TienCoc"
+                                           class="form-control form-control-custom"
+                                           type="number"
+                                           placeholder="Ví dụ: 1000000" />
+
+                                    <span asp-validation-for="TienCoc" class="text-danger small"></span>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="create-section-card">
+                        <div class="section-header">
+                            <div class="section-icon section-icon-info">
+                                <i class="fas fa-align-left"></i>
+                            </div>
+
+                            <div>
+                                <h3>Mô tả chi tiết</h3>
+                                <p>Mô tả tiện ích, nội thất, quy định và điều kiện thuê</p>
+                            </div>
+                        </div>
+
+                        <div class="section-body">
+                            <div class="form-group-custom">
+                                <label asp-for="MoTa" class="form-label-custom">
+                                    <i class="fas fa-align-left"></i>
+                                    Mô tả phòng
+                                </label>
+
+                                <textarea asp-for="MoTa"
+                                          class="form-control form-control-custom"
+                                          rows="7"
+                                          placeholder="Mô tả phòng, tiện ích, nội thất, điều kiện thuê..."></textarea>
+
+                                <span asp-validation-for="MoTa" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="create-section-card">
+                        <div class="section-header">
+                            <div class="section-icon section-icon-image">
+                                <i class="fas fa-images"></i>
+                            </div>
+
+                            <div>
+                                <h3>Hình ảnh phòng</h3>
+                                <p>Chọn nhiều ảnh để khách thuê dễ xem phòng</p>
+                            </div>
+                        </div>
+
+                        <div class="section-body">
+                            <div class="form-group-custom">
+                                <label class="form-label-custom">
+                                    <i class="fas fa-images"></i>
+                                    Tải ảnh phòng
+                                </label>
+
+                                <input asp-for="Images"
+                                       type="file"
+                                       class="form-control form-control-custom"
+                                       multiple
+                                       accept="image/*"
+                                       id="roomImages" />
+
+                                <input type="hidden" asp-for="MainImageIndex" id="MainImageIndex" value="0" />
+
+                                <div class="form-help-text">
+                                    <i class="fas fa-info-circle"></i>
+                                    Có thể chọn nhiều ảnh. Ảnh đầu tiên sẽ được chọn làm ảnh đại diện mặc định.
+                                </div>
+
+                                <div id="imagePreview" class="row mt-3"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="create-side-column">
+
+                    <div class="create-section-card sticky-card">
+                        <div class="section-header">
+                            <div class="section-icon section-icon-warning">
+                                <i class="fas fa-circle-info"></i>
+                            </div>
+
+                            <div>
+                                <h3>Trạng thái</h3>
+                                <p>Chọn trạng thái ban đầu của phòng</p>
+                            </div>
+                        </div>
+
+                        <div class="section-body">
+                            <div class="form-group-custom">
+                                <label asp-for="TrangThai" class="form-label-custom">
+                                    <i class="fas fa-circle-info"></i>
+                                    Trạng thái phòng
+                                </label>
+
+                                <select asp-for="TrangThai" class="form-select form-control-custom">
+                                    <option value="0">Đang trống</option>
+                                    <option value="1">Đang xử lý</option>
+                                    <option value="2">Đã cho thuê</option>
+                                    <option value="3">Nháp</option>
+                                </select>
+
+                                <span asp-validation-for="TrangThai" class="text-danger small"></span>
+
+                                <div class="status-help-box">
+                                    <strong>Nháp:</strong> dùng khi phòng chưa hoàn tất thông tin hoặc chưa muốn hiển thị.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="create-section-card">
+                        <div class="section-header">
+                            <div class="section-icon section-icon-purple">
+                                <i class="fas fa-concierge-bell"></i>
+                            </div>
+
+                            <div>
+                                <h3>Dịch vụ đi kèm</h3>
+                                <p>Chọn các dịch vụ áp dụng cho phòng</p>
+                            </div>
+                        </div>
+
+                        <div class="section-body">
+                            <div class="service-check-list">
+                                @if (Model.DichVus != null && Model.DichVus.Any())
+                                {
+                                    foreach (var dichVu in Model.DichVus)
+                                    {
+                                        <div class="form-check service-check-item">
+                                            <input class="form-check-input"
+                                                   type="checkbox"
+                                                   name="SelectedDichVuIds"
+                                                   value="@dichVu.Id"
+                                                   id="dichVu_@dichVu.Id" />
+
+                                            <label class="form-check-label" for="dichVu_@dichVu.Id">
+                                                <strong>@dichVu.TenDichVu</strong>
+                                                <span>
+                                                    @String.Format("{0:N0}", dichVu.DonGia) VNĐ / @dichVu.DonViTinh
+                                                </span>
+                                            </label>
+                                        </div>
+                                    }
+                                }
+                                else
+                                {
+                                    <div class="empty-service">
+                                        <i class="fas fa-circle-info"></i>
+                                        Chưa có dịch vụ nào. Vui lòng thêm dịch vụ trong trang quản lý dịch vụ.
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="admin-note">
+                        <div class="admin-note-icon">
+                            <i class="fas fa-crown"></i>
+                        </div>
+
+                        <div>
+                            <strong>Quản trị viên:</strong>
+                            Phòng trọ sẽ được thêm vào hệ thống sau khi bấm lưu.
+                        </div>
+                    </div>
+
+                    <div class="create-room-actions">
+                        <button type="submit" class="btn btn-save-room">
+                            <i class="fas fa-save me-1"></i>
+                            Lưu phòng
+                        </button>
+
+                        <a asp-controller="Admin"
+                           asp-action="Dashboard"
+                           asp-route-section="rooms"
+                           class="btn btn-back">
+                            <i class="fas fa-xmark me-1"></i>
+                            Hủy
+                        </a>
+                    </div>
+
+                </div>
+
+            </div>
+        </form>
+
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        const roomImages = document.getElementById("roomImages");
+        const imagePreview = document.getElementById("imagePreview");
+        const mainImageIndexInput = document.getElementById("MainImageIndex");
+
+        if (roomImages) {
+            roomImages.addEventListener("change", function () {
+                imagePreview.innerHTML = "";
+
+                Array.from(this.files).forEach((file, index) => {
+                    const reader = new FileReader();
+
+                    reader.onload = function (e) {
+                        const col = document.createElement("div");
+                        col.className = "col-md-3 col-sm-6 mb-3";
+
+                        col.innerHTML = `
+                                    <div class="image-preview-card">
+                                        <img src="${e.target.result}"
+                                             class="img-fluid rounded mb-2" />
+
+                                        <div class="form-check">
+                                            <input class="form-check-input main-image-radio"
+                                                   type="radio"
+                                                   name="mainImageRadio"
+                                                   value="${index}"
+                                                   ${index === 0 ? "checked" : ""} />
+
+                                            <label class="form-check-label">
+                                                Ảnh đại diện
+                                            </label>
+                                        </div>
+                                    </div>
+                                `;
+
+                        imagePreview.appendChild(col);
+
+                        document.querySelectorAll(".main-image-radio").forEach(radio => {
+                            radio.addEventListener("change", function () {
+                                mainImageIndexInput.value = this.value;
+                            });
+                        });
+                    };
+
+                    reader.readAsDataURL(file);
+                });
+            });
+        }
+    </script>
+}

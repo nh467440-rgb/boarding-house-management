@@ -1,0 +1,55 @@
+@model IEnumerable<BaiCuoiKy.Models.HoaDon>
+
+@{
+    var hoaDons = Model?.ToList() ?? new List<BaiCuoiKy.Models.HoaDon>();
+}
+
+<div class="table-wrapper">
+    <table class="thutien-table">
+        <thead>
+            <tr>
+                <th>Mã</th>
+                <th>Khách thuê</th>
+                <th>Phòng</th>
+                <th>Kỳ</th>
+                <th>Tổng tiền</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (hoaDons.Any())
+            {
+                foreach (var item in hoaDons)
+                {
+                    <tr>
+                        <td><strong>#@item.Id</strong></td>
+                        <td>
+                            <a class="link-cell" asp-controller="AdminThuTien" asp-action="ChiTietCongNo" asp-route-userId="@item.UserId">
+                                @(item.User?.FullName ?? item.User?.Email ?? "Khách thuê")
+                            </a>
+                        </td>
+                        <td>
+                            <a class="link-cell" asp-controller="AdminThuTien" asp-action="ChiTietCongNo" asp-route-troId="@item.TroId">
+                                @(item.Tro?.MaPhong ?? item.Tro?.TieuDe ?? "-")
+                            </a>
+                        </td>
+                        <td>@item.Thang/@item.Nam</td>
+                        <td><strong>@item.TongTien.ToString("N0") đ</strong></td>
+                        <td><span class="status-badge @item.TrangThai">@(item.TrangThai == "DaThanhToan" ? "Đã thanh toán" : item.TrangThai == "ChoXacNhan" ? "Chờ xác nhận" : item.TrangThai == "QuaHan" ? "Quá hạn" : "Chưa thanh toán")</span></td>
+                        <td>
+                            <div class="table-actions">
+                                <a class="btn btn-sm btn-outline-primary" asp-controller="AdminHoaDon" asp-action="Details" asp-route-id="@item.Id">Chi tiết</a>
+                                <a class="btn btn-sm btn-secondary" asp-controller="AdminHoaDon" asp-action="InHoaDon" asp-route-id="@item.Id">In</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr><td colspan="7"><div class="empty-state">Không có hóa đơn theo bộ lọc hiện tại.</div></td></tr>
+            }
+        </tbody>
+    </table>
+</div>

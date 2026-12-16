@@ -1,0 +1,165 @@
+﻿@using BaiCuoiKy.Models
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Tổng quan của tôi";
+
+    var khachThue = ViewBag.KhachThue as KhachThue;
+    var hopDong = ViewBag.HopDong as HopDong;
+    var hoaDonGanDay = ViewBag.HoaDonGanDay as List<HoaDon> ?? new List<HoaDon>();
+    var hoaDonCanThanhToan = ViewBag.HoaDonCanThanhToanDauTien as HoaDon;
+    var soHoaDonChuaThanhToan = ViewBag.SoHoaDonChuaThanhToan ?? 0;
+    decimal tongTienCanThanhToan = ViewBag.TongTienCanThanhToan ?? 0m;
+    var qrThanhToan = Convert.ToString(ViewBag.QrThanhToan);
+    var noiDungChuyenKhoan = Convert.ToString(ViewBag.NoiDungChuyenKhoan);
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/khachthue-portal.css" asp-append-version="true" />
+}
+
+<div class="khach-page">
+    <div class="khach-header">
+        <div>
+            <h1 class="khach-title">Tổng quan của tôi</h1>
+            <p class="khach-subtitle">Theo dõi phòng đang thuê, hợp đồng và hóa đơn cá nhân.</p>
+        </div>
+    </div>
+
+    <div class="khach-grid">
+        <div class="khach-card">
+            <div class="khach-stat-icon"><i class="fa-solid fa-door-open"></i></div>
+            <div class="khach-stat-label">Phòng đang thuê</div>
+            <div class="khach-stat-value">@(khachThue?.Tro?.MaPhong ?? "Chưa có")</div>
+        </div>
+
+        <div class="khach-card">
+            <div class="khach-stat-icon"><i class="fa-solid fa-money-bill-wave"></i></div>
+            <div class="khach-stat-label">Giá thuê</div>
+            <div class="khach-stat-value">@((khachThue?.Tro?.Gia ?? 0).ToString("N0")) đ</div>
+        </div>
+
+        <div class="khach-card">
+            <div class="khach-stat-icon"><i class="fa-solid fa-file-contract"></i></div>
+            <div class="khach-stat-label">Hợp đồng</div>
+            <div class="khach-stat-value">@(hopDong?.TrangThai == "DangHieuLuc" ? "Đang hiệu lực" : "Chưa có")</div>
+        </div>
+
+        <div class="khach-card">
+            <div class="khach-stat-icon"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+            <div class="khach-stat-label">Cần thanh toán</div>
+            <div class="khach-stat-value">@tongTienCanThanhToan.ToString("N0") đ</div>
+        </div>
+    </div>
+
+
+    @if (hoaDonCanThanhToan != null)
+    {
+        <div class="khach-card khach-payment-highlight">
+            <div class="khach-payment-content">
+                <div>
+                    <span class="khach-payment-label">Hóa đơn cần thanh toán gần nhất</span>
+                    <h2>Tháng @hoaDonCanThanhToan.Thang/@hoaDonCanThanhToan.Nam - @hoaDonCanThanhToan.TongTien.ToString("N0") đ</h2>
+                    <p>Phòng @(hoaDonCanThanhToan.Tro?.MaPhong ?? hoaDonCanThanhToan.Tro?.TieuDe). Nội dung chuyển khoản: <strong>@noiDungChuyenKhoan</strong></p>
+
+                    <div class="khach-actions">
+                        <a asp-controller="Khachthue" asp-action="HoaDonDetails" asp-route-id="@hoaDonCanThanhToan.Id" class="khach-btn khach-btn-primary">
+                            <i class="fa-solid fa-file-invoice-dollar"></i> Xem chi tiết hóa đơn
+                        </a>
+
+                        @if (hoaDonCanThanhToan.TrangThai != "ChoXacNhan")
+                        {
+                            <form asp-controller="Khachthue" asp-action="GuiXacNhanThanhToanHoaDon" asp-route-id="@hoaDonCanThanhToan.Id" method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="khach-btn" data-confirm="Bạn đã chuyển khoản hóa đơn này?" data-confirm-title="Xác nhận đã chuyển khoản" data-confirm-ok="Tôi đã chuyển">
+                                    <i class="fa-solid fa-paper-plane"></i> Tôi đã thanh toán
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(qrThanhToan))
+                {
+                    <div class="khach-payment-qr">
+                        <img src="@qrThanhToan" alt="QR thanh toán" />
+                        <span>Quét QR để thanh toán</span>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    <div class="khach-two-col">
+        <div class="khach-card">
+            <h2 class="khach-section-title">Thông tin thuê phòng</h2>
+
+            @if (khachThue != null)
+            {
+                <div class="khach-info-list">
+                    <div class="khach-info-row">
+                        <span>Khách thuê</span>
+                        <strong>@khachThue.HoTen</strong>
+                    </div>
+                    <div class="khach-info-row">
+                        <span>Phòng</span>
+                        <strong>@(khachThue.Tro?.MaPhong) - @(khachThue.Tro?.TieuDe)</strong>
+                    </div>
+                    <div class="khach-info-row">
+                        <span>Ngày vào ở</span>
+                        <strong>@khachThue.NgayVaoO.ToString("dd/MM/yyyy")</strong>
+                    </div>
+                    <div class="khach-info-row">
+                        <span>Trạng thái cọc</span>
+                        <strong>@khachThue.TrangThaiCoc</strong>
+                    </div>
+                </div>
+
+                <div class="khach-actions">
+                    <a asp-controller="Khachthue" asp-action="MyRoom" class="khach-btn khach-btn-primary">
+                        <i class="fa-solid fa-door-open"></i> Xem phòng
+                    </a>
+                    <a asp-controller="Khachthue" asp-action="MyContract" class="khach-btn">
+                        <i class="fa-solid fa-file-contract"></i> Xem hợp đồng
+                    </a>
+                </div>
+            }
+            else
+            {
+                <div class="khach-empty">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <p>Tài khoản này chưa được gán khách thuê hoặc phòng đang thuê.</p>
+                </div>
+            }
+        </div>
+
+        <div class="khach-card">
+            <h2 class="khach-section-title">Hóa đơn gần đây</h2>
+
+            @if (hoaDonGanDay.Any())
+            {
+                <div class="khach-info-list">
+                    @foreach (var item in hoaDonGanDay)
+                    {
+                        <div class="khach-info-row">
+                            <span>Tháng @item.Thang/@item.Nam</span>
+                            <strong>@item.TongTien.ToString("N0") đ</strong>
+                        </div>
+                    }
+                </div>
+
+                <div class="khach-actions">
+                    <a asp-controller="Khachthue" asp-action="HoaDons" class="khach-btn khach-btn-primary">
+                        <i class="fa-solid fa-file-invoice-dollar"></i> Xem tất cả hóa đơn
+                    </a>
+                </div>
+            }
+            else
+            {
+                <div class="khach-empty">
+                    <i class="fa-solid fa-file-invoice-dollar"></i>
+                    <p>Chưa có hóa đơn nào.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>

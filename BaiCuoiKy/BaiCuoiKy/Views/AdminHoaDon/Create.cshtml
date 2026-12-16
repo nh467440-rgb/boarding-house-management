@@ -1,0 +1,128 @@
+﻿@model BaiCuoiKy.Models.HoaDon
+@using BaiCuoiKy.Models
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Tạo hóa đơn";
+    ViewBag.ActiveSection = "hoadon";
+
+    var hopDongs = ViewBag.HopDongs as List<HopDong>;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-hoadon.css" asp-append-version="true" />
+}
+
+<div class="hoadon-page">
+    <div class="hoadon-page-header">
+        <div>
+            <h1 class="hoadon-page-title">Tạo hóa đơn</h1>
+            <p class="hoadon-page-subtitle">Chọn hợp đồng và tháng/năm để hệ thống tự tính hóa đơn</p>
+        </div>
+
+        <a asp-controller="AdminHoaDon"
+           asp-action="Index"
+           class="btn btn-secondary">
+            <i class="fa-solid fa-arrow-left"></i>
+            Quay lại
+        </a>
+    </div>
+
+    <div class="hoadon-card">
+        <div class="hoadon-card-header">
+            <div class="hoadon-card-title-group">
+                <div class="hoadon-card-icon">
+                    <i class="fa-solid fa-file-circle-plus"></i>
+                </div>
+
+                <div>
+                    <h3>Thông tin hóa đơn</h3>
+                    <p>Hệ thống tự tính tiền phòng, tiền điện, tiền nước và dịch vụ khác</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="hoadon-card-body">
+            <form asp-controller="AdminHoaDon"
+                  asp-action="Create"
+                  method="post">
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="hoadon-detail-box">
+                    <div class="mb-3">
+                        <label class="form-label">Hợp đồng đang hiệu lực</label>
+                        <select name="hopDongId" class="form-control" required>
+                            <option value="">-- Chọn hợp đồng --</option>
+
+                            @if (hopDongs != null && hopDongs.Any())
+                            {
+                                foreach (var hd in hopDongs)
+                                {
+                                    <option value="@hd.Id">
+                                        HĐ #@hd.Id - @hd.Tro?.TieuDe - @hd.User?.FullName
+                                    </option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="hoadon-form-grid">
+                        <div class="mb-3">
+                            <label asp-for="Thang" class="form-label">Tháng</label>
+                            <input asp-for="Thang"
+                                   type="number"
+                                   min="1"
+                                   max="12"
+                                   class="form-control" />
+                            <span asp-validation-for="Thang" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Nam" class="form-label">Năm</label>
+                            <input asp-for="Nam"
+                                   type="number"
+                                   min="2000"
+                                   max="2100"
+                                   class="form-control" />
+                            <span asp-validation-for="Nam" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="GhiChu" class="form-label">Ghi chú</label>
+                        <textarea asp-for="GhiChu"
+                                  class="form-control"
+                                  rows="3"
+                                  placeholder="Ví dụ: Hóa đơn đã bao gồm internet, rác và giữ xe."></textarea>
+                        <span asp-validation-for="GhiChu" class="text-danger"></span>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="fa-solid fa-circle-info"></i>
+                        Trước khi tạo hóa đơn, phòng cần có chỉ số điện nước của đúng tháng/năm đã chọn và bảng dịch vụ cần có đơn giá Điện, Nước.
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        Tạo hóa đơn
+                    </button>
+
+                    <a asp-controller="AdminHoaDon"
+                       asp-action="Index"
+                       class="btn btn-secondary">
+                        <i class="fa-solid fa-xmark"></i>
+                        Hủy
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

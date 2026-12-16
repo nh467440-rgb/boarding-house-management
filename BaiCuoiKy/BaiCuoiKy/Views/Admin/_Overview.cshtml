@@ -1,0 +1,438 @@
+@using BaiCuoiKy.Models
+@{
+    var thang = Convert.ToInt32(ViewBag.ThangHienTai ?? DateTime.Now.Month);
+    var nam = Convert.ToInt32(ViewBag.NamHienTai ?? DateTime.Now.Year);
+    var dashboardKieuKy = Convert.ToString(ViewBag.DashboardKieuKy ?? "Nam") ?? "Nam";
+    var dashboardBieuDo = Convert.ToString(ViewBag.DashboardBieuDo ?? "ThoiGian") ?? "ThoiGian";
+    int? dashboardTroId = null;
+    int parsedTroId = 0;
+    var dashboardTroIdText = Convert.ToString(ViewBag.DashboardTroId);
+    if (!string.IsNullOrWhiteSpace(dashboardTroIdText) && int.TryParse(dashboardTroIdText, out parsedTroId))
+    {
+        dashboardTroId = parsedTroId;
+    }
+
+    var canhBaoChuaHoaDon = ViewBag.CanhBaoPhongChuaCoHoaDon as List<Tro> ?? new List<Tro>();
+    var lichSu = ViewBag.LichSuHoatDong as List<LichSuHoatDong> ?? new List<LichSuHoatDong>();
+    var danhSachPhong = ViewBag.DanhSachPhong as List<Tro> ?? new List<Tro>();
+    var topPhongDoanhThu = ViewBag.TopPhongDoanhThu as IEnumerable<dynamic> ?? new List<dynamic>();
+    var thanhToanGanDay = ViewBag.ThanhToanGanDay as IEnumerable<dynamic> ?? new List<dynamic>();
+}
+
+<div class="admin-overview-content compact-dashboard">
+
+    <div class="stats-grid dashboard-clickable-stats dashboard-main-stats">
+        <a class="stat-card stat-link" asp-controller="Admin" asp-action="Dashboard" asp-route-section="rooms">
+            <div class="stat-icon stat-icon-success"><i class="fas fa-building"></i></div>
+            <div class="stat-info">
+                <h3>@(ViewBag.TotalTros ?? 0)</h3>
+                <p>Tổng phòng</p>
+            </div>
+        </a>
+
+        <a class="stat-card stat-link" asp-controller="Admin" asp-action="KhachThues" asp-route-status="DangThue">
+            <div class="stat-icon stat-icon-info"><i class="fas fa-user-check"></i></div>
+            <div class="stat-info">
+                <h3>@(ViewBag.TotalKhachThues ?? 0)</h3>
+                <p>Khách đang thuê</p>
+            </div>
+        </a>
+
+        <a class="stat-card stat-link" asp-controller="AdminThuTien" asp-action="Index">
+            <div class="stat-icon stat-icon-money"><i class="fas fa-hand-holding-dollar"></i></div>
+            <div class="stat-info">
+                <h3>@(Convert.ToDecimal(ViewBag.DoanhThuThangNay ?? 0).ToString("N0")) đ</h3>
+                <p>Doanh thu tháng @thang/@nam</p>
+            </div>
+        </a>
+
+        <a class="stat-card stat-link" asp-controller="AdminHoaDon" asp-action="Index" asp-route-trangThai="ChoXacNhan">
+            <div class="stat-icon stat-icon-warning"><i class="fas fa-hourglass-half"></i></div>
+            <div class="stat-info">
+                <h3>@(ViewBag.HoaDonChoXacNhan ?? 0)</h3>
+                <p>Chờ xác nhận</p>
+            </div>
+        </a>
+
+        <a class="stat-card stat-link" asp-controller="AdminThuTien" asp-action="Index">
+            <div class="stat-icon stat-icon-danger"><i class="fas fa-triangle-exclamation"></i></div>
+            <div class="stat-info">
+                <h3>@(Convert.ToDecimal(ViewBag.TongConNoDashboard ?? 0).ToString("N0")) đ</h3>
+                <p>Công nợ / chờ xử lý</p>
+            </div>
+        </a>
+
+        <a class="stat-card stat-link" asp-controller="AdminHopDong" asp-action="Index" asp-route-canhBao="SapHetHan">
+            <div class="stat-icon stat-icon-primary"><i class="fas fa-file-contract"></i></div>
+            <div class="stat-info">
+                <h3>@(ViewBag.HopDongSapHetHan ?? 0)</h3>
+                <p>Hợp đồng sắp hết hạn</p>
+            </div>
+        </a>
+    </div>
+
+    <div class="admin-card dashboard-filter-card">
+        <div class="admin-card-header compact-card-header">
+            <div class="admin-card-title-group">
+                <div class="admin-card-icon admin-card-icon-primary"><i class="fas fa-filter"></i></div>
+                <div>
+                    <h3>Bộ lọc biểu đồ</h3>
+                    <p>Đổi tháng, năm, phòng hoặc kiểu biểu đồ thì số liệu bên dưới thay đổi theo.</p>
+                </div>
+            </div>
+        </div>
+        <div class="admin-card-body">
+            <form asp-controller="Admin" asp-action="Dashboard" method="get" class="dashboard-chart-filter-grid">
+                <input type="hidden" name="section" value="overview" />
+
+                <div class="filter-group">
+                    <label>Kỳ dữ liệu</label>
+                    <select class="form-control" name="dashboardKieuKy" id="dashboardChartKySelect">
+                        @if (dashboardKieuKy == "Thang")
+                        {
+                            <option value="Thang" selected>Theo tháng</option>
+                            <option value="Nam">Theo năm</option>
+                        }
+                        else
+                        {
+                            <option value="Thang">Theo tháng</option>
+                            <option value="Nam" selected>Theo năm</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="filter-group dashboard-chart-month-field">
+                    <label>Tháng</label>
+                    <input class="form-control" type="number" min="1" max="12" name="dashboardThang" value="@thang" />
+                </div>
+
+                <div class="filter-group">
+                    <label>Năm</label>
+                    <input class="form-control" type="number" min="2000" max="2100" name="dashboardNam" value="@nam" />
+                </div>
+
+                <div class="filter-group">
+                    <label>Phòng</label>
+                    <select class="form-control" name="dashboardTroId">
+                        <option value="">Tất cả phòng</option>
+                        @foreach (var phong in danhSachPhong)
+                        {
+                            if (dashboardTroId == phong.Id)
+                            {
+                                <option value="@phong.Id" selected>@phong.MaPhong - @phong.TieuDe</option>
+                            }
+                            else
+                            {
+                                <option value="@phong.Id">@phong.MaPhong - @phong.TieuDe</option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>Kiểu biểu đồ doanh thu</label>
+                    <select class="form-control" name="dashboardBieuDo">
+                        @if (dashboardBieuDo == "Phong")
+                        {
+                            <option value="ThoiGian">Theo thời gian</option>
+                            <option value="Phong" selected>Theo phòng</option>
+                        }
+                        else
+                        {
+                            <option value="ThoiGian" selected>Theo thời gian</option>
+                            <option value="Phong">Theo phòng</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="dashboard-filter-actions">
+                    <button class="btn btn-primary" type="submit">
+                        <i class="fas fa-magnifying-glass-chart"></i> Lọc biểu đồ
+                    </button>
+                    <a class="btn btn-secondary" asp-controller="Admin" asp-action="Dashboard" asp-route-section="overview">
+                        <i class="fas fa-rotate-left"></i> Đặt lại
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="dashboard-grid dashboard-two-chart-grid">
+        <div class="admin-card chart-card">
+            <div class="admin-card-header">
+                <div class="admin-card-title-group">
+                    <div class="admin-card-icon admin-card-icon-money"><i class="fas fa-chart-line"></i></div>
+                    <div>
+                        <h3>Biểu đồ doanh thu</h3>
+                        <p>@(dashboardBieuDo == "Phong" ? "Doanh thu theo từng phòng trong kỳ đã lọc" : dashboardKieuKy == "Thang" ? $"Doanh thu theo ngày trong tháng {thang}/{nam}" : $"Doanh thu theo tháng trong năm {nam}")</p>
+                    </div>
+                </div>
+            </div>
+            <div class="admin-card-body">
+                <div class="chart-wrapper large-chart"><canvas id="revenueChart"></canvas></div>
+            </div>
+        </div>
+
+        <div class="admin-card chart-card">
+            <div class="admin-card-header">
+                <div class="admin-card-title-group">
+                    <div class="admin-card-icon admin-card-icon-primary"><i class="fas fa-chart-column"></i></div>
+                    <div>
+                        <h3>Biểu đồ số phòng</h3>
+                        <p>Số phòng có hợp đồng hiệu lực theo 6 tháng gần nhất</p>
+                    </div>
+                </div>
+            </div>
+            <div class="admin-card-body">
+                <div class="chart-wrapper large-chart"><canvas id="bookingChart"></canvas></div>
+                <div class="room-quick-links compact-room-status-links">
+                    <a asp-controller="Admin" asp-action="Dashboard" asp-route-section="rooms" asp-route-status="0">Trống: @(ViewBag.AvailableRooms ?? 0)</a>
+                    <a asp-controller="Admin" asp-action="Dashboard" asp-route-section="rooms" asp-route-status="1">Xử lý: @(ViewBag.ProcessingRooms ?? 0)</a>
+                    <a asp-controller="Admin" asp-action="Dashboard" asp-route-section="rooms" asp-route-status="2">Đã thuê: @(ViewBag.RentedRooms ?? 0)</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-card dashboard-print-revenue-card">
+        <div class="admin-card-header">
+            <div class="admin-card-title-group">
+                <div class="admin-card-icon admin-card-icon-money"><i class="fas fa-file-export"></i></div>
+                <div>
+                    <h3>In / xuất doanh thu</h3>
+                    <p>Giữ lại chức năng in doanh thu và xuất Excel, có thể lọc theo ngày, tháng, năm, phòng và trạng thái.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-card-body">
+            <form asp-controller="AdminThuTien" asp-action="InThongKeDoanhThu" method="get" class="dashboard-report-filter-grid">
+                <div class="filter-group">
+                    <label>Kiểu kỳ</label>
+                    <select class="form-control" name="kieuKy" id="dashboardKieuKySelect">
+                        <option value="Thang">Theo tháng</option>
+                        <option value="Ngay">Theo khoảng ngày</option>
+                        <option value="Nam">Theo năm</option>
+                    </select>
+                </div>
+
+                <div class="filter-group dashboard-date-range">
+                    <label>Từ ngày</label>
+                    <input class="form-control" type="date" name="tuNgay" />
+                </div>
+
+                <div class="filter-group dashboard-date-range">
+                    <label>Đến ngày</label>
+                    <input class="form-control" type="date" name="denNgay" />
+                </div>
+
+                <div class="filter-group dashboard-month-field">
+                    <label>Tháng</label>
+                    <input class="form-control" type="number" min="1" max="12" name="thang" value="@thang" />
+                </div>
+
+                <div class="filter-group">
+                    <label>Năm</label>
+                    <input class="form-control" type="number" min="2000" max="2100" name="nam" value="@nam" />
+                </div>
+
+                <div class="filter-group">
+                    <label>Phòng</label>
+                    <select class="form-control" name="troId">
+                        <option value="">Tất cả phòng</option>
+                        @foreach (var phong in danhSachPhong)
+                        {
+                            <option value="@phong.Id">@phong.MaPhong - @phong.TieuDe</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>Trạng thái</label>
+                    <select class="form-control" name="trangThai">
+                        <option value="">Tất cả</option>
+                        <option value="DaThanhToan">Đã thanh toán</option>
+                        <option value="ChoXacNhan">Chờ xác nhận</option>
+                        <option value="ChuaThanhToan">Chưa thanh toán</option>
+                        <option value="QuaHan">Quá hạn</option>
+                    </select>
+                </div>
+
+                <div class="dashboard-report-actions">
+                    <button class="btn btn-primary" type="submit">
+                        <i class="fas fa-print"></i> In doanh thu
+                    </button>
+                    <button class="btn btn-success" type="submit" formaction="@Url.Action("XuatExcelDoanhThu", "AdminThuTien")">
+                        <i class="fas fa-file-excel"></i> Xuất Excel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="dashboard-grid dashboard-support-grid">
+        <div class="admin-card recent-payment-card">
+            <div class="admin-card-header">
+                <div class="admin-card-title-group">
+                    <div class="admin-card-icon admin-card-icon-info"><i class="fas fa-money-check-dollar"></i></div>
+                    <div>
+                        <h3>Thanh toán gần đây</h3>
+                        <p>Các giao dịch đã được Admin xác nhận mới nhất</p>
+                    </div>
+                </div>
+                <a class="btn btn-sm btn-outline-primary" asp-controller="AdminLichSu" asp-action="Index" asp-route-tab="thanhtoan">Xem lịch sử</a>
+            </div>
+            <div class="admin-card-body">
+                @if (thanhToanGanDay.Any())
+                {
+                    <div class="recent-payment-list">
+                        @foreach (var item in thanhToanGanDay)
+                        {
+                            <a asp-controller="AdminHoaDon" asp-action="Details" asp-route-id="@item.HoaDonId" class="recent-payment-item">
+                                <div>
+                                    <strong>@item.KhachThue</strong>
+                                    <span>Phòng @item.MaPhong · @(((DateTime)item.NgayThanhToan).ToString("dd/MM/yyyy HH:mm"))</span>
+                                </div>
+                                <b>+@(((decimal)item.SoTien).ToString("N0")) đ</b>
+                            </a>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="activity-empty small-empty"><i class="fas fa-inbox"></i><p>Chưa có giao dịch thanh toán.</p></div>
+                }
+            </div>
+        </div>
+
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <div class="admin-card-title-group">
+                    <div class="admin-card-icon admin-card-icon-danger"><i class="fas fa-file-circle-exclamation"></i></div>
+                    <div>
+                        <h3>Phòng chưa tạo hóa đơn</h3>
+                        <p>Phòng đang có khách nhưng chưa có hóa đơn tháng @thang/@nam</p>
+                    </div>
+                </div>
+            </div>
+            <div class="admin-card-body">
+                @if (canhBaoChuaHoaDon.Any())
+                {
+                    <div class="warning-list">
+                        @foreach (var room in canhBaoChuaHoaDon)
+                        {
+                            <a asp-controller="AdminHoaDon" asp-action="CreateFromRoom" asp-route-troId="@room.Id" class="warning-item">
+                                <i class="fas fa-circle-plus"></i>
+                                <span>@room.MaPhong - @room.TieuDe</span>
+                                <strong>Tạo hóa đơn</strong>
+                            </a>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="activity-empty small-empty"><i class="fas fa-circle-check"></i><p>Không có phòng thiếu hóa đơn.</p></div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-grid dashboard-support-grid">
+        <div class="admin-card revenue-side-card">
+            <div class="admin-card-header">
+                <div class="admin-card-title-group">
+                    <div class="admin-card-icon admin-card-icon-success"><i class="fas fa-ranking-star"></i></div>
+                    <div>
+                        <h3>Phòng doanh thu cao</h3>
+                        <p>Top phòng đã thanh toán trong năm @nam</p>
+                    </div>
+                </div>
+            </div>
+            <div class="admin-card-body">
+                @if (topPhongDoanhThu.Any())
+                {
+                    <div class="top-room-revenue-list">
+                        @foreach (var item in topPhongDoanhThu)
+                        {
+                            <a asp-controller="AdminThuTien" asp-action="ChiTietCongNo" asp-route-troId="@item.TroId" class="top-room-revenue-item">
+                                <div>
+                                    <strong>@item.MaPhong</strong>
+                                    <span>@item.TenPhong</span>
+                                </div>
+                                <b>@(((decimal)item.DoanhThu).ToString("N0")) đ</b>
+                            </a>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="activity-empty small-empty"><i class="fas fa-inbox"></i><p>Chưa có dữ liệu doanh thu.</p></div>
+                }
+            </div>
+        </div>
+
+        <div class="admin-card recent-activities">
+            <div class="admin-card-header">
+                <div class="admin-card-title-group">
+                    <div class="admin-card-icon admin-card-icon-warning"><i class="fas fa-clock-rotate-left"></i></div>
+                    <div>
+                        <h3>Hoạt động gần đây</h3>
+                        <p>Các thao tác mới nhất trong hệ thống</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-card-body">
+                @if (lichSu.Any())
+                {
+                    <div class="activity-list">
+                        @foreach (var item in lichSu)
+                        {
+                            <a href="@(string.IsNullOrWhiteSpace(item.Link) ? "#" : item.Link)" class="activity-item">
+                                <div class="activity-dot"><i class="fas fa-clock"></i></div>
+                                <div>
+                                    <strong>@item.NoiDung</strong>
+                                    <p>@item.TenNguoiThucHien • @item.ThoiGian.ToString("dd/MM/yyyy HH:mm")</p>
+                                </div>
+                            </a>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="activity-empty"><i class="fas fa-inbox"></i><p>Chưa có hoạt động nào được ghi nhận.</p></div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        const select = document.getElementById('dashboardKieuKySelect');
+        const dateFields = document.querySelectorAll('.dashboard-date-range');
+        const monthFields = document.querySelectorAll('.dashboard-month-field');
+        function toggleDashboardReportFilters() {
+            if (!select) return;
+            const isNgay = select.value === 'Ngay';
+            const isNam = select.value === 'Nam';
+            dateFields.forEach(x => x.style.display = isNgay ? 'block' : 'none');
+            monthFields.forEach(x => x.style.display = isNam ? 'none' : 'block');
+        }
+        if (select) {
+            select.addEventListener('change', toggleDashboardReportFilters);
+            toggleDashboardReportFilters();
+        }
+
+        const chartKy = document.getElementById('dashboardChartKySelect');
+        const chartMonthFields = document.querySelectorAll('.dashboard-chart-month-field');
+        function toggleChartMonth() {
+            if (!chartKy) return;
+            chartMonthFields.forEach(x => x.style.display = chartKy.value === 'Thang' ? 'block' : 'none');
+        }
+        if (chartKy) {
+            chartKy.addEventListener('change', toggleChartMonth);
+            toggleChartMonth();
+        }
+    })();
+</script>

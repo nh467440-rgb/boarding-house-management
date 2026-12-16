@@ -1,0 +1,62 @@
+@model BaiCuoiKy.Models.Ai.BusinessAnomalyDashboardModel
+@{
+    ViewData["Title"] = "AI bất thường nghiệp vụ";
+    ViewBag.Title = "AI bất thường nghiệp vụ";
+    ViewBag.ActiveSection = "ai-business-anomaly";
+    Layout = "_AdminLayout";
+    string SourceLabel(string value) => value switch { "HoaDons" => "Hóa đơn", "ChiSoDienNuocs" => "Điện, nước", "YeuCauSuaChuas" => "Sửa chữa", "HopDongs" => "Hợp đồng", _ => value };
+    string StatusLabel(string value) => value switch { "PENDING" => "Chờ xem xét", "CONFIRMED" => "Đã xác nhận", "FALSE_POSITIVE" => "Đã đánh dấu nhầm", "RESOLVED" => "Đã xử lý", _ => value };
+    string TypeLabel(string value) => value switch
+    {
+        "INVOICE_TOTAL_MISMATCH" => "Tổng hóa đơn không khớp", "INVOICE_CONTRACT_ROOM_MISMATCH" => "Sai phòng trên hợp đồng",
+        "INVOICE_MISSING_CONTRACT" => "Thiếu hợp đồng", "DUPLICATE_ROOM_MONTH_INVOICE" => "Hóa đơn trùng kỳ",
+        "NEGATIVE_INVOICE_AMOUNT" => "Khoản tiền âm", "ELECTRIC_METER_MISMATCH" => "Sai số điện",
+        "WATER_METER_MISMATCH" => "Sai số nước", "NEGATIVE_UTILITY_USAGE" => "Lượng dùng âm",
+        "METER_READING_ROLLBACK" => "Đồng hồ quay lùi", "UTILITY_USAGE_EXTREME" => "Lượng dùng rất cao",
+        "REPAIR_COST_SPIKE" => "Chi phí sửa chữa cao", "NEGATIVE_REPAIR_COST" => "Chi phí sửa chữa âm",
+        "INVALID_REPAIR_DATES" => "Ngày sửa chữa không hợp lệ", "REPEATED_REPAIR_REQUESTS" => "Sửa chữa lặp lại",
+        "OVERLAPPING_ACTIVE_CONTRACTS" => "Hợp đồng chồng lấn", "INVALID_CONTRACT_RENT" => "Giá thuê không hợp lệ",
+        "NEGATIVE_CONTRACT_DEPOSIT" => "Tiền cọc âm", "INVALID_CONTRACT_DATES" => "Ngày hợp đồng không hợp lệ",
+        "UNUSUAL_DEPOSIT" => "Tiền cọc bất thường", "CONTRACT_ROOM_RENT_MISMATCH" => "Giá hợp đồng lệch giá phòng",
+        _ => "Khác với dữ liệu thông thường"
+    };
+}
+@section Styles { <link rel="stylesheet" href="~/css/admin-ai.css" asp-append-version="true" /> }
+
+<div class="ai-page ai-business-anomaly">
+    <header class="ai-header">
+        <div class="ai-heading">
+            <span class="ai-eyebrow">AI NGHIỆP VỤ</span>
+            <h1>Phát hiện dữ liệu sai lệch nghiệp vụ</h1>
+            <p>AI tự động kiểm tra hóa đơn, điện nước, sửa chữa và hợp đồng; các kết quả bất thường được gửi đến Admin xem xét.</p>
+        </div>
+        <div class="ai-actions">
+            <a class="ai-action secondary" asp-controller="AdminAiNotifications" asp-action="Index"><i class="fa-solid fa-bell"></i> Trung tâm thông báo</a>
+            <form asp-action="Scan" method="post">@Html.AntiForgeryToken()<button class="ai-action" type="submit"><i class="fa-solid fa-magnifying-glass-chart"></i> Quét và phân tích</button></form>
+        </div>
+    </header>
+    @if (Model.Notice is not null) { <div class="alert alert-warning ai-alert">@Model.Notice</div> }
+    @if (TempData["AiError"] is string error) { <div class="alert alert-danger ai-alert">@error</div> }
+    @if (TempData["AiNotice"] is string notice) { <div class="alert alert-success ai-alert">@notice</div> }
+
+    <div class="ai-metrics">
+        <div class="ai-metric"><span>Trạng thái mô hình</span><strong>@Model.ModelStatus</strong></div>
+        <div class="ai-metric warning"><span>Bản ghi chờ Admin xem</span><strong>@Model.PendingReviews</strong></div>
+    </div>
+
+    <section class="ai-panel">
+        <div class="ai-panel-heading"><h2>Bản ghi bất thường</h2><p>Kết quả phân tích cần Admin xem xét</p></div>
+        <div class="ai-table-wrap"><table class="ai-table"><thead><tr>
+            <th>Thời gian phát hiện</th><th>Bảng nguồn</th><th>ID nguồn</th><th>Loại</th><th>Điểm</th><th>Trạng thái</th><th>Giải thích</th>
+        </tr></thead><tbody>
+        @foreach (var item in Model.Anomalies)
+        {
+            <tr><td>@item.DetectedAt.ToLocalTime().ToString("g")</td><td>@SourceLabel(item.SourceTable)</td><td>#@item.SourceId</td>
+                <td>@TypeLabel(item.Type)</td><td><span class="ai-score">@item.Score.ToString("P1")</span></td><td><span class="ai-status">@StatusLabel(item.Status)</span></td>
+                <td class="ai-wrap-cell ai-explanation">@item.Explanation</td></tr>
+        }
+        @if (Model.Anomalies.Count == 0) { <tr><td colspan="7" class="ai-empty">Chưa có bất thường được ghi nhận.</td></tr> }
+        </tbody></table></div>
+    </section>
+    <div class="ai-note"><i class="fa-solid fa-circle-info"></i><span>ID nguồn là khóa của bản ghi trong bảng nguồn tương ứng (ví dụ ID điện nước khác ID hóa đơn). AI chỉ quét các bản ghi có ID mới kể từ lần quét đầu; cảnh báo cũ giữ nguyên thời gian và nội dung, không được cập nhật lại mỗi lần quét. AI kết hợp kiểm tra quy tắc nghiệp vụ với Dense Autoencoder khi có đủ dữ liệu sạch; đây là cơ chế giám sát, không tự sửa dữ liệu nguồn.</span></div>
+</div>

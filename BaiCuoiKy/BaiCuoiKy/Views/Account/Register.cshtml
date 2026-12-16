@@ -1,0 +1,139 @@
+@model BaiCuoiKy.Models.ViewModel.RegisterViewModel
+@using Microsoft.EntityFrameworkCore
+@inject BaiCuoiKy.Models.AppDbContext Db
+@{
+    Layout = null;
+    var thongTinNhaTro = await Db.ThongTinNhaTros.AsNoTracking().FirstOrDefaultAsync(t => t.DangSuDung);
+    var tenNhaTro = thongTinNhaTro?.TenNhaTro ?? "House88";
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Đăng ký - @tenNhaTro</title>
+
+    <link rel="stylesheet" href="~/css/user-auth.css" />
+
+    <!-- Font đẹp hơn -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="auth-wrapper">
+        <div class="auth-container">
+
+            <!-- Sidebar -->
+            <div class="auth-sidebar">
+                <div class="auth-sidebar-overlay"></div>
+
+                <div class="auth-sidebar-content">
+                    <div class="auth-logo">
+                        <div class="auth-logo-icon">H</div>
+                        <div class="auth-sidebar-brand">@tenNhaTro</div>
+                    </div>
+
+                    <h1>Quản lý phòng trọ dễ dàng hơn</h1>
+
+                    <p class="auth-sidebar-desc">
+                        Tạo tài khoản để xem phòng, gửi yêu cầu thuê phòng và theo dõi phản hồi từ House88.
+                    </p>
+
+                    <div class="auth-feature-list">
+                        <div class="auth-feature-item">
+                            <span>✓</span>
+                            <p>Quản lý phòng trọ trực quan</p>
+                        </div>
+                        <div class="auth-feature-item">
+                            <span>✓</span>
+                            <p>Theo dõi đặt phòng nhanh chóng</p>
+                        </div>
+                        <div class="auth-feature-item">
+                            <span>✓</span>
+                            <p>Thông tin rõ ràng, dễ sử dụng</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form -->
+            <div class="auth-form-section">
+                <a asp-controller="Home" asp-action="Index" class="auth-close">✕</a>
+
+                <div class="auth-form-header">
+                    <span class="auth-small-title">Bắt đầu với @tenNhaTro</span>
+                    <h2>Đăng ký tài khoản</h2>
+                    <p>
+                        Nếu bạn đã có tài khoản,
+                        <a asp-action="Login">đăng nhập ngay</a>
+                    </p>
+                </div>
+
+                <div asp-validation-summary="ModelOnly" class="text-danger auth-validation-summary"></div>
+
+                <form asp-action="Register" method="post" class="auth-form">
+                    <div class="form-group">
+                        <label>Họ và tên</label>
+                        <input asp-for="FullName" class="auth-input-field" placeholder="Nhập họ và tên của bạn" required />
+                        <span asp-validation-for="FullName" class="text-danger auth-error"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input asp-for="Email" class="auth-input-field" placeholder="Nhập địa chỉ email" required />
+                        <span asp-validation-for="Email" class="text-danger auth-error"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Số điện thoại</label>
+                        <input asp-for="PhoneNumber" class="auth-input-field" placeholder="Nhập số điện thoại" />
+                        <span asp-validation-for="PhoneNumber" class="text-danger auth-error"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Địa chỉ</label>
+                        <input asp-for="Address" class="auth-input-field" placeholder="Nhập địa chỉ hiện tại" />
+                        <span asp-validation-for="Address" class="text-danger auth-error"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Mật khẩu</label>
+                        <div class="password-wrapper">
+                            <input asp-for="Password" type="password" id="registerPassword" class="auth-input-field" placeholder="Nhập mật khẩu" required />
+                            <button type="button" class="toggle-password" onclick="togglePassword('registerPassword', this)">👁</button>
+                        </div>
+                        <span asp-validation-for="Password" class="text-danger auth-error"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Nhập lại mật khẩu</label>
+                        <div class="password-wrapper">
+                            <input asp-for="ConfirmPassword" type="password" id="confirmPassword" class="auth-input-field" placeholder="Xác nhận mật khẩu" required />
+                            <button type="button" class="toggle-password" onclick="togglePassword('confirmPassword', this)">👁</button>
+                        </div>
+                        <span asp-validation-for="ConfirmPassword" class="text-danger auth-error"></span>
+                    </div>
+
+                    <button type="submit" class="auth-btn-submit">
+                        Tạo tài khoản
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function togglePassword(inputId, el) {
+            const input = document.getElementById(inputId);
+
+            if (input.type === "password") {
+                input.type = "text";
+                el.textContent = "🙈";
+            } else {
+                input.type = "password";
+                el.textContent = "👁";
+            }
+        }
+    </script>
+</body>
+</html>

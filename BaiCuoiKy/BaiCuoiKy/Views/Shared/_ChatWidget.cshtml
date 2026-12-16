@@ -1,0 +1,122 @@
+﻿@using Microsoft.EntityFrameworkCore
+@using System.Security.Claims
+@inject BaiCuoiKy.Models.AppDbContext Db
+
+@{
+    var isLoggedIn = User.Identity?.IsAuthenticated == true;
+    var isAdmin = User.IsInRole("Admin");
+    var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    var hasKhachThueProfile = false;
+
+    if (isLoggedIn && !isAdmin && !string.IsNullOrWhiteSpace(userId))
+    {
+        hasKhachThueProfile = await Db.KhachThues
+            .AsNoTracking()
+            .AnyAsync(k => k.UserId == userId);
+    }
+
+    var isKhachThue = !isAdmin && (User.IsInRole("Khachthue") || hasKhachThueProfile);
+
+    List<BaiCuoiKy.Models.ChatMessage> chatMessages = new();
+
+    if (isLoggedIn && !isAdmin && !string.IsNullOrEmpty(userId))
+    {
+        chatMessages = await Db.ChatMessages
+            .AsNoTracking()
+            .Where(m => m.UserId == userId)
+            .OrderByDescending(m => m.NgayGui)
+            .Take(20)
+            .OrderBy(m => m.NgayGui)
+            .ToListAsync();
+    }
+}
+
+@if (isLoggedIn && !isAdmin && isKhachThue)
+{
+    <div class="house88-chat-widget" id="house88ChatWidget">
+        <button type="button" class="house88-chat-bubble" id="house88ChatBubble" aria-label="Mở chat hỗ trợ">
+            <i class="fa-solid fa-comments"></i>
+            @if (chatMessages.Any(m => m.NguoiGui == "Admin" && !m.DaDoc))
+            {
+                <span class="house88-chat-dot"></span>
+            }
+        </button>
+
+        <div class="house88-chat-box" id="house88ChatBox">
+            <div class="house88-chat-header">
+                <div>
+                    <strong>Yêu cầu hỗ trợ</strong>
+                    <span>Gửi tin nhắn cho quản trị viên</span>
+                </div>
+                <button type="button" id="house88CloseChat" aria-label="Đóng chat">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="house88-chat-body" id="house88ChatBody">
+                @if (TempData["ChatSuccess"] != null)
+                {
+                    <div class="house88-chat-notice success">@TempData["ChatSuccess"]</div>
+                }
+                @if (TempData["ChatError"] != null)
+                {
+                    <div class="house88-chat-notice error">@TempData["ChatError"]</div>
+                }
+
+                @if (chatMessages.Any())
+                {
+                    foreach (var msg in chatMessages)
+                    {
+                        var isMine = msg.NguoiGui == "KhachThue";
+                        <div class="house88-chat-message @(isMine ? "mine" : "admin")">
+                            <div class="house88-chat-message-content">
+                                <p>@msg.NoiDung</p>
+                                <span>@msg.NgayGui.ToString("HH:mm dd/MM")</span>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="house88-chat-empty">
+                        <i class="fa-solid fa-headset"></i>
+                        <strong>Xin chào!</strong>
+                        <p>Bạn cần hỗ trợ gì thì nhập tin nhắn bên dưới, Admin sẽ phản hồi lại trong khung chat này.</p>
+                    </div>
+                }
+            </div>
+
+            <form class="house88-chat-form" asp-controller="Chat" asp-action="Send" method="post">
+                @Html.AntiForgeryToken()
+                <input type="text" name="noiDung" maxlength="1000" placeholder="Nhập tin nhắn..." autocomplete="off" required />
+                <button type="submit" aria-label="Gửi tin nhắn">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const chatBubble = document.getElementById("house88ChatBubble");
+            const chatBox = document.getElementById("house88ChatBox");
+            const closeChat = document.getElementById("house88CloseChat");
+            const chatBody = document.getElementById("house88ChatBody");
+
+            if (!chatBubble || !chatBox) return;
+
+            chatBubble.addEventListener("click", function () {
+                chatBox.classList.toggle("active");
+                if (chatBody) chatBody.scrollTop = chatBody.scrollHeight;
+            });
+
+            if (closeChat) {
+                closeChat.addEventListener("click", function () {
+                    chatBox.classList.remove("active");
+                });
+            }
+
+            if (chatBody) chatBody.scrollTop = chatBody.scrollHeight;
+        });
+    </script>
+}
